@@ -267,9 +267,9 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      // --- INÍCIO DA ALTERAÇÃO ---
+      // --- INÍCIO DA ALTERAÇÃO (Posição X ajustada para 168) ---
       page.drawRectangle({
-        x: 155, // Movido para a esquerda
+        x: 168, 
         y: 650, 
         width: 100, 
         height: 100, 
@@ -277,7 +277,7 @@
       });
 
       page.drawImage(qrImage, {
-        x: 155, // Movido para a esquerda
+        x: 168, 
         y: 650,
         width: 100,
         height: 100,
