@@ -267,31 +267,20 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      // --- INÍCIO DA ALTERAÇÃO (Apenas o QR Code) ---
-      // Desenha o fundo branco e posiciona o QR Code no local correto
+      // --- INÍCIO DA ALTERAÇÃO (QR Code maior, subido e sem o texto vermelho) ---
       page.drawRectangle({
         x: 180, 
-        y: 645, 
-        width: 80, 
-        height: 80, 
+        y: 650, // Subido um pouco
+        width: 100, // Aumentado para 100
+        height: 100, // Aumentado para 100
         color: rgb(1, 1, 1), 
       });
 
       page.drawImage(qrImage, {
         x: 180, 
-        y: 645,
-        width: 80,
-        height: 80,
-      });
-
-      // Texto rotacionado na vertical igual à referência
-      page.drawText('Válide este QRCode com app Vio', {
-        x: 172, 
-        y: 650, 
-        size: 6, 
-        font: font, 
-        color: rgb(0, 0, 0),
-        rotate: PDFLib.degrees(90), 
+        y: 650,
+        width: 100,
+        height: 100,
       });
       // --- FIM DA ALTERAÇÃO ---
 
