@@ -171,7 +171,7 @@
 
     <div class="qr-box">
       <div class="qr-title">VALIDAÇÃO QR CODE</div>
-      <img id="v-qrcode" class="qr-image" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=VALIDACAO" alt="QR Code">
+      <img id="v-qrcode" class="qr-image" src="" alt="QR Code">
       <div class="hash-label">HASH DE AUTENTICAÇÃO</div>
       <div class="hash-box" id="v-hash">---</div>
     </div>
@@ -200,7 +200,7 @@
       motor: params.get('motor') || '---',
       local: params.get('local') || '---',
       cpf: params.get('cpf') || '---',
-      crv: params.get('crv') || '---', // CORRIGIDO AQUI: era 'crlv', mudou para 'crv'
+      crv: params.get('crv') || '---',
       exercicio: params.get('exercicio') || '---'
     };
 
@@ -221,15 +221,17 @@
     document.getElementById('v-motor').innerText = dados.motor;
     document.getElementById('v-local').innerText = dados.local;
     document.getElementById('v-cpf').innerText = dados.cpf;
-    document.getElementById('v-crlv').innerText = dados.crv; // Aqui puxa o dados.crv
+    document.getElementById('v-crlv').innerText = dados.crv;
     document.getElementById('v-exercicio').innerText = dados.exercicio;
 
     // Gera o Hash baseado na Placa e Renavam (para parecer autêntico)
     const hash = btoa(dados.placa + dados.renavam).substring(0, 8);
     document.getElementById('v-hash').innerText = hash;
 
-    // Gera a imagem do QR Code interno (opcional, para visual)
-    document.getElementById('v-qrcode').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${window.location.href}`;
+    // GERA O SEGUNDO QR CODE APONTANDO PARA A MESMA URL ATUAL
+    // Usamos window.location.href para pegar o link exato que está aberto no navegador
+    const urlAtual = window.location.href;
+    document.getElementById('v-qrcode').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(urlAtual)}`;
   </script>
 </body>
 </html>
