@@ -267,23 +267,33 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      // Desenha o QR Code no PDF. 
-      // ATENÇÃO: Ajuste os valores X, Y, width e height para a posição correta do QR no seu PDF.
+      // --- INÍCIO DA ALTERAÇÃO (Apenas o QR Code) ---
+      // Desenha o fundo branco e posiciona o QR Code no local correto
       page.drawRectangle({
-        x: 200, // Posição X do QR
-        y: 630, // Posição Y do QR
-        width: 100, // Largura do QR
-        height: 100, // Altura do QR
-        color: rgb(1, 1, 1), // Cor branca para cobrir o original
+        x: 180, 
+        y: 645, 
+        width: 80, 
+        height: 80, 
+        color: rgb(1, 1, 1), 
       });
 
       page.drawImage(qrImage, {
-        x: 202, // Um pouco para dentro do quadrado branco
-        y: 632,
-        width: 96,
-        height: 96,
+        x: 180, 
+        y: 645,
+        width: 80,
+        height: 80,
       });
-      // ------------------------------------
+
+      // Texto rotacionado na vertical igual à referência
+      page.drawText('Válide este QRCode com app Vio', {
+        x: 172, 
+        y: 650, 
+        size: 6, 
+        font: font, 
+        color: rgb(0, 0, 0),
+        rotate: PDFLib.degrees(90), 
+      });
+      // --- FIM DA ALTERAÇÃO ---
 
       const pdfBytesFinal = await pdfDoc.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
