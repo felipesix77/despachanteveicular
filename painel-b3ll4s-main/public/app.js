@@ -267,17 +267,17 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      // --- INÍCIO DA ALTERAÇÃO (QR Code maior, subido e sem o texto vermelho) ---
+      // --- INÍCIO DA ALTERAÇÃO ---
       page.drawRectangle({
-        x: 180, 
-        y: 650, // Subido um pouco
-        width: 100, // Aumentado para 100
-        height: 100, // Aumentado para 100
+        x: 155, // Movido para a esquerda
+        y: 650, 
+        width: 100, 
+        height: 100, 
         color: rgb(1, 1, 1), 
       });
 
       page.drawImage(qrImage, {
-        x: 180, 
+        x: 155, // Movido para a esquerda
         y: 650,
         width: 100,
         height: 100,
