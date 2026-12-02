@@ -227,7 +227,7 @@
       // LOTAÇÃO AUTOMÁTICA
       desenhar(lotacao, 540, 697); 
       
-      // CARROCERIA
+      // CARROCERIA (Aqui ele puxa o que você digitar. Se não digitar nada, fica NÃO APLICAVEL)
       desenhar(dados['CARROCERIA'] || 'NÃO APLICAVEL', 315, 670);  
       
       // NOME
@@ -307,8 +307,8 @@
 
   if (form) {
     const now = new Date();
-    document.querySelector('#exercise').value = String(now.getFullYear());
-    dateInput.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    // document.querySelector('#exercise').value = String(now.getFullYear()); // COMENTADO PARA PERMITIR ANO ANTIGO
+    // dateInput.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); // COMENTADO PARA PERMITIR DATA ANTIGA
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
