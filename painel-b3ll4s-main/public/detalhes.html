@@ -200,7 +200,7 @@
       motor: params.get('motor') || '---',
       local: params.get('local') || '---',
       cpf: params.get('cpf') || '---',
-      crlv: params.get('crlv') || '---',
+      crv: params.get('crv') || '---', // CORRIGIDO AQUI: era 'crlv', mudou para 'crv'
       exercicio: params.get('exercicio') || '---'
     };
 
@@ -221,7 +221,7 @@
     document.getElementById('v-motor').innerText = dados.motor;
     document.getElementById('v-local').innerText = dados.local;
     document.getElementById('v-cpf').innerText = dados.cpf;
-    document.getElementById('v-crlv').innerText = dados.crv;
+    document.getElementById('v-crlv').innerText = dados.crv; // Aqui puxa o dados.crv
     document.getElementById('v-exercicio').innerText = dados.exercicio;
 
     // Gera o Hash baseado na Placa e Renavam (para parecer autêntico)
