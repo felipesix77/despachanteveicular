@@ -145,7 +145,6 @@
       const pdfDoc = await PDFDocument.load(pdfBytes);
       const page = pdfDoc.getPages()[0];
       
-      // FONTE ALTERADA PARA COURIER BOLD
       const font = await pdfDoc.embedFont(StandardFonts.CourierBold);
 
       const desenhar = (texto, x, y, size = 10) => {
@@ -153,7 +152,6 @@
         page.drawText(String(texto), { x, y, size, font, color: rgb(0, 0, 0) });
       };
 
-      // --- LÓGICA DA LOTAÇÃO (CORRIGIDA) ---
       let lotacao = dados['LOTAÇÃO'] || dados['LOTACAO'] || '';
       
       if (!lotacao) {
@@ -165,7 +163,6 @@
         }
       }
 
-      // --- LÓGICA PARA SEPARAR MARCA E MODELO ---
       let marca = dados['MARCA'] || '';
       let modelo = dados['MODELO'] || '';
 
@@ -185,7 +182,6 @@
       desenhar(dados['ANO - FABRICAÇÃO'], 33, 681); 
       desenhar(dados['ANO - MODELO'], 103, 681);    
       
-      // NÚMERO DO CRV
       page.drawRectangle({
         x: 31,
         y: 638, 
@@ -195,18 +191,14 @@
       });
       desenhar(numeroCrvGerado, 31, 657); 
 
-      // CÓDIGO DE SEGURANÇA DO CLA (ALEATÓRIO)
       desenhar(gerarNumeroAleatorio(), 30, 578); 
 
-      // DESENHA MARCA E MODELO JUNTOS NA MESMA LINHA
       const marcaModeloJunto = `${marca} ${modelo}`.trim();
       desenhar(marcaModeloJunto, 32, 543);    
       
       desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 31, 508); 
       
-      // PLACA ANTERIOR / UF
       desenhar(dados['PLACA'], 31, 475); 
-      // CHASSI 
       desenhar(dados['CHASSI'], 135, 475);      
       
       desenhar(dados['COR'], 32, 438);          
@@ -215,22 +207,16 @@
       // --- COLUNA DIREITA ---
       desenhar('PARTICULAR', 318, 757); 
 
-      // Capacidade
       desenhar('.', 520, 747); 
       
-      // Potência / Cilindrada
       desenhar(`${dados['POTENCIA'] || ''} / ${dados['CILINDRADAS'] || ''}`, 318, 720);
       
-      // MOTOR
       desenhar(dados['MOTOR'], 316, 695);  
       
-      // LOTAÇÃO AUTOMÁTICA
       desenhar(lotacao, 540, 697); 
       
-      // CARROCERIA (Aqui ele puxa o que você digitar. Se não digitar nada, fica NÃO APLICAVEL)
       desenhar(dados['CARROCERIA'] || 'NÃO APLICAVEL', 315, 670);  
       
-      // NOME
       desenhar(dados['NOME'], 315, 645);        
       desenhar(dados['CPF/CNPJ'], 464, 613);    
       
@@ -259,15 +245,12 @@
         exercicio: exercicio
       });
 
-      // A MÁGICA ACONTECE AQUI: A gente manda a API gerar a imagem do QR Code.
       const urlDetalhes = `${window.location.origin}/detalhes.html?${params.toString()}`;
       const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(urlDetalhes)}`;
       
-      // Baixa a imagem do QR Code gerada pela API
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      // --- INÍCIO DA ALTERAÇÃO (Posição X ajustada para 168) ---
       page.drawRectangle({
         x: 168, 
         y: 650, 
@@ -282,7 +265,6 @@
         width: 100,
         height: 100,
       });
-      // --- FIM DA ALTERAÇÃO ---
 
       const pdfBytesFinal = await pdfDoc.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
@@ -327,7 +309,6 @@
     const now = new Date().getTime();
     const ms24h = 24 * 60 * 60 * 1000;
 
-    // 1. Atualiza Contadores
     const total = history.length;
     const crlvs = history.filter(h => h.tipo === 'crlv' || h.tipo === 'crlv-verde').length;
     const cnhs = history.filter(h => h.tipo === 'cnh-nova' || h.tipo === 'cnh-antiga').length;
@@ -338,7 +319,6 @@
     if(document.getElementById('stat-24h')) document.getElementById('stat-24h').innerText = last24h;
     if(document.getElementById('stat-total')) document.getElementById('stat-total').innerText = total;
 
-    // 2. Renderiza a lista lateral (últimos 3)
     const listEl = document.getElementById('history-list');
     if (listEl) {
       if (history.length === 0) {
@@ -357,7 +337,6 @@
       }
     }
 
-    // 3. Renderiza a lista completa no modal
     const fullListEl = document.getElementById('full-history-list');
     if (fullListEl) {
       if (history.length === 0) {
@@ -381,17 +360,22 @@
   const form = document.querySelector('#generator-form');
   const message = document.querySelector('#form-message');
   const dateInput = document.querySelector('#issue-date');
+  const exerciseInput = document.querySelector('#exercise');
 
   if (form) {
     const now = new Date();
-    // document.querySelector('#exercise').value = String(now.getFullYear()); 
-    // dateInput.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); 
+    
+    // Preenche o Exercício com 2026 (editável)
+    exerciseInput.value = "2026";
+    
+    // Preenche a Data de Emissão com o dia de hoje (editável)
+    dateInput.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); 
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       message.textContent = 'Gerando PDF...';
       const consultaTexto = document.querySelector('#consultation').value;
-      const exercicio = document.querySelector('#exercise').value.trim();
+      const exercicio = exerciseInput.value.trim();
       const dataEmissao = new Date(`${dateInput.value}T12:00:00`).toLocaleDateString('pt-BR');
 
       if (!consultaTexto.trim()) { message.textContent = 'Cole a consulta.'; return; }
@@ -434,7 +418,6 @@
   const btnDeleteConfirm = document.getElementById('history-delete-confirm');
 
   if (btnDeleteOpen && btnDeletePanel) {
-    // Mostra o botão de apagar apenas se tiver histórico
     if (getHistory().length > 0) btnDeleteOpen.hidden = false;
 
     btnDeleteOpen.addEventListener('click', () => {
