@@ -277,7 +277,7 @@
     }
   }
 
-  // --- PARTE 5: GERADOR DO PDF DO ATPV-e (NOVO) ---
+  // --- PARTE 5: GERADOR DO PDF DO ATPV-e ---
   async function gerarPdfAtpve(dadosVendedor, dadosComprador) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -321,8 +321,14 @@
       // DADOS DO COMPRADOR (MUNICÍPIO E UF SEPARADOS)
       desenhar(dadosComprador.nome, 8, 371);
       desenhar(dadosComprador.cpf, 8, 338);
-      desenhar(dadosComprador.cidade, 8, 299); // Município
-      desenhar(dadosComprador.uf, 300, 299);   // UF (Estado) ajustada para dentro da caixa
+      
+      // Cidade no local original
+      desenhar(dadosComprador.cidade, 8, 299); 
+      
+      // Estado (UF) dentro da caixinha. 
+      // ATENÇÃO: Se o "MA" não ficar exatamente no centro da caixinha, mude o 265 abaixo:
+      desenhar(dadosComprador.uf, 265, 299); 
+      
       desenhar(dadosComprador.endereco, 8, 268);
 
       // DADOS DE VENDA E ALEATÓRIOS
@@ -366,16 +372,18 @@
 
       // --- ASSINATURA GOV ---
       if (dadosComprador.assinaturaGov) {
-        const govLogoUrl = '/gov-logo.png';
-        const govLogoBytes = await fetch(govLogoUrl).then(res => res.arrayBuffer());
-        const govLogoImage = await pdfDoc.embedPng(govLogoBytes);
+        try {
+          const govLogoUrl = '/gov-logo.png';
+          const govLogoBytes = await fetch(govLogoUrl).then(res => res.arrayBuffer());
+          const govLogoImage = await pdfDoc.embedPng(govLogoBytes);
 
-        page.drawImage(govLogoImage, {
-          x: 342, 
-          y: 134, 
-          width: 50,
-          height: 25,
-        });
+          page.drawImage(govLogoImage, {
+            x: 342, 
+            y: 134, 
+            width: 50,
+            height: 25,
+          });
+        } catch (e) { console.log("Logo gov não encontrada."); }
 
         desenhar("Documento assinado digitalmente", 400, 145);
         desenhar(dadosComprador.nome, 400, 130);
@@ -393,11 +401,106 @@
     }
   }
 
-  // --- PARTE 6: FUNÇÃO DO ATPV-e (DEMO) ---
-  function renderAtpveDemo(data) {
-    const rows = (obj) => Object.entries(obj).map(([k, v]) => `<div class="data-cell"><span>${escapeHtml(k)}</span><strong>${escapeHtml(v || '—')}</strong></div>`).join('');
-    return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Resumo ATPV-e</title><style>body{font-family:Arial;padding:40px;color:#333}.grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid #ccc}.data-cell{padding:10px;border:1px solid #ccc;font-size:12px}.data-cell span{display:block;font-size:10px;color:#666;margin-bottom:5px}</style></head><body><h1>Simulação ATPV-e</h1><div class="grid">${rows(data)}</div><script>window.print()</script></body></html>`;
+  // --- PARTE 6: HISTÓRICO E ESTATÍSTICAS ---
+  const HISTORY_KEY = 'b3ll4s_history';
+
+  function getHistory() {
+    try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { return []; }
   }
+
+  function saveToHistory(dados, moduleType) {
+    const history = getHistory();
+    history.unshift({
+      id: Date.now(),
+      tipo: moduleType,
+      nome: dados.nome || dados['NOME'] || 'Sem nome',
+      placa: dados.placa || dados['PLACA'] || 'Sem placa',
+      dataHora: new Date().toISOString()
+    });
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    renderHistoryUI();
+  }
+
+  function renderHistoryUI() {
+    const history = getHistory();
+    const now = new Date().getTime();
+    const ms24h = 24 * 60 * 60 * 1000;
+
+    const total = history.length;
+    const crlvs = history.filter(h => h.tipo === 'crlv' || h.tipo === 'crlv-verde').length;
+    const cnhs = history.filter(h => h.tipo === 'cnh-nova' || h.tipo === 'cnh-antiga').length;
+    const last24h = history.filter(h => now - new Date(h.dataHora).getTime() <= ms24h).length;
+
+    if(document.getElementById('stat-crlvs')) document.getElementById('stat-crlvs').innerText = crlvs;
+    if(document.getElementById('stat-cnh')) document.getElementById('stat-cnh').innerText = cnhs;
+    if(document.getElementById('stat-24h')) document.getElementById('stat-24h').innerText = last24h;
+    if(document.getElementById('stat-total')) document.getElementById('stat-total').innerText = total;
+
+    const listEl = document.getElementById('history-list');
+    if (listEl) {
+      if (history.length === 0) {
+        listEl.innerHTML = '<p class="history-empty">As fichas geradas aparecerão aqui.</p>';
+      } else {
+        listEl.innerHTML = history.slice(0, 3).map(item => {
+          const dataFormatada = new Date(item.dataHora).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+          return `<div style="border-bottom: 1px solid rgba(255,255,255,0.1); padding: 8px 0; font-size: 12px;">
+            <div style="color: #fff; font-weight: bold;">${escapeHtml(item.nome)}</div>
+            <div style="color: #aaa; display: flex; justify-content: space-between;">
+              <span>${escapeHtml(item.placa)}</span>
+              <span>${dataFormatada}</span>
+            </div>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    const fullListEl = document.getElementById('full-history-list');
+    if (fullListEl) {
+      if (history.length === 0) {
+        fullListEl.innerHTML = '<p style="padding: 20px; text-align: center; color: #aaa;">Nenhum histórico encontrado.</p>';
+      } else {
+        fullListEl.innerHTML = history.map(item => {
+          const dataFormatada = new Date(item.dataHora).toLocaleString('pt-BR');
+          return `<div style="border-bottom: 1px solid #333; padding: 12px 0; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <strong style="display:block; color:#fff; font-size: 14px;">${escapeHtml(item.nome)}</strong>
+              <span style="color: #aaa; font-size: 12px;">${escapeHtml(item.placa)} • ${item.tipo.toUpperCase()}</span>
+            </div>
+            <span style="color: #666; font-size: 11px;">${dataFormatada}</span>
+          </div>`;
+        }).join('');
+      }
+    }
+  }
+
+  // Eventos do Modal de Histórico
+  const btnHistoryOpen = document.getElementById('history-open');
+  const btnHistoryClose = document.getElementById('history-close');
+  const dialogHistory = document.getElementById('history-dialog');
+  if (btnHistoryOpen && dialogHistory) btnHistoryOpen.addEventListener('click', () => dialogHistory.showModal());
+  if (btnHistoryClose && dialogHistory) btnHistoryClose.addEventListener('click', () => dialogHistory.close());
+
+  // Eventos de Apagar Histórico
+  const btnDeleteOpen = document.getElementById('history-delete-open');
+  const btnDeletePanel = document.getElementById('history-delete-panel');
+  const btnDeleteCancel = document.getElementById('history-delete-cancel');
+  const btnDeleteConfirm = document.getElementById('history-delete-confirm');
+
+  if (btnDeleteOpen && btnDeletePanel) {
+    if (getHistory().length > 0) btnDeleteOpen.hidden = false;
+    btnDeleteOpen.addEventListener('click', () => { btnDeletePanel.hidden = false; btnDeleteOpen.hidden = true; });
+    btnDeleteCancel.addEventListener('click', () => { btnDeletePanel.hidden = true; btnDeleteOpen.hidden = false; });
+    btnDeleteConfirm.addEventListener('click', () => {
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistoryUI();
+      btnDeletePanel.hidden = true;
+      btnDeleteOpen.hidden = true;
+      dialogHistory.close();
+    });
+  }
+
+  // Inicializa a UI
+  renderHistoryUI();
 
   // --- PARTE 7: EVENTOS DOS FORMULÁRIOS ---
   const form = document.querySelector('#generator-form');
@@ -408,8 +511,8 @@
   if (form) {
     const now = new Date();
     
-    exerciseInput.value = "2026";
-    
+    // Define o ano atual no Exercício e a data de hoje
+    exerciseInput.value = now.getFullYear().toString();
     dateInput.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); 
 
     form.addEventListener('submit', async (event) => {
@@ -438,8 +541,8 @@
   const atpveForm = document.querySelector('#atpve-form');
   if (atpveForm) atpveForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const message = document.querySelector('#atpve-message');
-    message.textContent = 'Gerando ATPV-e...';
+    const messageEl = document.querySelector('#atpve-message');
+    messageEl.textContent = 'Gerando ATPV-e...';
 
     const sellerConsultation = document.querySelector('#seller-consultation').value.trim();
     const dadosVendedor = extrairDadosConsulta(sellerConsultation);
@@ -450,7 +553,7 @@
       email: document.querySelector('#buyer-email').value,
       cep: document.querySelector('#buyer-cep').value,
       cidade: document.querySelector('#buyer-city-state').value,
-      uf: document.querySelector('#buyer-state').value, // Campo UF
+      uf: document.querySelector('#buyer-state').value, 
       endereco: document.querySelector('#buyer-street-number').value,
       bairro: document.querySelector('#buyer-district').value,
       quilometragem: document.querySelector('#vehicle-mileage').value,
@@ -459,7 +562,7 @@
     };
 
     if (!sellerConsultation || !dadosComprador.nome || !dadosComprador.cpf) {
-      message.textContent = 'Preencha a consulta e os dados do comprador.';
+      messageEl.textContent = 'Preencha a consulta e os dados do comprador.';
       return;
     }
 
@@ -468,8 +571,11 @@
     if (pdfBlob) {
       const url = URL.createObjectURL(pdfBlob);
       window.open(url, '_blank');
-      message.textContent = 'ATPV-e gerado!';
+      messageEl.textContent = 'ATPV-e gerado!';
       setTimeout(() => URL.revokeObjectURL(url), 120000);
+      
+      // Salva o ATPV-e no histórico também!
+      saveToHistory({ nome: dadosComprador.nome, placa: dadosVendedor['PLACA'] }, 'atpve');
     }
   });
 })();
