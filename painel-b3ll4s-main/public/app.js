@@ -290,10 +290,11 @@
       const page = pdfDoc.getPages()[0];
       
       const font = await pdfDoc.embedFont(StandardFonts.CourierBold);
+      const sigFont = await pdfDoc.embedFont(StandardFonts.Helvetica); // Fonte normal para assinatura
 
-      const desenhar = (texto, x, y, size = 10) => {
+      const desenhar = (texto, x, y, size = 10, customFont = font) => {
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
-        page.drawText(String(texto), { x, y, size, font, color: rgb(0, 0, 0) });
+        page.drawText(String(texto), { x, y, size, font: customFont, color: rgb(0, 0, 0) });
       };
 
       // Dados automáticos
@@ -314,19 +315,21 @@
       // DADOS DO VENDEDOR
       desenhar(dadosVendedor['NOME'], 317, 751);
       desenhar(dadosVendedor['CPF/CNPJ'], 317, 710);
-      desenhar(dadosVendedor['E-MAIL'], 440, 711);
+      // E-mail do Vendedor (pegando a chave do texto de consulta)
+      desenhar(dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '', 440, 711);
       desenhar(dadosVendedor['MUNICIPIO'], 317, 674);
       desenhar(dadosVendedor['ESTADO'], 549, 675);
 
-      // DADOS DO COMPRADOR (MUNICÍPIO E UF SEPARADOS)
+      // DADOS DO COMPRADOR
       desenhar(dadosComprador.nome, 8, 369);
       desenhar(dadosComprador.cpf, 8, 338);
+      // E-mail do Comprador (do formulário)
+      desenhar(dadosComprador.email, 210, 338); 
       
       // Cidade no local original
       desenhar(dadosComprador.cidade, 8, 299); 
       
-      // Estado (UF) dentro da caixinha. 
-      // ATENÇÃO: Se o "MA" não ficar exatamente no centro da caixinha, mude o 265 abaixo:
+      // Estado (UF) dentro da caixinha
       desenhar(dadosComprador.uf, 234, 299); 
       
       desenhar(dadosComprador.endereco, 8, 264);
@@ -339,7 +342,7 @@
       desenhar(numeroAtpve, 8, 469);
       desenhar(dataEmissao, 135, 469);
 
-      // --- QR CODE NO ATPV-e ---
+      // --- QR CODE NO ATPV-e (Ajustado para ficar ao lado do texto vertical) ---
       const params = new URLSearchParams({
         nome: dadosVendedor['NOME'] || '',
         placa: dadosVendedor['PLACA'] || '',
@@ -367,8 +370,9 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      page.drawRectangle({ x: 210, y: 625, width: 100, height: 100, color: rgb(1, 1, 1) }); 
-      page.drawImage(qrImage, { x: 210, y: 625, width: 100, height: 100 });
+      // COORDENADAS DO QR CODE: X=195, Y=630, Tamanho=90x90
+      page.drawRectangle({ x: 195, y: 630, width: 90, height: 90, color: rgb(1, 1, 1) }); 
+      page.drawImage(qrImage, { x: 195, y: 630, width: 90, height: 90 });
 
       // --- ASSINATURA GOV ---
       if (dadosComprador.assinaturaGov) {
@@ -377,18 +381,21 @@
           const govLogoBytes = await fetch(govLogoUrl).then(res => res.arrayBuffer());
           const govLogoImage = await pdfDoc.embedPng(govLogoBytes);
 
+          // Logo do GOV do lado esquerdo
           page.drawImage(govLogoImage, {
-            x: 342, 
-            y: 134, 
-            width: 50,
-            height: 25,
+            x: 185, 
+            y: 110, 
+            width: 45,
+            height: 18,
           });
         } catch (e) { console.log("Logo gov não encontrada."); }
 
-        desenhar("Documento assinado digitalmente", 400, 145);
-        desenhar(dadosComprador.nome, 400, 130);
-        desenhar(`Data: ${new Date().toLocaleString('pt-BR')}`, 400, 115);
-        desenhar("Verifique em https://validar.iti.gov.br", 400, 100);
+        // Textos da Assinatura do lado direito da logo
+        const textX = 240; 
+        desenhar("Documento assinado digitalmente", textX, 125, 8, sigFont);
+        desenhar(dadosComprador.nome, textX, 115, 8, sigFont);
+        desenhar(`Data: ${new Date().toLocaleString('pt-BR')}`, textX, 105, 8, sigFont);
+        desenhar("Verifique em https://validar.iti.gov.br", textX, 95, 8, sigFont);
       }
 
       const pdfBytesFinal = await pdfDoc.save();
@@ -511,7 +518,6 @@
   if (form) {
     const now = new Date();
     
-    // Define o ano atual no Exercício e a data de hoje
     exerciseInput.value = now.getFullYear().toString();
     dateInput.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); 
 
@@ -574,7 +580,6 @@
       messageEl.textContent = 'ATPV-e gerado!';
       setTimeout(() => URL.revokeObjectURL(url), 120000);
       
-      // Salva o ATPV-e no histórico também!
       saveToHistory({ nome: dadosComprador.nome, placa: dadosVendedor['PLACA'] }, 'atpve');
     }
   });
