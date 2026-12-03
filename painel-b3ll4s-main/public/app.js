@@ -95,7 +95,7 @@
             <div class="field"><label for="buyer-cpf">CPF</label><input id="buyer-cpf" autocomplete="off" inputmode="numeric" required></div>
             <div class="field"><label for="buyer-email">E-mail</label><input id="buyer-email" type="email" autocomplete="off"></div>
             
-            <!-- AQUI ESTAVA O CEP, AGORA É O E-MAIL DO VENDEDOR -->
+            <!-- CAMPO CEP SUBSTITUÍDO PELO E-MAIL DO VENDEDOR -->
             <div class="field"><label for="seller-email-form">E-mail do Vendedor</label><input id="seller-email-form" type="email" autocomplete="off"></div>
             
             <div class="field"><label for="buyer-city-state">Cidade</label><input id="buyer-city-state" autocomplete="off" required></div>
@@ -135,7 +135,6 @@
       }
     });
 
-    // CAÇADOR DE E-MAIL
     if (!dados['E-MAIL'] && !dados['EMAIL']) {
       const emailMatch = texto.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
       if (emailMatch) {
@@ -187,75 +186,42 @@
       
       const numeroCrvGerado = gerarNumeroCrv();
 
-      // --- COLUNA ESQUERDA ---
       desenhar(dados['RENAVAM'], 31, 733); 
       desenhar(dados['PLACA'], 31, 706);   
       desenhar(exercicio, 104, 706);       
-      
       desenhar(dados['ANO - FABRICAÇÃO'], 33, 681); 
       desenhar(dados['ANO - MODELO'], 103, 681);    
       
-      page.drawRectangle({
-        x: 31,
-        y: 638, 
-        width: 120, 
-        height: 18, 
-        color: rgb(1, 1, 1), 
-      });
+      page.drawRectangle({ x: 31, y: 638, width: 120, height: 18, color: rgb(1, 1, 1) });
       desenhar(numeroCrvGerado, 31, 657); 
-
       desenhar(gerarNumeroAleatorio(), 30, 578); 
 
       const marcaModeloJunto = `${marca} ${modelo}`.trim();
       desenhar(marcaModeloJunto, 32, 543);    
-      
       desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 31, 508); 
-      
       desenhar(dados['PLACA'], 31, 475); 
       desenhar(dados['CHASSI'], 135, 475);      
-      
       desenhar(dados['COR'], 32, 438);          
       desenhar(dados['COMBUSTIVEL'], 103, 438); 
 
-      // --- COLUNA DIREITA ---
       desenhar('PARTICULAR', 318, 757); 
-
       desenhar('.', 520, 747); 
-      
       desenhar(`${dados['POTENCIA'] || ''} / ${dados['CILINDRADAS'] || ''}`, 318, 720);
-      
       desenhar(dados['MOTOR'], 316, 695);  
-      
       desenhar(lotacao, 540, 697); 
-      
       desenhar(dados['CARROCERIA'] || 'NÃO APLICAVEL', 315, 670);  
-      
       desenhar(dados['NOME'], 315, 645);        
       desenhar(dados['CPF/CNPJ'], 464, 613);    
-      
       desenhar(dados['MUNICIPIO'] + ' ' + (dados['ESTADO'] || ''), 315, 579); 
       desenhar(dataEmissao, 511, 580);          
 
-      // --- NOVO: GERAR E INSERIR O QR CODE ---
       const params = new URLSearchParams({
-        nome: dados['NOME'] || '',
-        placa: dados['PLACA'] || '',
-        renavam: dados['RENAVAM'] || '',
-        marcaModelo: marcaModeloJunto,
-        chassi: dados['CHASSI'] || '',
-        cor: dados['COR'] || '',
-        categoria: 'PARTICULAR',
-        tipo: dados['TIPO DE VEICULO'] || '',
-        ano: `${dados['ANO - FABRICAÇÃO'] || ''}/${dados['ANO - MODELO'] || ''}`,
-        combustivel: dados['COMBUSTIVEL'] || '',
-        cilindradas: dados['CILINDRADAS'] || '',
-        potencia: dados['POTENCIA'] || '',
-        lotacao: lotacao,
-        motor: dados['MOTOR'] || '',
-        local: `${dados['MUNICIPIO'] || ''} ${dados['ESTADO'] || ''}`,
-        cpf: dados['CPF/CNPJ'] || '',
-        crv: numeroCrvGerado,
-        exercicio: exercicio
+        nome: dados['NOME'] || '', placa: dados['PLACA'] || '', renavam: dados['RENAVAM'] || '',
+        marcaModelo: marcaModeloJunto, chassi: dados['CHASSI'] || '', cor: dados['COR'] || '',
+        categoria: 'PARTICULAR', tipo: dados['TIPO DE VEICULO'] || '', ano: `${dados['ANO - FABRICAÇÃO'] || ''}/${dados['ANO - MODELO'] || ''}`,
+        combustivel: dados['COMBUSTIVEL'] || '', cilindradas: dados['CILINDRADAS'] || '', potencia: dados['POTENCIA'] || '',
+        lotacao: lotacao, motor: dados['MOTOR'] || '', local: `${dados['MUNICIPIO'] || ''} ${dados['ESTADO'] || ''}`,
+        cpf: dados['CPF/CNPJ'] || '', crv: numeroCrvGerado, exercicio: exercicio
       });
 
       const urlDetalhes = `${window.location.origin}/detalhes.html?${params.toString()}`;
@@ -264,20 +230,8 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      page.drawRectangle({
-        x: 168, 
-        y: 650, 
-        width: 100, 
-        height: 100, 
-        color: rgb(1, 1, 1), 
-      });
-
-      page.drawImage(qrImage, {
-        x: 168, 
-        y: 650,
-        width: 100,
-        height: 100,
-      });
+      page.drawRectangle({ x: 168, y: 650, width: 100, height: 100, color: rgb(1, 1, 1) });
+      page.drawImage(qrImage, { x: 168, y: 650, width: 100, height: 100 });
 
       const pdfBytesFinal = await pdfDoc.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
@@ -302,20 +256,18 @@
       const page = pdfDoc.getPages()[0];
       
       const font = await pdfDoc.embedFont(StandardFonts.CourierBold);
-      const sigFont = await pdfDoc.embedFont(StandardFonts.Helvetica); // Fonte normal para assinatura
+      const sigFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
       const desenhar = (texto, x, y, size = 10, customFont = font) => {
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
         page.drawText(String(texto), { x, y, size, font: customFont, color: rgb(0, 0, 0) });
       };
 
-      // Dados automáticos
       const numeroCrv = gerarNumeroCrv();
       const numeroAtpve = gerarNumeroAleatorio();
       const codigoSegurancaCrv = gerarNumeroAleatorio();
       const dataEmissao = new Date().toLocaleDateString('pt-BR');
 
-      // DADOS DO VEÍCULO
       desenhar(dadosVendedor['RENAVAM'], 8, 731);
       desenhar(dadosVendedor['PLACA'], 8, 692);
       desenhar(dadosVendedor['ANO - FABRICAÇÃO'], 8, 654);
@@ -324,31 +276,22 @@
       desenhar(dadosVendedor['COR'], 8, 542);
       desenhar(dadosVendedor['CHASSI'], 135, 542);
 
-      // DADOS DO VENDEDOR
       desenhar(dadosVendedor['NOME'], 317, 751);
       desenhar(dadosVendedor['CPF/CNPJ'], 317, 710);
       
-      // E-mail do Vendedor (Aqui ele puxa do campo novo do formulário)
-      desenhar(dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '', 435, 710); 
+      // E-mail do Vendedor (X alterado de 435 para 455)
+      desenhar(dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '', 455, 710); 
       
       desenhar(dadosVendedor['MUNICIPIO'], 317, 674);
       desenhar(dadosVendedor['ESTADO'], 549, 675);
 
-      // DADOS DO COMPRADOR
       desenhar(dadosComprador.nome, 8, 369);
       desenhar(dadosComprador.cpf, 7, 338);
-      // E-mail do Comprador (do formulário)
       desenhar(dadosComprador.email, 128, 338); 
-      
-      // Cidade no local original
       desenhar(dadosComprador.cidade, 8, 299); 
-      
-      // Estado (UF) dentro da caixinha
       desenhar(dadosComprador.uf, 234, 299); 
-      
       desenhar(dadosComprador.endereco, 8, 264);
 
-      // DADOS DE VENDA E ALEATÓRIOS
       desenhar(dadosComprador.quilometragem, 8, 433);
       desenhar(dadosComprador.valor, 406, 630);
       desenhar(numeroCrv, 8, 506);
@@ -356,26 +299,13 @@
       desenhar(numeroAtpve, 8, 469);
       desenhar(dataEmissao, 135, 469);
 
-      // --- QR CODE NO ATPV-e ---
       const params = new URLSearchParams({
-        nome: dadosVendedor['NOME'] || '',
-        placa: dadosVendedor['PLACA'] || '',
-        renavam: dadosVendedor['RENAVAM'] || '',
-        marcaModelo: dadosVendedor['MARCA/MODELO'] || '',
-        chassi: dadosVendedor['CHASSI'] || '',
-        cor: dadosVendedor['COR'] || '',
-        categoria: 'PARTICULAR',
-        tipo: dadosVendedor['TIPO DE VEICULO'] || '',
-        ano: `${dadosVendedor['ANO - FABRICAÇÃO'] || ''}/${dadosVendedor['ANO - MODELO'] || ''}`,
-        combustivel: dadosVendedor['COMBUSTIVEL'] || '',
-        cilindradas: dadosVendedor['CILINDRADAS'] || '',
-        potencia: dadosVendedor['POTENCIA'] || '',
-        lotacao: '',
-        motor: dadosVendedor['MOTOR'] || '',
-        local: `${dadosVendedor['MUNICIPIO'] || ''} ${dadosVendedor['ESTADO'] || ''}`,
-        cpf: dadosVendedor['CPF/CNPJ'] || '',
-        crv: numeroCrv,
-        exercicio: new Date().getFullYear().toString()
+        nome: dadosVendedor['NOME'] || '', placa: dadosVendedor['PLACA'] || '', renavam: dadosVendedor['RENAVAM'] || '',
+        marcaModelo: dadosVendedor['MARCA/MODELO'] || '', chassi: dadosVendedor['CHASSI'] || '', cor: dadosVendedor['COR'] || '',
+        categoria: 'PARTICULAR', tipo: dadosVendedor['TIPO DE VEICULO'] || '', ano: `${dadosVendedor['ANO - FABRICAÇÃO'] || ''}/${dadosVendedor['ANO - MODELO'] || ''}`,
+        combustivel: dadosVendedor['COMBUSTIVEL'] || '', cilindradas: dadosVendedor['CILINDRADAS'] || '', potencia: dadosVendedor['POTENCIA'] || '',
+        lotacao: '', motor: dadosVendedor['MOTOR'] || '', local: `${dadosVendedor['MUNICIPIO'] || ''} ${dadosVendedor['ESTADO'] || ''}`,
+        cpf: dadosVendedor['CPF/CNPJ'] || '', crv: numeroCrv, exercicio: new Date().getFullYear().toString()
       });
 
       const urlDetalhes = `${window.location.origin}/detalhes.html?${params.toString()}`;
@@ -384,18 +314,15 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      // COORDENADAS DO QR CODE
       page.drawRectangle({ x: 195, y: 630, width: 90, height: 90, color: rgb(1, 1, 1) }); 
       page.drawImage(qrImage, { x: 195, y: 630, width: 90, height: 90 });
 
-      // --- ASSINATURA GOV ---
       if (dadosComprador.assinaturaGov) {
         try {
           const govLogoUrl = '/gov-logo.png';
           const govLogoBytes = await fetch(govLogoUrl).then(res => res.arrayBuffer());
           const govLogoImage = await pdfDoc.embedPng(govLogoBytes);
 
-          // Logo do GOV
           page.drawImage(govLogoImage, {
             x: 330, 
             y: 110, 
@@ -404,7 +331,6 @@
           });
         } catch (e) { console.log("Logo gov não encontrada."); }
 
-        // Textos da Assinatura
         const textX = 385; 
         desenhar("Documento assinado digitalmente", textX, 125, 8, sigFont);
         desenhar(dadosComprador.nome, textX, 115, 8, sigFont);
@@ -494,14 +420,12 @@
     }
   }
 
-  // Eventos do Modal de Histórico
   const btnHistoryOpen = document.getElementById('history-open');
   const btnHistoryClose = document.getElementById('history-close');
   const dialogHistory = document.getElementById('history-dialog');
   if (btnHistoryOpen && dialogHistory) btnHistoryOpen.addEventListener('click', () => dialogHistory.showModal());
   if (btnHistoryClose && dialogHistory) btnHistoryClose.addEventListener('click', () => dialogHistory.close());
 
-  // Eventos de Apagar Histórico
   const btnDeleteOpen = document.getElementById('history-delete-open');
   const btnDeletePanel = document.getElementById('history-delete-panel');
   const btnDeleteCancel = document.getElementById('history-delete-cancel');
@@ -520,7 +444,6 @@
     });
   }
 
-  // Inicializa a UI
   renderHistoryUI();
 
   // --- PARTE 7: EVENTOS DOS FORMULÁRIOS ---
@@ -531,7 +454,6 @@
 
   if (form) {
     const now = new Date();
-    
     exerciseInput.value = now.getFullYear().toString();
     dateInput.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); 
 
@@ -552,7 +474,6 @@
         window.open(url, '_blank');
         message.textContent = 'Documento gerado!';
         setTimeout(() => URL.revokeObjectURL(url), 120000);
-        
         saveToHistory(dados, currentModule);
       }
     });
@@ -567,7 +488,6 @@
     const sellerConsultation = document.querySelector('#seller-consultation').value.trim();
     const dadosVendedor = extrairDadosConsulta(sellerConsultation);
 
-    // NOVO: Pega o e-mail digitado no formulário e joga nos dados do vendedor
     const emailVendedorForm = document.querySelector('#seller-email-form').value.trim();
     if (emailVendedorForm) {
       dadosVendedor['E-MAIL'] = emailVendedorForm; 
@@ -598,7 +518,6 @@
       window.open(url, '_blank');
       messageEl.textContent = 'ATPV-e gerado!';
       setTimeout(() => URL.revokeObjectURL(url), 120000);
-      
       saveToHistory({ nome: dadosComprador.nome, placa: dadosVendedor['PLACA'] }, 'atpve');
     }
   });
