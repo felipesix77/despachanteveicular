@@ -312,7 +312,7 @@
       desenhar(dadosVendedor['CHASSI'], 135, 542);
 
       // DADOS DO VENDEDOR
-      desenhar(dadosVendedor['NOME'], 317, 695);
+      desenhar(dadosVendedor['NOME'], 317, 735);
       desenhar(dadosVendedor['CPF/CNPJ'], 317, 710);
       desenhar(dadosVendedor['E-MAIL'], 440, 711);
       desenhar(dadosVendedor['MUNICIPIO'], 317, 674);
@@ -333,7 +333,7 @@
 
       // DADOS DE VENDA E ALEATÓRIOS
       desenhar(dadosComprador.quilometragem, 8, 433);
-      desenhar(dadosComprador.valor, 406, 622);
+      desenhar(dadosComprador.valor, 406, 627);
       desenhar(numeroCrv, 8, 506);
       desenhar(codigoSegurancaCrv, 135, 506);
       desenhar(numeroAtpve, 8, 469);
