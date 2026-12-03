@@ -381,17 +381,17 @@
           const govLogoBytes = await fetch(govLogoUrl).then(res => res.arrayBuffer());
           const govLogoImage = await pdfDoc.embedPng(govLogoBytes);
 
-          // Logo do GOV do lado esquerdo
+          // Logo do GOV (AUMENTEI O X AQUI PARA 260)
           page.drawImage(govLogoImage, {
-            x: 185, 
+            x: 260, 
             y: 110, 
             width: 45,
             height: 18,
           });
         } catch (e) { console.log("Logo gov não encontrada."); }
 
-        // Textos da Assinatura do lado direito da logo
-        const textX = 240; 
+        // Textos da Assinatura (AUMENTEI O textX AQUI PARA 315)
+        const textX = 315; 
         desenhar("Documento assinado digitalmente", textX, 125, 8, sigFont);
         desenhar(dadosComprador.nome, textX, 115, 8, sigFont);
         desenhar(`Data: ${new Date().toLocaleString('pt-BR')}`, textX, 105, 8, sigFont);
