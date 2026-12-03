@@ -329,7 +329,7 @@
       // ATENÇÃO: Se o "MA" não ficar exatamente no centro da caixinha, mude o 265 abaixo:
       desenhar(dadosComprador.uf, 234, 299); 
       
-      desenhar(dadosComprador.endereco, 8, 268);
+      desenhar(dadosComprador.endereco, 8, 264);
 
       // DADOS DE VENDA E ALEATÓRIOS
       desenhar(dadosComprador.quilometragem, 8, 433);
