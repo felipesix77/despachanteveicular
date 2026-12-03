@@ -319,7 +319,7 @@
       desenhar(dadosVendedor['ESTADO'], 549, 675);
 
       // DADOS DO COMPRADOR (MUNICÍPIO E UF SEPARADOS)
-      desenhar(dadosComprador.nome, 8, 371);
+      desenhar(dadosComprador.nome, 8, 369);
       desenhar(dadosComprador.cpf, 8, 338);
       
       // Cidade no local original
