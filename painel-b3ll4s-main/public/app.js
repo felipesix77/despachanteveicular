@@ -327,7 +327,7 @@
       
       // Estado (UF) dentro da caixinha. 
       // ATENÇÃO: Se o "MA" não ficar exatamente no centro da caixinha, mude o 265 abaixo:
-      desenhar(dadosComprador.uf, 230, 299); 
+      desenhar(dadosComprador.uf, 234, 299); 
       
       desenhar(dadosComprador.endereco, 8, 268);
 
