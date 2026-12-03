@@ -312,7 +312,7 @@
       desenhar(dadosVendedor['CHASSI'], 135, 542);
 
       // DADOS DO VENDEDOR
-      desenhar(dadosVendedor['NOME'], 317, 755);
+      desenhar(dadosVendedor['NOME'], 317, 751);
       desenhar(dadosVendedor['CPF/CNPJ'], 317, 710);
       desenhar(dadosVendedor['E-MAIL'], 440, 711);
       desenhar(dadosVendedor['MUNICIPIO'], 317, 674);
