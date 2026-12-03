@@ -300,15 +300,92 @@
     return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Resumo ATPV-e</title><style>body{font-family:Arial;padding:40px;color:#333}.grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid #ccc}.data-cell{padding:10px;border:1px solid #ccc;font-size:12px}.data-cell span{display:block;font-size:10px;color:#666;margin-bottom:5px}</style></head><body><h1>Simulação ATPV-e</h1><div class="grid">${rows(data)}</div><script>window.print()</script></body></html>`;
   }
 
-  // --- PARTE 6: EVENTOS DOS FORMULÁRIOS ---
+  // --- PARTE 6: HISTÓRICO E ESTATÍSTICAS ---
+  const HISTORY_KEY = 'b3ll4s_history';
+
+  function getHistory() {
+    try {
+      return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+    } catch { return []; }
+  }
+
+  function saveToHistory(dados, moduleType) {
+    const history = getHistory();
+    history.unshift({
+      id: Date.now(),
+      tipo: moduleType,
+      nome: dados['NOME'] || 'Sem nome',
+      placa: dados['PLACA'] || 'Sem placa',
+      dataHora: new Date().toISOString()
+    });
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    renderHistoryUI();
+  }
+
+  function renderHistoryUI() {
+    const history = getHistory();
+    const now = new Date().getTime();
+    const ms24h = 24 * 60 * 60 * 1000;
+
+    // 1. Atualiza Contadores
+    const total = history.length;
+    const crlvs = history.filter(h => h.tipo === 'crlv' || h.tipo === 'crlv-verde').length;
+    const cnhs = history.filter(h => h.tipo === 'cnh-nova' || h.tipo === 'cnh-antiga').length;
+    const last24h = history.filter(h => now - new Date(h.dataHora).getTime() <= ms24h).length;
+
+    if(document.getElementById('stat-crlvs')) document.getElementById('stat-crlvs').innerText = crlvs;
+    if(document.getElementById('stat-cnh')) document.getElementById('stat-cnh').innerText = cnhs;
+    if(document.getElementById('stat-24h')) document.getElementById('stat-24h').innerText = last24h;
+    if(document.getElementById('stat-total')) document.getElementById('stat-total').innerText = total;
+
+    // 2. Renderiza a lista lateral (últimos 3)
+    const listEl = document.getElementById('history-list');
+    if (listEl) {
+      if (history.length === 0) {
+        listEl.innerHTML = '<p class="history-empty">As fichas geradas aparecerão aqui.</p>';
+      } else {
+        listEl.innerHTML = history.slice(0, 3).map(item => {
+          const dataFormatada = new Date(item.dataHora).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+          return `<div style="border-bottom: 1px solid rgba(255,255,255,0.1); padding: 8px 0; font-size: 12px;">
+            <div style="color: #fff; font-weight: bold;">${escapeHtml(item.nome)}</div>
+            <div style="color: #aaa; display: flex; justify-content: space-between;">
+              <span>${escapeHtml(item.placa)}</span>
+              <span>${dataFormatada}</span>
+            </div>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    // 3. Renderiza a lista completa no modal
+    const fullListEl = document.getElementById('full-history-list');
+    if (fullListEl) {
+      if (history.length === 0) {
+        fullListEl.innerHTML = '<p style="padding: 20px; text-align: center; color: #aaa;">Nenhum histórico encontrado.</p>';
+      } else {
+        fullListEl.innerHTML = history.map(item => {
+          const dataFormatada = new Date(item.dataHora).toLocaleString('pt-BR');
+          return `<div style="border-bottom: 1px solid #333; padding: 12px 0; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <strong style="display:block; color:#fff; font-size: 14px;">${escapeHtml(item.nome)}</strong>
+              <span style="color: #aaa; font-size: 12px;">${escapeHtml(item.placa)} • ${item.tipo.toUpperCase()}</span>
+            </div>
+            <span style="color: #666; font-size: 11px;">${dataFormatada}</span>
+          </div>`;
+        }).join('');
+      }
+    }
+  }
+
+  // --- PARTE 7: EVENTOS DOS FORMULÁRIOS E BOTOES ---
   const form = document.querySelector('#generator-form');
   const message = document.querySelector('#form-message');
   const dateInput = document.querySelector('#issue-date');
 
   if (form) {
     const now = new Date();
-    // document.querySelector('#exercise').value = String(now.getFullYear()); // COMENTADO PARA PERMITIR ANO ANTIGO
-    // dateInput.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); // COMENTADO PARA PERMITIR DATA ANTIGA
+    // document.querySelector('#exercise').value = String(now.getFullYear()); 
+    // dateInput.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); 
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -327,10 +404,61 @@
         window.open(url, '_blank');
         message.textContent = 'Documento gerado!';
         setTimeout(() => URL.revokeObjectURL(url), 120000);
+        
+        // Salva no histórico!
+        saveToHistory(dados, currentModule);
       }
     });
   }
 
+  // Eventos do Modal de Histórico
+  const btnHistoryOpen = document.getElementById('history-open');
+  const btnHistoryClose = document.getElementById('history-close');
+  const dialogHistory = document.getElementById('history-dialog');
+  
+  if (btnHistoryOpen && dialogHistory) {
+    btnHistoryOpen.addEventListener('click', () => {
+      dialogHistory.showModal();
+    });
+  }
+  if (btnHistoryClose && dialogHistory) {
+    btnHistoryClose.addEventListener('click', () => {
+      dialogHistory.close();
+    });
+  }
+
+  // Eventos de Apagar Histórico
+  const btnDeleteOpen = document.getElementById('history-delete-open');
+  const btnDeletePanel = document.getElementById('history-delete-panel');
+  const btnDeleteCancel = document.getElementById('history-delete-cancel');
+  const btnDeleteConfirm = document.getElementById('history-delete-confirm');
+
+  if (btnDeleteOpen && btnDeletePanel) {
+    // Mostra o botão de apagar apenas se tiver histórico
+    if (getHistory().length > 0) btnDeleteOpen.hidden = false;
+
+    btnDeleteOpen.addEventListener('click', () => {
+      btnDeletePanel.hidden = false;
+      btnDeleteOpen.hidden = true;
+    });
+    btnDeleteCancel.addEventListener('click', () => {
+      btnDeletePanel.hidden = true;
+      btnDeleteOpen.hidden = false;
+    });
+    btnDeleteConfirm.addEventListener('click', () => {
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistoryUI();
+      btnDeletePanel.hidden = true;
+      btnDeleteOpen.hidden = true;
+      dialogHistory.close();
+      alert("Histórico apagado com sucesso!");
+    });
+  }
+
+  // Inicializa a interface do histórico quando a página carrega
+  renderHistoryUI();
+
+  // ATPV-e form (mantido)
   const atpveForm = document.querySelector('#atpve-form');
   if (atpveForm) atpveForm.addEventListener('submit', (event) => {
     event.preventDefault();
