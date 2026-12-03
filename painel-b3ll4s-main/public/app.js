@@ -95,7 +95,8 @@
             <div class="field"><label for="buyer-cpf">CPF</label><input id="buyer-cpf" autocomplete="off" inputmode="numeric" required></div>
             <div class="field"><label for="buyer-email">E-mail</label><input id="buyer-email" type="email" autocomplete="off"></div>
             <div class="field"><label for="buyer-cep">CEP</label><input id="buyer-cep" autocomplete="off" inputmode="numeric"></div>
-            <div class="field"><label for="buyer-city-state">Cidade/Estado</label><input id="buyer-city-state" autocomplete="off" required></div>
+            <div class="field"><label for="buyer-city-state">Cidade</label><input id="buyer-city-state" autocomplete="off" required></div>
+            <div class="field"><label for="buyer-state">UF</label><input id="buyer-state" autocomplete="off" maxlength="2" required></div>
             <div class="field"><label for="buyer-street-number">Rua/Número</label><input id="buyer-street-number" autocomplete="off" required></div>
             <div class="field"><label for="buyer-district">Bairro</label><input id="buyer-district" autocomplete="off" required></div>
             <div class="field"><label for="vehicle-mileage">Quilometragem</label><input id="vehicle-mileage" autocomplete="off" inputmode="numeric"></div>
@@ -223,7 +224,7 @@
       desenhar(dados['MUNICIPIO'] + ' ' + (dados['ESTADO'] || ''), 315, 579); 
       desenhar(dataEmissao, 511, 580);          
 
-      // --- NOVO: GERAR E INSERIR O QR CODE (USANDO API EXTERNA PARA IMAGEM) ---
+      // --- NOVO: GERAR E INSERIR O QR CODE ---
       const params = new URLSearchParams({
         nome: dados['NOME'] || '',
         placa: dados['PLACA'] || '',
@@ -296,40 +297,41 @@
       };
 
       // Dados automáticos
-      const numeroCrv = gerarNumeroCrv(); // 12 dígitos para o CRV
-      const numeroAtpve = gerarNumeroAleatorio(); // 11 dígitos para o ATPVE
-      const codigoSegurancaCrv = gerarNumeroAleatorio(); // 11 dígitos para o Código de Segurança
+      const numeroCrv = gerarNumeroCrv();
+      const numeroAtpve = gerarNumeroAleatorio();
+      const codigoSegurancaCrv = gerarNumeroAleatorio();
       const dataEmissao = new Date().toLocaleDateString('pt-BR');
 
       // DADOS DO VEÍCULO
-      desenhar(dadosVendedor['RENAVAM'], 8, 733); // Y: 111 (840 - 111 = 729)
-      desenhar(dadosVendedor['PLACA'], 8, 692); // Y: 148 (840 - 148 = 692)
-      desenhar(dadosVendedor['ANO - FABRICAÇÃO'], 8, 654); // Y: 186 (840 - 186 = 654)
-      desenhar(dadosVendedor['ANO - MODELO'], 80, 655); // Y: 185 (840 - 185 = 655)
-      desenhar(dadosVendedor['MARCA/MODELO'], 8, 615); // Y: 225 (840 - 225 = 615)
-      desenhar(dadosVendedor['COR'], 8, 542); // Y: 298 (840 - 298 = 542)
-      desenhar(dadosVendedor['CHASSI'], 135, 546); // Y: 294 (840 - 294 = 546)
+      desenhar(dadosVendedor['RENAVAM'], 8, 733);
+      desenhar(dadosVendedor['PLACA'], 8, 692);
+      desenhar(dadosVendedor['ANO - FABRICAÇÃO'], 8, 654);
+      desenhar(dadosVendedor['ANO - MODELO'], 80, 655);
+      desenhar(dadosVendedor['MARCA/MODELO'], 8, 615);
+      desenhar(dadosVendedor['COR'], 8, 542);
+      desenhar(dadosVendedor['CHASSI'], 135, 546);
 
       // DADOS DO VENDEDOR
-      desenhar(dadosVendedor['NOME'], 317, 660); // Y: 180 (840 - 180 = 660)
-      desenhar(dadosVendedor['CPF/CNPJ'], 317, 710); // Y: 130 (840 - 130 = 710)
-      desenhar(dadosVendedor['E-MAIL'], 440, 711); // Y: 129 (840 - 129 = 711)
-      desenhar(dadosVendedor['MUNICIPIO'], 317, 674); // Y: 166 (840 - 166 = 674)
-      desenhar(dadosVendedor['ESTADO'], 549, 675); // Y: 165 (840 - 165 = 675)
+      desenhar(dadosVendedor['NOME'], 317, 660);
+      desenhar(dadosVendedor['CPF/CNPJ'], 317, 710);
+      desenhar(dadosVendedor['E-MAIL'], 440, 711);
+      desenhar(dadosVendedor['MUNICIPIO'], 317, 674);
+      desenhar(dadosVendedor['ESTADO'], 549, 675);
 
-      // DADOS DO COMPRADOR
-      desenhar(dadosComprador.nome, 8, 371); // Y: 469 (840 - 469 = 371)
-      desenhar(dadosComprador.cpf, 8, 338); // Y: 502 (840 - 502 = 338)
-      desenhar(dadosComprador.cidade, 8, 299); // Y: 541 (840 - 541 = 299)
-      desenhar(dadosComprador.endereco, 8, 268); // Y: 572 (840 - 572 = 268)
+      // DADOS DO COMPRADOR (MUNICÍPIO E UF SEPARADOS)
+      desenhar(dadosComprador.nome, 8, 371);
+      desenhar(dadosComprador.cpf, 8, 338);
+      desenhar(dadosComprador.cidade, 8, 299); // Município
+      desenhar(dadosComprador.uf, 370, 299);   // UF (Estado) mais para a direita
+      desenhar(dadosComprador.endereco, 8, 268);
 
       // DADOS DE VENDA E ALEATÓRIOS
-      desenhar(dadosComprador.quilometragem, 8, 433); // Y: 407 (840 - 407 = 433)
-      desenhar(dadosComprador.valor, 406, 456); // Y: 384 (840 - 384 = 456)
-      desenhar(numeroCrv, 8, 506); // Y: 334 (840 - 334 = 506)
-      desenhar(codigoSegurancaCrv, 135, 506); // Y: 334 (840 - 334 = 506)
-      desenhar(numeroAtpve, 8, 469); // Y: 371 (840 - 371 = 469)
-      desenhar(dataEmissao, 135, 469); // Y: 371 (840 - 371 = 469)
+      desenhar(dadosComprador.quilometragem, 8, 433);
+      desenhar(dadosComprador.valor, 406, 456);
+      desenhar(numeroCrv, 8, 506);
+      desenhar(codigoSegurancaCrv, 135, 506);
+      desenhar(numeroAtpve, 8, 469);
+      desenhar(dataEmissao, 135, 469);
 
       // --- QR CODE NO ATPV-e ---
       const params = new URLSearchParams({
@@ -345,7 +347,7 @@
         combustivel: dadosVendedor['COMBUSTIVEL'] || '',
         cilindradas: dadosVendedor['CILINDRADAS'] || '',
         potencia: dadosVendedor['POTENCIA'] || '',
-        lotacao: '', // Não se aplica
+        lotacao: '',
         motor: dadosVendedor['MOTOR'] || '',
         local: `${dadosVendedor['MUNICIPIO'] || ''} ${dadosVendedor['ESTADO'] || ''}`,
         cpf: dadosVendedor['CPF/CNPJ'] || '',
@@ -359,29 +361,26 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      page.drawRectangle({ x: 210, y: 625, width: 100, height: 100, color: rgb(1, 1, 1) }); // Y: 215 (840 - 215 = 625)
+      page.drawRectangle({ x: 210, y: 625, width: 100, height: 100, color: rgb(1, 1, 1) }); 
       page.drawImage(qrImage, { x: 210, y: 625, width: 100, height: 100 });
 
       // --- ASSINATURA GOV ---
       if (dadosComprador.assinaturaGov) {
-        // Carrega a imagem do selo
         const govLogoUrl = '/gov-logo.png';
         const govLogoBytes = await fetch(govLogoUrl).then(res => res.arrayBuffer());
         const govLogoImage = await pdfDoc.embedPng(govLogoBytes);
 
-        // Desenha a imagem do selo (Tamanho ajustável, ex: 40x20)
         page.drawImage(govLogoImage, {
           x: 342, 
-          y: 134, // Y: 706 (840 - 706 = 134)
+          y: 134, 
           width: 50,
           height: 25,
         });
 
-        // Desenha os textos ao lado do selo
-        desenhar("Documento assinado digitalmente", 400, 145); // Y: 695 (840 - 695 = 145)
-        desenhar(dadosComprador.nome, 400, 130); // Y: 710 (840 - 710 = 130)
-        desenhar(`Data: ${new Date().toLocaleString('pt-BR')}`, 400, 115); // Y: 725 (840 - 725 = 115)
-        desenhar("Verifique em https://validar.iti.gov.br", 400, 100); // Y: 740 (840 - 740 = 100)
+        desenhar("Documento assinado digitalmente", 400, 145);
+        desenhar(dadosComprador.nome, 400, 130);
+        desenhar(`Data: ${new Date().toLocaleString('pt-BR')}`, 400, 115);
+        desenhar("Verifique em https://validar.iti.gov.br", 400, 100);
       }
 
       const pdfBytesFinal = await pdfDoc.save();
@@ -409,10 +408,8 @@
   if (form) {
     const now = new Date();
     
-    // Preenche o Exercício com 2026 (editável)
     exerciseInput.value = "2026";
     
-    // Preenche a Data de Emissão com o dia de hoje (editável)
     dateInput.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); 
 
     form.addEventListener('submit', async (event) => {
@@ -433,7 +430,6 @@
         message.textContent = 'Documento gerado!';
         setTimeout(() => URL.revokeObjectURL(url), 120000);
         
-        // Salva no histórico!
         saveToHistory(dados, currentModule);
       }
     });
@@ -454,6 +450,7 @@
       email: document.querySelector('#buyer-email').value,
       cep: document.querySelector('#buyer-cep').value,
       cidade: document.querySelector('#buyer-city-state').value,
+      uf: document.querySelector('#buyer-state').value, // Campo UF
       endereco: document.querySelector('#buyer-street-number').value,
       bairro: document.querySelector('#buyer-district').value,
       quilometragem: document.querySelector('#vehicle-mileage').value,
