@@ -94,7 +94,10 @@
             <div class="field"><label for="buyer-name">Nome</label><input id="buyer-name" autocomplete="off" required></div>
             <div class="field"><label for="buyer-cpf">CPF</label><input id="buyer-cpf" autocomplete="off" inputmode="numeric" required></div>
             <div class="field"><label for="buyer-email">E-mail</label><input id="buyer-email" type="email" autocomplete="off"></div>
-            <div class="field"><label for="buyer-cep">CEP</label><input id="buyer-cep" autocomplete="off" inputmode="numeric"></div>
+            
+            <!-- AQUI ESTAVA O CEP, AGORA É O E-MAIL DO VENDEDOR -->
+            <div class="field"><label for="seller-email-form">E-mail do Vendedor</label><input id="seller-email-form" type="email" autocomplete="off"></div>
+            
             <div class="field"><label for="buyer-city-state">Cidade</label><input id="buyer-city-state" autocomplete="off" required></div>
             <div class="field"><label for="buyer-state">UF</label><input id="buyer-state" autocomplete="off" maxlength="2" required></div>
             <div class="field"><label for="buyer-street-number">Rua/Número</label><input id="buyer-street-number" autocomplete="off" required></div>
@@ -132,7 +135,7 @@
       }
     });
 
-    // CAÇADOR DE E-MAIL: Se não achou o e-mail pelo rótulo, ele varre o texto inteiro
+    // CAÇADOR DE E-MAIL
     if (!dados['E-MAIL'] && !dados['EMAIL']) {
       const emailMatch = texto.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
       if (emailMatch) {
@@ -325,7 +328,7 @@
       desenhar(dadosVendedor['NOME'], 317, 751);
       desenhar(dadosVendedor['CPF/CNPJ'], 317, 710);
       
-      // E-mail do Vendedor (Ajustado para a caixinha)
+      // E-mail do Vendedor (Aqui ele puxa do campo novo do formulário)
       desenhar(dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '', 435, 710); 
       
       desenhar(dadosVendedor['MUNICIPIO'], 317, 674);
@@ -564,11 +567,16 @@
     const sellerConsultation = document.querySelector('#seller-consultation').value.trim();
     const dadosVendedor = extrairDadosConsulta(sellerConsultation);
 
+    // NOVO: Pega o e-mail digitado no formulário e joga nos dados do vendedor
+    const emailVendedorForm = document.querySelector('#seller-email-form').value.trim();
+    if (emailVendedorForm) {
+      dadosVendedor['E-MAIL'] = emailVendedorForm; 
+    }
+
     const dadosComprador = {
       nome: document.querySelector('#buyer-name').value,
       cpf: document.querySelector('#buyer-cpf').value,
       email: document.querySelector('#buyer-email').value,
-      cep: document.querySelector('#buyer-cep').value,
       cidade: document.querySelector('#buyer-city-state').value,
       uf: document.querySelector('#buyer-state').value, 
       endereco: document.querySelector('#buyer-street-number').value,
