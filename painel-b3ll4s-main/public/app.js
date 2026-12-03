@@ -309,7 +309,7 @@
       desenhar(dadosVendedor['ANO - MODELO'], 80, 655);
       desenhar(dadosVendedor['MARCA/MODELO'], 8, 615);
       desenhar(dadosVendedor['COR'], 8, 542);
-      desenhar(dadosVendedor['CHASSI'], 135, 546);
+      desenhar(dadosVendedor['CHASSI'], 135, 542);
 
       // DADOS DO VENDEDOR
       desenhar(dadosVendedor['NOME'], 317, 660);
