@@ -322,7 +322,7 @@
       desenhar(dadosComprador.nome, 8, 371);
       desenhar(dadosComprador.cpf, 8, 338);
       desenhar(dadosComprador.cidade, 8, 299); // Município
-      desenhar(dadosComprador.uf, 370, 299);   // UF (Estado) mais para a direita
+      desenhar(dadosComprador.uf, 350, 299);   // UF (Estado) mais para a direita
       desenhar(dadosComprador.endereco, 8, 268);
 
       // DADOS DE VENDA E ALEATÓRIOS
