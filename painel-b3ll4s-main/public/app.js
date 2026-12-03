@@ -303,7 +303,7 @@
       const dataEmissao = new Date().toLocaleDateString('pt-BR');
 
       // DADOS DO VEÍCULO
-      desenhar(dadosVendedor['RENAVAM'], 8, 733);
+      desenhar(dadosVendedor['RENAVAM'], 8, 731);
       desenhar(dadosVendedor['PLACA'], 8, 692);
       desenhar(dadosVendedor['ANO - FABRICAÇÃO'], 8, 654);
       desenhar(dadosVendedor['ANO - MODELO'], 80, 655);
@@ -333,7 +333,7 @@
 
       // DADOS DE VENDA E ALEATÓRIOS
       desenhar(dadosComprador.quilometragem, 8, 433);
-      desenhar(dadosComprador.valor, 406, 456);
+      desenhar(dadosComprador.valor, 406, 615);
       desenhar(numeroCrv, 8, 506);
       desenhar(codigoSegurancaCrv, 135, 506);
       desenhar(numeroAtpve, 8, 469);
