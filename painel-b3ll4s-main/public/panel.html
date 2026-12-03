@@ -49,7 +49,6 @@
         <textarea id="consultation" rows="7" style="resize:none !important"></textarea>
         <div class="fields-grid dates-grid">
           <div class="field"><label for="exercise">Exercício</label><input id="exercise" name="exercise" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="Digite exatamente 4 algarismos." required></div>
-          <!-- AQUI ESTÁ A CORREÇÃO: min="1900-01-01" -->
           <div class="field"><label for="issue-date">Data de emissão</label><input id="issue-date" name="issue-date" type="date" min="1900-01-01" required></div>
         </div>
       </section>
@@ -73,7 +72,6 @@
   
   <!-- Biblioteca para gerar o PDF -->
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-  
   <!-- Seu script original (o QR Code agora é gerado via API dentro dele) -->
   <script src="app.js"></script>
 </body>
