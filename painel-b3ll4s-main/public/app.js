@@ -131,6 +131,15 @@
         dados[chave] = valor;
       }
     });
+
+    // CAÇADOR DE E-MAIL: Se não achou o e-mail pelo rótulo, ele varre o texto inteiro
+    if (!dados['E-MAIL'] && !dados['EMAIL']) {
+      const emailMatch = texto.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+      if (emailMatch) {
+        dados['E-MAIL'] = emailMatch[0];
+      }
+    }
+
     return dados;
   }
 
@@ -315,8 +324,10 @@
       // DADOS DO VENDEDOR
       desenhar(dadosVendedor['NOME'], 317, 751);
       desenhar(dadosVendedor['CPF/CNPJ'], 317, 710);
-      // E-mail do Vendedor (pegando a chave do texto de consulta)
-      desenhar(dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '', 440, 711);
+      
+      // E-mail do Vendedor (Ajustado para a caixinha)
+      desenhar(dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '', 435, 710); 
+      
       desenhar(dadosVendedor['MUNICIPIO'], 317, 674);
       desenhar(dadosVendedor['ESTADO'], 549, 675);
 
@@ -342,7 +353,7 @@
       desenhar(numeroAtpve, 8, 469);
       desenhar(dataEmissao, 135, 469);
 
-      // --- QR CODE NO ATPV-e (Ajustado para ficar ao lado do texto vertical) ---
+      // --- QR CODE NO ATPV-e ---
       const params = new URLSearchParams({
         nome: dadosVendedor['NOME'] || '',
         placa: dadosVendedor['PLACA'] || '',
@@ -370,7 +381,7 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      // COORDENADAS DO QR CODE: X=195, Y=630, Tamanho=90x90
+      // COORDENADAS DO QR CODE
       page.drawRectangle({ x: 195, y: 630, width: 90, height: 90, color: rgb(1, 1, 1) }); 
       page.drawImage(qrImage, { x: 195, y: 630, width: 90, height: 90 });
 
@@ -381,7 +392,7 @@
           const govLogoBytes = await fetch(govLogoUrl).then(res => res.arrayBuffer());
           const govLogoImage = await pdfDoc.embedPng(govLogoBytes);
 
-          // Logo do GOV (AUMENTEI O X PARA 330)
+          // Logo do GOV
           page.drawImage(govLogoImage, {
             x: 330, 
             y: 110, 
@@ -390,7 +401,7 @@
           });
         } catch (e) { console.log("Logo gov não encontrada."); }
 
-        // Textos da Assinatura (AUMENTEI O textX PARA 385)
+        // Textos da Assinatura
         const textX = 385; 
         desenhar("Documento assinado digitalmente", textX, 125, 8, sigFont);
         desenhar(dadosComprador.nome, textX, 115, 8, sigFont);
