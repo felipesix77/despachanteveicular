@@ -324,7 +324,7 @@
       desenhar(dadosComprador.nome, 8, 369);
       desenhar(dadosComprador.cpf, 7, 338);
       // E-mail do Comprador (do formulário)
-      desenhar(dadosComprador.email, 165, 338); 
+      desenhar(dadosComprador.email, 145, 338); 
       
       // Cidade no local original
       desenhar(dadosComprador.cidade, 8, 299); 
