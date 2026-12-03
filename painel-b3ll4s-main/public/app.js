@@ -4,7 +4,7 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 
-  // Função para gerar um número aleatório de 11 dígitos (Código de Segurança)
+  // Função para gerar um número aleatório de 11 dígitos
   function gerarNumeroAleatorio() {
     let numero = '';
     for (let i = 0; i < 11; i++) {
@@ -13,7 +13,7 @@
     return numero;
   }
 
-  // Função para gerar um número aleatório de 12 dígitos (Número do CRV)
+  // Função para gerar um número aleatório de 12 dígitos
   function gerarNumeroCrv() {
     let numero = '';
     for (let i = 0; i < 12; i++) {
@@ -133,7 +133,7 @@
     return dados;
   }
 
-  // --- PARTE 4: GERADOR DO PDF (CRLV) ---
+  // --- PARTE 4: GERADOR DO PDF DO CRLV (INTOCADO) ---
   async function gerarPdfCrlv(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -276,87 +276,131 @@
     }
   }
 
-  // --- PARTE 5: FUNÇÃO DO ATPV-e (DEMO) ---
+  // --- PARTE 5: GERADOR DO PDF DO ATPV-e (NOVO) ---
+  async function gerarPdfAtpve(dadosVendedor, dadosComprador) {
+    try {
+      const { PDFDocument, StandardFonts, rgb } = PDFLib;
+      const urlTemplate = '/atpve-template.pdf';
+      const response = await fetch(urlTemplate);
+      if (!response.ok) throw new Error('PDF do ATPV-e não encontrado.');
+      
+      const pdfBytes = await response.arrayBuffer();
+      const pdfDoc = await PDFDocument.load(pdfBytes);
+      const page = pdfDoc.getPages()[0];
+      
+      const font = await pdfDoc.embedFont(StandardFonts.CourierBold);
+
+      const desenhar = (texto, x, y, size = 10) => {
+        if(!texto || texto === 'SEM INFORMAÇÃO') return; 
+        page.drawText(String(texto), { x, y, size, font, color: rgb(0, 0, 0) });
+      };
+
+      // Dados automáticos
+      const numeroCrv = gerarNumeroCrv(); // 12 dígitos para o CRV
+      const numeroAtpve = gerarNumeroAleatorio(); // 11 dígitos para o ATPVE
+      const codigoSegurancaCrv = gerarNumeroAleatorio(); // 11 dígitos para o Código de Segurança
+      const dataEmissao = new Date().toLocaleDateString('pt-BR');
+
+      // DADOS DO VEÍCULO
+      desenhar(dadosVendedor['RENAVAM'], 8, 733); // Y: 111 (840 - 111 = 729)
+      desenhar(dadosVendedor['PLACA'], 8, 692); // Y: 148 (840 - 148 = 692)
+      desenhar(dadosVendedor['ANO - FABRICAÇÃO'], 8, 654); // Y: 186 (840 - 186 = 654)
+      desenhar(dadosVendedor['ANO - MODELO'], 80, 655); // Y: 185 (840 - 185 = 655)
+      desenhar(dadosVendedor['MARCA/MODELO'], 8, 615); // Y: 225 (840 - 225 = 615)
+      desenhar(dadosVendedor['COR'], 8, 542); // Y: 298 (840 - 298 = 542)
+      desenhar(dadosVendedor['CHASSI'], 135, 546); // Y: 294 (840 - 294 = 546)
+
+      // DADOS DO VENDEDOR
+      desenhar(dadosVendedor['NOME'], 317, 660); // Y: 180 (840 - 180 = 660)
+      desenhar(dadosVendedor['CPF/CNPJ'], 317, 710); // Y: 130 (840 - 130 = 710)
+      desenhar(dadosVendedor['E-MAIL'], 440, 711); // Y: 129 (840 - 129 = 711)
+      desenhar(dadosVendedor['MUNICIPIO'], 317, 674); // Y: 166 (840 - 166 = 674)
+      desenhar(dadosVendedor['ESTADO'], 549, 675); // Y: 165 (840 - 165 = 675)
+
+      // DADOS DO COMPRADOR
+      desenhar(dadosComprador.nome, 8, 371); // Y: 469 (840 - 469 = 371)
+      desenhar(dadosComprador.cpf, 8, 338); // Y: 502 (840 - 502 = 338)
+      desenhar(dadosComprador.cidade, 8, 299); // Y: 541 (840 - 541 = 299)
+      desenhar(dadosComprador.endereco, 8, 268); // Y: 572 (840 - 572 = 268)
+
+      // DADOS DE VENDA E ALEATÓRIOS
+      desenhar(dadosComprador.quilometragem, 8, 433); // Y: 407 (840 - 407 = 433)
+      desenhar(dadosComprador.valor, 406, 456); // Y: 384 (840 - 384 = 456)
+      desenhar(numeroCrv, 8, 506); // Y: 334 (840 - 334 = 506)
+      desenhar(codigoSegurancaCrv, 135, 506); // Y: 334 (840 - 334 = 506)
+      desenhar(numeroAtpve, 8, 469); // Y: 371 (840 - 371 = 469)
+      desenhar(dataEmissao, 135, 469); // Y: 371 (840 - 371 = 469)
+
+      // --- QR CODE NO ATPV-e ---
+      const params = new URLSearchParams({
+        nome: dadosVendedor['NOME'] || '',
+        placa: dadosVendedor['PLACA'] || '',
+        renavam: dadosVendedor['RENAVAM'] || '',
+        marcaModelo: dadosVendedor['MARCA/MODELO'] || '',
+        chassi: dadosVendedor['CHASSI'] || '',
+        cor: dadosVendedor['COR'] || '',
+        categoria: 'PARTICULAR',
+        tipo: dadosVendedor['TIPO DE VEICULO'] || '',
+        ano: `${dadosVendedor['ANO - FABRICAÇÃO'] || ''}/${dadosVendedor['ANO - MODELO'] || ''}`,
+        combustivel: dadosVendedor['COMBUSTIVEL'] || '',
+        cilindradas: dadosVendedor['CILINDRADAS'] || '',
+        potencia: dadosVendedor['POTENCIA'] || '',
+        lotacao: '', // Não se aplica
+        motor: dadosVendedor['MOTOR'] || '',
+        local: `${dadosVendedor['MUNICIPIO'] || ''} ${dadosVendedor['ESTADO'] || ''}`,
+        cpf: dadosVendedor['CPF/CNPJ'] || '',
+        crv: numeroCrv,
+        exercicio: new Date().getFullYear().toString()
+      });
+
+      const urlDetalhes = `${window.location.origin}/detalhes.html?${params.toString()}`;
+      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(urlDetalhes)}`;
+      
+      const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
+      const qrImage = await pdfDoc.embedPng(qrImageBytes);
+
+      page.drawRectangle({ x: 210, y: 625, width: 100, height: 100, color: rgb(1, 1, 1) }); // Y: 215 (840 - 215 = 625)
+      page.drawImage(qrImage, { x: 210, y: 625, width: 100, height: 100 });
+
+      // --- ASSINATURA GOV ---
+      if (dadosComprador.assinaturaGov) {
+        // Carrega a imagem do selo
+        const govLogoUrl = '/gov-logo.png';
+        const govLogoBytes = await fetch(govLogoUrl).then(res => res.arrayBuffer());
+        const govLogoImage = await pdfDoc.embedPng(govLogoBytes);
+
+        // Desenha a imagem do selo (Tamanho ajustável, ex: 40x20)
+        page.drawImage(govLogoImage, {
+          x: 342, 
+          y: 134, // Y: 706 (840 - 706 = 134)
+          width: 50,
+          height: 25,
+        });
+
+        // Desenha os textos ao lado do selo
+        desenhar("Documento assinado digitalmente", 400, 145); // Y: 695 (840 - 695 = 145)
+        desenhar(dadosComprador.nome, 400, 130); // Y: 710 (840 - 710 = 130)
+        desenhar(`Data: ${new Date().toLocaleString('pt-BR')}`, 400, 115); // Y: 725 (840 - 725 = 115)
+        desenhar("Verifique em https://validar.iti.gov.br", 400, 100); // Y: 740 (840 - 740 = 100)
+      }
+
+      const pdfBytesFinal = await pdfDoc.save();
+      return new Blob([pdfBytesFinal], { type: 'application/pdf' });
+
+    } catch (error) {
+      console.error(error);
+      alert("Erro ao gerar PDF do ATPV-e: " + error.message);
+      return null;
+    }
+  }
+
+  // --- PARTE 6: FUNÇÃO DO ATPV-e (DEMO) ---
   function renderAtpveDemo(data) {
     const rows = (obj) => Object.entries(obj).map(([k, v]) => `<div class="data-cell"><span>${escapeHtml(k)}</span><strong>${escapeHtml(v || '—')}</strong></div>`).join('');
     return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Resumo ATPV-e</title><style>body{font-family:Arial;padding:40px;color:#333}.grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid #ccc}.data-cell{padding:10px;border:1px solid #ccc;font-size:12px}.data-cell span{display:block;font-size:10px;color:#666;margin-bottom:5px}</style></head><body><h1>Simulação ATPV-e</h1><div class="grid">${rows(data)}</div><script>window.print()</script></body></html>`;
   }
 
-  // --- PARTE 6: HISTÓRICO E ESTATÍSTICAS ---
-  const HISTORY_KEY = 'b3ll4s_history';
-
-  function getHistory() {
-    try {
-      return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
-    } catch { return []; }
-  }
-
-  function saveToHistory(dados, moduleType) {
-    const history = getHistory();
-    history.unshift({
-      id: Date.now(),
-      tipo: moduleType,
-      nome: dados['NOME'] || 'Sem nome',
-      placa: dados['PLACA'] || 'Sem placa',
-      dataHora: new Date().toISOString()
-    });
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
-    renderHistoryUI();
-  }
-
-  function renderHistoryUI() {
-    const history = getHistory();
-    const now = new Date().getTime();
-    const ms24h = 24 * 60 * 60 * 1000;
-
-    const total = history.length;
-    const crlvs = history.filter(h => h.tipo === 'crlv' || h.tipo === 'crlv-verde').length;
-    const cnhs = history.filter(h => h.tipo === 'cnh-nova' || h.tipo === 'cnh-antiga').length;
-    const last24h = history.filter(h => now - new Date(h.dataHora).getTime() <= ms24h).length;
-
-    if(document.getElementById('stat-crlvs')) document.getElementById('stat-crlvs').innerText = crlvs;
-    if(document.getElementById('stat-cnh')) document.getElementById('stat-cnh').innerText = cnhs;
-    if(document.getElementById('stat-24h')) document.getElementById('stat-24h').innerText = last24h;
-    if(document.getElementById('stat-total')) document.getElementById('stat-total').innerText = total;
-
-    const listEl = document.getElementById('history-list');
-    if (listEl) {
-      if (history.length === 0) {
-        listEl.innerHTML = '<p class="history-empty">As fichas geradas aparecerão aqui.</p>';
-      } else {
-        listEl.innerHTML = history.slice(0, 3).map(item => {
-          const dataFormatada = new Date(item.dataHora).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-          return `<div style="border-bottom: 1px solid rgba(255,255,255,0.1); padding: 8px 0; font-size: 12px;">
-            <div style="color: #fff; font-weight: bold;">${escapeHtml(item.nome)}</div>
-            <div style="color: #aaa; display: flex; justify-content: space-between;">
-              <span>${escapeHtml(item.placa)}</span>
-              <span>${dataFormatada}</span>
-            </div>
-          </div>`;
-        }).join('');
-      }
-    }
-
-    const fullListEl = document.getElementById('full-history-list');
-    if (fullListEl) {
-      if (history.length === 0) {
-        fullListEl.innerHTML = '<p style="padding: 20px; text-align: center; color: #aaa;">Nenhum histórico encontrado.</p>';
-      } else {
-        fullListEl.innerHTML = history.map(item => {
-          const dataFormatada = new Date(item.dataHora).toLocaleString('pt-BR');
-          return `<div style="border-bottom: 1px solid #333; padding: 12px 0; display: flex; justify-content: space-between; align-items: center;">
-            <div>
-              <strong style="display:block; color:#fff; font-size: 14px;">${escapeHtml(item.nome)}</strong>
-              <span style="color: #aaa; font-size: 12px;">${escapeHtml(item.placa)} • ${item.tipo.toUpperCase()}</span>
-            </div>
-            <span style="color: #666; font-size: 11px;">${dataFormatada}</span>
-          </div>`;
-        }).join('');
-      }
-    }
-  }
-
-  // --- PARTE 7: EVENTOS DOS FORMULÁRIOS E BOTOES ---
+  // --- PARTE 7: EVENTOS DOS FORMULÁRIOS ---
   const form = document.querySelector('#generator-form');
   const message = document.querySelector('#form-message');
   const dateInput = document.querySelector('#issue-date');
@@ -395,59 +439,40 @@
     });
   }
 
-  // Eventos do Modal de Histórico
-  const btnHistoryOpen = document.getElementById('history-open');
-  const btnHistoryClose = document.getElementById('history-close');
-  const dialogHistory = document.getElementById('history-dialog');
-  
-  if (btnHistoryOpen && dialogHistory) {
-    btnHistoryOpen.addEventListener('click', () => {
-      dialogHistory.showModal();
-    });
-  }
-  if (btnHistoryClose && dialogHistory) {
-    btnHistoryClose.addEventListener('click', () => {
-      dialogHistory.close();
-    });
-  }
-
-  // Eventos de Apagar Histórico
-  const btnDeleteOpen = document.getElementById('history-delete-open');
-  const btnDeletePanel = document.getElementById('history-delete-panel');
-  const btnDeleteCancel = document.getElementById('history-delete-cancel');
-  const btnDeleteConfirm = document.getElementById('history-delete-confirm');
-
-  if (btnDeleteOpen && btnDeletePanel) {
-    if (getHistory().length > 0) btnDeleteOpen.hidden = false;
-
-    btnDeleteOpen.addEventListener('click', () => {
-      btnDeletePanel.hidden = false;
-      btnDeleteOpen.hidden = true;
-    });
-    btnDeleteCancel.addEventListener('click', () => {
-      btnDeletePanel.hidden = true;
-      btnDeleteOpen.hidden = false;
-    });
-    btnDeleteConfirm.addEventListener('click', () => {
-      localStorage.removeItem(HISTORY_KEY);
-      renderHistoryUI();
-      btnDeletePanel.hidden = true;
-      btnDeleteOpen.hidden = true;
-      dialogHistory.close();
-      alert("Histórico apagado com sucesso!");
-    });
-  }
-
-  // Inicializa a interface do histórico quando a página carrega
-  renderHistoryUI();
-
-  // ATPV-e form (mantido)
   const atpveForm = document.querySelector('#atpve-form');
-  if (atpveForm) atpveForm.addEventListener('submit', (event) => {
+  if (atpveForm) atpveForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const data = { Nome: document.querySelector('#buyer-name').value, CPF: document.querySelector('#buyer-cpf').value };
-    const html = renderAtpveDemo(data);
-    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-    window.open(url, '_blank');
+    const message = document.querySelector('#atpve-message');
+    message.textContent = 'Gerando ATPV-e...';
+
+    const sellerConsultation = document.querySelector('#seller-consultation').value.trim();
+    const dadosVendedor = extrairDadosConsulta(sellerConsultation);
+
+    const dadosComprador = {
+      nome: document.querySelector('#buyer-name').value,
+      cpf: document.querySelector('#buyer-cpf').value,
+      email: document.querySelector('#buyer-email').value,
+      cep: document.querySelector('#buyer-cep').value,
+      cidade: document.querySelector('#buyer-city-state').value,
+      endereco: document.querySelector('#buyer-street-number').value,
+      bairro: document.querySelector('#buyer-district').value,
+      quilometragem: document.querySelector('#vehicle-mileage').value,
+      valor: document.querySelector('#vehicle-value').value,
+      assinaturaGov: document.querySelector('#seller-gov-signature').checked
+    };
+
+    if (!sellerConsultation || !dadosComprador.nome || !dadosComprador.cpf) {
+      message.textContent = 'Preencha a consulta e os dados do comprador.';
+      return;
+    }
+
+    const pdfBlob = await gerarPdfAtpve(dadosVendedor, dadosComprador);
+    
+    if (pdfBlob) {
+      const url = URL.createObjectURL(pdfBlob);
+      window.open(url, '_blank');
+      message.textContent = 'ATPV-e gerado!';
+      setTimeout(() => URL.revokeObjectURL(url), 120000);
+    }
   });
 })();
