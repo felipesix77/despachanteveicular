@@ -279,8 +279,8 @@
       desenhar(dadosVendedor['NOME'], 317, 751);
       desenhar(dadosVendedor['CPF/CNPJ'], 317, 710);
       
-      // E-mail do Vendedor (X alterado para 430 para mover à esquerda)
-      desenhar(dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '', 430, 710); 
+      // AQUI ESTÁ A CORREÇÃO PARA O E-MAIL FICAR CENTRALIZADO (x: 442)
+      desenhar(dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '', 442, 710); 
       
       desenhar(dadosVendedor['MUNICIPIO'], 317, 674);
       desenhar(dadosVendedor['ESTADO'], 549, 675);
