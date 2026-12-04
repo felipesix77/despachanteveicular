@@ -279,7 +279,6 @@
       desenhar(dadosVendedor['NOME'], 317, 751);
       desenhar(dadosVendedor['CPF/CNPJ'], 317, 710);
       
-      // AQUI ESTÁ A CORREÇÃO PARA O E-MAIL FICAR CENTRALIZADO (x: 442)
       desenhar(dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '', 442, 710); 
       
       desenhar(dadosVendedor['MUNICIPIO'], 317, 674);
@@ -314,8 +313,9 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      page.drawRectangle({ x: 195, y: 630, width: 90, height: 90, color: rgb(1, 1, 1) }); 
-      page.drawImage(qrImage, { x: 195, y: 630, width: 90, height: 90 });
+      // QR CODE MOVIDO PARA CIMA (y: 650) E ESQUERDA (x: 160)
+      page.drawRectangle({ x: 160, y: 650, width: 90, height: 90, color: rgb(1, 1, 1) }); 
+      page.drawImage(qrImage, { x: 160, y: 650, width: 90, height: 90 });
 
       if (dadosComprador.assinaturaGov) {
         try {
