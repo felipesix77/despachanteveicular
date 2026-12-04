@@ -278,9 +278,7 @@
 
       desenhar(dadosVendedor['NOME'], 317, 751);
       desenhar(dadosVendedor['CPF/CNPJ'], 317, 710);
-      
       desenhar(dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '', 442, 710); 
-      
       desenhar(dadosVendedor['MUNICIPIO'], 317, 674);
       desenhar(dadosVendedor['ESTADO'], 549, 675);
 
@@ -313,9 +311,9 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      // QR CODE MOVIDO PARA A DIREITA (x: 185)
-      page.drawRectangle({ x: 185, y: 650, width: 90, height: 90, color: rgb(1, 1, 1) }); 
-      page.drawImage(qrImage, { x: 185, y: 650, width: 90, height: 90 });
+      // QR CODE EXATAMENTE IGUAL AO CRLV (x: 168, y: 650, 100x100)
+      page.drawRectangle({ x: 168, y: 650, width: 100, height: 100, color: rgb(1, 1, 1) }); 
+      page.drawImage(qrImage, { x: 168, y: 650, width: 100, height: 100 });
 
       if (dadosComprador.assinaturaGov) {
         try {
