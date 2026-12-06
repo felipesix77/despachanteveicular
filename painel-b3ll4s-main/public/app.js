@@ -297,7 +297,6 @@
       desenhar(numeroAtpve, 8, 469);
       desenhar(dataEmissao, 135, 469);
 
-      // --- NOVO: Parâmetros do QR Code do ATPV-e ---
       const params = new URLSearchParams({
         tipo: 'atpve',
         placa: dadosVendedor['PLACA'] || '',
@@ -323,9 +322,9 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      // QR CODE DO ATPV-e
-      page.drawRectangle({ x: 168, y: 650, width: 100, height: 100, color: rgb(1, 1, 1) });
-      page.drawImage(qrImage, { x: 168, y: 650, width: 100, height: 100 });
+      // QR CODE DO ATPV-e AUMENTADO
+      page.drawRectangle({ x: 145, y: 625, width: 150, height: 150, color: rgb(1, 1, 1) });
+      page.drawImage(qrImage, { x: 145, y: 625, width: 150, height: 150 });
 
       if (dadosComprador.assinaturaGov) {
         try {
