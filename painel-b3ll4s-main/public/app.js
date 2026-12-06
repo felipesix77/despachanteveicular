@@ -109,7 +109,7 @@
         <div class="form-actions"><span id="atpve-message" role="status"></span><button class="primary-button" type="submit">Gerar Documento</button></div>
       </form>`;
 
-    // --- NOVO: FORÇAR MAIÚSCULO NOS CAMPOS DO COMPRADOR ---
+    // --- FORÇAR MAIÚSCULO NOS CAMPOS DO COMPRADOR ---
     const inputsComprador = ['buyer-name', 'buyer-cpf', 'buyer-email', 'buyer-city-state', 'buyer-state', 'buyer-street-number', 'buyer-district'];
     inputsComprador.forEach(id => {
       const input = document.getElementById(id);
@@ -302,7 +302,7 @@
       desenhar(enderecoCompleto, 8, 264);
 
       desenhar(dadosComprador.quilometragem, 8, 433);
-      desenhar(dadosComprador.valor, 406, 630);
+      desenhar(dadosComprador.valor, 406, 456); // Corrigido de 630 para 456 (valor declarado)
       desenhar(numeroCrv, 8, 506);
       desenhar(codigoSegurancaCrv, 135, 506);
       desenhar(numeroAtpve, 8, 469);
@@ -333,9 +333,9 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      // QR CODE DO ATPV-e AUMENTADO
-      page.drawRectangle({ x: 145, y: 625, width: 150, height: 150, color: rgb(1, 1, 1) });
-      page.drawImage(qrImage, { x: 145, y: 625, width: 150, height: 150 });
+      // QR CODE DO ATPV-e DIMINUÍDO E AJUSTADO
+      page.drawRectangle({ x: 150, y: 635, width: 110, height: 110, color: rgb(1, 1, 1) });
+      page.drawImage(qrImage, { x: 150, y: 635, width: 110, height: 110 });
 
       if (dadosComprador.assinaturaGov) {
         try {
