@@ -302,8 +302,9 @@
       desenhar(enderecoCompleto, 8, 264);
 
       desenhar(dadosComprador.quilometragem, 8, 433);
-      // Corrigido o Y do valor para subir para dentro da caixa cinza
-      desenhar(dadosComprador.valor, 406, 610); 
+      
+      // CORRIGIDO: Valor Declarado na venda de volta para a posição exata (Y: 456)
+      desenhar(dadosComprador.valor, 406, 456); 
       
       desenhar(numeroCrv, 8, 506);
       desenhar(codigoSegurancaCrv, 135, 506);
@@ -335,9 +336,9 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      // QR CODE DO ATPV-e AJUSTADO PARA A ESQUERDA E SEM COBRIR O TEXTO VERTICAL
-      page.drawRectangle({ x: 145, y: 635, width: 110, height: 110, color: rgb(1, 1, 1) });
-      page.drawImage(qrImage, { x: 145, y: 635, width: 110, height: 110 });
+      // CORRIGIDO: QR Code movido para a esquerda (X: 120) e tamanho 110x110
+      page.drawRectangle({ x: 120, y: 635, width: 110, height: 110, color: rgb(1, 1, 1) });
+      page.drawImage(qrImage, { x: 120, y: 635, width: 110, height: 110 });
 
       if (dadosComprador.assinaturaGov) {
         try {
