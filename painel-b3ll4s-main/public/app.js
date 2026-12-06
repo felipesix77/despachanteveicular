@@ -287,7 +287,9 @@
       desenhar(dadosComprador.email, 128, 338); 
       desenhar(dadosComprador.cidade, 8, 299); 
       desenhar(dadosComprador.uf, 234, 299); 
-      desenhar(dadosComprador.endereco, 8, 264);
+      // Junta Rua, Bairro e CEP para preencher o endereço completo
+      const enderecoCompleto = `${dadosComprador.endereco}, ${dadosComprador.bairro}`.trim();
+      desenhar(enderecoCompleto, 8, 264);
 
       desenhar(dadosComprador.quilometragem, 8, 433);
       desenhar(dadosComprador.valor, 406, 630);
@@ -311,9 +313,9 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      // QR CODE EXATAMENTE IGUAL AO CRLV (x: 168, y: 650, 100x100)
-      page.drawRectangle({ x: 168, y: 650, width: 100, height: 100, color: rgb(1, 1, 1) }); 
-      page.drawImage(qrImage, { x: 168, y: 650, width: 100, height: 100 });
+      // QR CODE AUMENTADO PARA 130x130 NO ATPV-e
+      page.drawRectangle({ x: 165, y: 630, width: 130, height: 130, color: rgb(1, 1, 1) }); 
+      page.drawImage(qrImage, { x: 165, y: 630, width: 130, height: 130 });
 
       if (dadosComprador.assinaturaGov) {
         try {
@@ -486,8 +488,9 @@
     const sellerConsultation = document.querySelector('#seller-consultation').value.trim();
     const dadosVendedor = extrairDadosConsulta(sellerConsultation);
 
+    // Se a consulta não tiver e-mail, usa o manual. Se tiver, mantém o da consulta.
     const emailVendedorForm = document.querySelector('#seller-email-form').value.trim();
-    if (emailVendedorForm) {
+    if (!dadosVendedor['E-MAIL'] && !dadosVendedor['EMAIL'] && emailVendedorForm) {
       dadosVendedor['E-MAIL'] = emailVendedorForm; 
     }
 
