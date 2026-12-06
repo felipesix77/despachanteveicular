@@ -3,12 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Detalhamento do Veículo - gov.br</title>
+  <title>Detalhamento - gov.br</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     body { background: #f2f4f7; color: #333; }
     
-    /* Cabeçalho Azul */
     .header { background: #1351b4; color: white; padding: 20px 16px 30px; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; position: relative; }
     .gov-logo { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 15px; }
     .badge { background: #168821; color: white; font-size: 10px; padding: 4px 8px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
@@ -17,22 +16,15 @@
     .header .btn-digital { display: flex; justify-content: center; margin-top: 15px; }
     .header .btn-digital span { border: 1px solid rgba(255,255,255,0.5); padding: 6px 12px; border-radius: 16px; font-size: 11px; display: flex; align-items: center; gap: 6px; }
 
-    /* Corpo / Cards */
     .container { padding: 20px 16px; margin-top: -10px; }
-    
     .section-title { font-size: 10px; font-weight: 700; color: #1351b4; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; margin-top: 15px; }
     .section-value { font-size: 14px; font-weight: 700; color: #111; margin-bottom: 10px; }
-    
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
     .col { display: flex; flex-direction: column; }
-    
     .label { font-size: 10px; font-weight: 600; color: #666; text-transform: uppercase; margin-bottom: 4px; }
     .value { font-size: 13px; font-weight: 700; color: #111; word-break: break-all; }
     .value-blue { font-size: 13px; font-weight: 700; color: #1351b4; word-break: break-all; }
-
     .divider { height: 1px; background: #e0e0e0; margin: 15px 0; }
-
-    /* QR Code / Hash */
     .qr-box { background: white; border-radius: 12px; padding: 20px; margin-top: 20px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
     .qr-title { font-size: 10px; font-weight: 700; color: #666; text-transform: uppercase; margin-bottom: 15px; letter-spacing: 0.5px; }
     .qr-image { width: 150px; height: 150px; margin: 0 auto 15px; display: block; }
@@ -53,7 +45,7 @@
       <span class="badge">● DOCUMENTO AUTÊNTICO</span>
     </div>
 
-    <h1>CERTIFICADO DE REGISTRO E<br>LICENCIAMENTO DE VEÍCULO</h1>
+    <h1 id="header-title">CERTIFICADO DE REGISTRO E<br>LICENCIAMENTO DE VEÍCULO</h1>
     <p>Digital / Verificada</p>
 
     <div class="btn-digital">
@@ -66,106 +58,87 @@
 
   <div class="container">
     
-    <div class="section-title">PROPRIETÁRIO</div>
-    <div class="section-value" id="v-nome">---</div>
-    
-    <div class="row">
-      <div class="col">
-        <span class="label">PLACA</span>
-        <span class="value-blue" id="v-placa">---</span>
+    <!-- BLOCO CRLV -->
+    <div id="crlv-data">
+      <div class="section-title">PROPRIETÁRIO</div>
+      <div class="section-value" id="v-nome">---</div>
+      <div class="row">
+        <div class="col"><span class="label">PLACA</span><span class="value-blue" id="v-placa">---</span></div>
+        <div class="col"><span class="label">RENAVAM</span><span class="value-blue" id="v-renavam">---</span></div>
       </div>
-      <div class="col">
-        <span class="label">RENAVAM</span>
-        <span class="value-blue" id="v-renavam">---</span>
+      <div class="col"><span class="label">MARCA / MODELO</span><span class="value" id="v-marca-modelo">---</span></div>
+      <div class="divider"></div>
+      <div class="row">
+        <div class="col"><span class="label">CHASSI</span><span class="value" id="v-chassi">---</span></div>
+        <div class="col"><span class="label">COR</span><span class="value" id="v-cor">---</span></div>
       </div>
-    </div>
-    
-    <div class="col">
-      <span class="label">MARCA / MODELO</span>
-      <span class="value" id="v-marca-modelo">---</span>
-    </div>
-
-    <div class="divider"></div>
-
-    <div class="row">
-      <div class="col">
-        <span class="label">CHASSI</span>
-        <span class="value" id="v-chassi">---</span>
+      <div class="row">
+        <div class="col"><span class="label">CATEGORIA</span><span class="value" id="v-categoria">---</span></div>
+        <div class="col"><span class="label">TIPO DE VEÍCULO</span><span class="value" id="v-tipo">---</span></div>
       </div>
-      <div class="col">
-        <span class="label">COR</span>
-        <span class="value" id="v-cor">---</span>
+      <div class="row">
+        <div class="col"><span class="label">ANO FAB. / MODELO</span><span class="value" id="v-ano">---</span></div>
+        <div class="col"><span class="label">COMBUSTÍVEL</span><span class="value" id="v-combustivel">---</span></div>
       </div>
-    </div>
-
-    <div class="row">
-      <div class="col">
-        <span class="label">CATEGORIA</span>
-        <span class="value" id="v-categoria">---</span>
+      <div class="row">
+        <div class="col"><span class="label">CILINDRADAS</span><span class="value" id="v-cilindradas">---</span></div>
+        <div class="col"><span class="label">POTÊNCIA</span><span class="value" id="v-potencia">---</span></div>
       </div>
-      <div class="col">
-        <span class="label">TIPO DE VEÍCULO</span>
-        <span class="value" id="v-tipo">---</span>
+      <div class="row">
+        <div class="col"><span class="label">LOTAÇÃO</span><span class="value" id="v-lotacao">---</span></div>
+        <div class="col"><span class="label">NÚMERO DO MOTOR</span><span class="value" id="v-motor">---</span></div>
+      </div>
+      <div class="col" style="margin-bottom: 15px;"><span class="label">LOCAL DE EMPLACAMENTO</span><span class="value" id="v-local">---</span></div>
+      <div class="row">
+        <div class="col"><span class="label">CPF/CNPJ PROPRIETÁRIO</span><span class="value-blue" id="v-cpf">---</span></div>
+        <div class="col"><span class="label">CRLV</span><span class="value-blue" id="v-crlv">---</span></div>
+      </div>
+      <div class="row">
+        <div class="col"><span class="label">EXERCÍCIO</span><span class="value" id="v-exercicio">---</span></div>
+        <div class="col"><span class="label">ÓRGÃO EMISSOR</span><span class="value">DETRAN</span></div>
       </div>
     </div>
 
-    <div class="row">
-      <div class="col">
-        <span class="label">ANO FAB. / MODELO</span>
-        <span class="value" id="v-ano">---</span>
+    <!-- BLOCO ATPV-e -->
+    <div id="atpve-data" style="display: none;">
+      <div class="section-title">DADOS DO VEÍCULO</div>
+      <div class="row">
+        <div class="col"><span class="label">PLACA</span><span class="value-blue" id="a-placa">---</span></div>
+        <div class="col"><span class="label">RENAVAM</span><span class="value-blue" id="a-renavam">---</span></div>
       </div>
-      <div class="col">
-        <span class="label">COMBUSTÍVEL</span>
-        <span class="value" id="v-combustivel">---</span>
+      <div class="row">
+        <div class="col"><span class="label">MARCA/MODELO</span><span class="value" id="a-marca-modelo">---</span></div>
+        <div class="col"><span class="label">CHASSI</span><span class="value" id="a-chassi">---</span></div>
       </div>
-    </div>
+      
+      <div class="divider"></div>
 
-    <div class="row">
-      <div class="col">
-        <span class="label">CILINDRADAS</span>
-        <span class="value" id="v-cilindradas">---</span>
+      <div class="section-title">DADOS DO VENDEDOR</div>
+      <div class="section-value" id="a-vendedor-nome">---</div>
+      <div class="row">
+        <div class="col"><span class="label">CPF/CNPJ</span><span class="value" id="a-vendedor-cpf">---</span></div>
+        <div class="col"><span class="label">E-MAIL</span><span class="value" id="a-vendedor-email">---</span></div>
       </div>
-      <div class="col">
-        <span class="label">POTÊNCIA</span>
-        <span class="value" id="v-potencia">---</span>
-      </div>
-    </div>
+      
+      <div class="divider"></div>
 
-    <div class="row">
-      <div class="col">
-        <span class="label">LOTAÇÃO</span>
-        <span class="value" id="v-lotacao">---</span>
+      <div class="section-title">DADOS DO COMPRADOR</div>
+      <div class="section-value" id="a-comprador-nome">---</div>
+      <div class="row">
+        <div class="col"><span class="label">CPF/CNPJ</span><span class="value" id="a-comprador-cpf">---</span></div>
+        <div class="col"><span class="label">E-MAIL</span><span class="value" id="a-comprador-email">---</span></div>
       </div>
-      <div class="col">
-        <span class="label">NÚMERO DO MOTOR</span>
-        <span class="value" id="v-motor">---</span>
-      </div>
-    </div>
+      <div class="col" style="margin-bottom: 15px;"><span class="label">ENDEREÇO</span><span class="value" id="a-comprador-endereco">---</span></div>
 
-    <div class="col" style="margin-bottom: 15px;">
-      <span class="label">LOCAL DE EMPLACAMENTO</span>
-      <span class="value" id="v-local">---</span>
-    </div>
+      <div class="divider"></div>
 
-    <div class="row">
-      <div class="col">
-        <span class="label">CPF/CNPJ PROPRIETÁRIO</span>
-        <span class="value-blue" id="v-cpf">---</span>
+      <div class="row">
+        <div class="col"><span class="label">VALOR DA VENDA</span><span class="value-blue" id="a-valor">---</span></div>
+        <div class="col"><span class="label">DATA DE EMISSÃO</span><span class="value" id="a-data-emissao">---</span></div>
       </div>
-      <div class="col">
-        <span class="label">CRLV</span>
-        <span class="value-blue" id="v-crlv">---</span>
-      </div>
-    </div>
-    
-    <div class="row">
-      <div class="col">
-        <span class="label">EXERCÍCIO</span>
-        <span class="value" id="v-exercicio">---</span>
-      </div>
-      <div class="col">
-        <span class="label">ÓRGÃO EMISSOR</span>
-        <span class="value">DETRAN</span>
+      <div class="row">
+        <div class="col"><span class="label">NÚMERO ATPV-e</span><span class="value" id="a-numero-atpve">---</span></div>
+        <div class="col"><span class="label">HODÔMETRO</span><span class="value" id="a-hodometro">---</span></div>
       </div>
     </div>
 
@@ -179,57 +152,62 @@
   </div>
 
   <script>
-    // Função para ler os parâmetros da URL
     const params = new URLSearchParams(window.location.search);
-    
-    // Pega os dados da URL ou define como '---'
-    const dados = {
-      nome: params.get('nome') || '---',
-      placa: params.get('placa') || '---',
-      renavam: params.get('renavam') || '---',
-      marcaModelo: params.get('marcaModelo') || '---',
-      chassi: params.get('chassi') || '---',
-      cor: params.get('cor') || '---',
-      categoria: params.get('categoria') || 'PARTICULAR',
-      tipo: params.get('tipo') || '---',
-      ano: params.get('ano') || '---',
-      combustivel: params.get('combustivel') || '---',
-      cilindradas: params.get('cilindradas') || '---',
-      potencia: params.get('potencia') || '---',
-      lotacao: params.get('lotacao') || '---',
-      motor: params.get('motor') || '---',
-      local: params.get('local') || '---',
-      cpf: params.get('cpf') || '---',
-      crv: params.get('crv') || '---',
-      exercicio: params.get('exercicio') || '---'
-    };
+    const tipo = params.get('tipo');
 
-    // Preenche os elementos HTML
-    document.getElementById('v-nome').innerText = dados.nome;
-    document.getElementById('v-placa').innerText = dados.placa;
-    document.getElementById('v-renavam').innerText = dados.renavam;
-    document.getElementById('v-marca-modelo').innerText = dados.marcaModelo;
-    document.getElementById('v-chassi').innerText = dados.chassi;
-    document.getElementById('v-cor').innerText = dados.cor;
-    document.getElementById('v-categoria').innerText = dados.categoria;
-    document.getElementById('v-tipo').innerText = dados.tipo;
-    document.getElementById('v-ano').innerText = dados.ano;
-    document.getElementById('v-combustivel').innerText = dados.combustivel;
-    document.getElementById('v-cilindradas').innerText = dados.cilindradas;
-    document.getElementById('v-potencia').innerText = dados.potencia;
-    document.getElementById('v-lotacao').innerText = dados.lotacao;
-    document.getElementById('v-motor').innerText = dados.motor;
-    document.getElementById('v-local').innerText = dados.local;
-    document.getElementById('v-cpf').innerText = dados.cpf;
-    document.getElementById('v-crlv').innerText = dados.crv;
-    document.getElementById('v-exercicio').innerText = dados.exercicio;
+    // Se for ATPV-e, esconde o bloco do CRLV e mostra o do ATPV-e
+    if (tipo === 'atpve') {
+      document.getElementById('crlv-data').style.display = 'none';
+      document.getElementById('atpve-data').style.display = 'block';
+      document.getElementById('header-title').innerHTML = 'AUTORIZAÇÃO PARA<br>TRANSFERÊNCIA DE VEÍCULO';
+      
+      // Preenche os dados do ATPV-e
+      document.getElementById('a-placa').innerText = params.get('placa') || '---';
+      document.getElementById('a-renavam').innerText = params.get('renavam') || '---';
+      document.getElementById('a-marca-modelo').innerText = params.get('marcaModelo') || '---';
+      document.getElementById('a-chassi').innerText = params.get('chassi') || '---';
+      
+      document.getElementById('a-vendedor-nome').innerText = params.get('vendedorNome') || '---';
+      document.getElementById('a-vendedor-cpf').innerText = params.get('vendedorCpf') || '---';
+      document.getElementById('a-vendedor-email').innerText = params.get('vendedorEmail') || '---';
+      
+      document.getElementById('a-comprador-nome').innerText = params.get('compradorNome') || '---';
+      document.getElementById('a-comprador-cpf').innerText = params.get('compradorCpf') || '---';
+      document.getElementById('a-comprador-email').innerText = params.get('compradorEmail') || '---';
+      document.getElementById('a-comprador-endereco').innerText = params.get('compradorEndereco') || '---';
+      
+      document.getElementById('a-valor').innerText = params.get('valor') || '---';
+      document.getElementById('a-data-emissao').innerText = params.get('dataEmissao') || '---';
+      document.getElementById('a-numero-atpve').innerText = params.get('numeroAtpve') || '---';
+      document.getElementById('a-hodometro').innerText = params.get('hodometro') || '---';
 
-    // Gera o Hash baseado na Placa e Renavam (para parecer autêntico)
-    const hash = btoa(dados.placa + dados.renavam).substring(0, 8);
+    } else {
+      // Se for CRLV (padrão), preenche os dados do CRLV
+      document.getElementById('v-nome').innerText = params.get('nome') || '---';
+      document.getElementById('v-placa').innerText = params.get('placa') || '---';
+      document.getElementById('v-renavam').innerText = params.get('renavam') || '---';
+      document.getElementById('v-marca-modelo').innerText = params.get('marcaModelo') || '---';
+      document.getElementById('v-chassi').innerText = params.get('chassi') || '---';
+      document.getElementById('v-cor').innerText = params.get('cor') || '---';
+      document.getElementById('v-categoria').innerText = params.get('categoria') || 'PARTICULAR';
+      document.getElementById('v-tipo').innerText = params.get('tipo') || '---';
+      document.getElementById('v-ano').innerText = params.get('ano') || '---';
+      document.getElementById('v-combustivel').innerText = params.get('combustivel') || '---';
+      document.getElementById('v-cilindradas').innerText = params.get('cilindradas') || '---';
+      document.getElementById('v-potencia').innerText = params.get('potencia') || '---';
+      document.getElementById('v-lotacao').innerText = params.get('lotacao') || '---';
+      document.getElementById('v-motor').innerText = params.get('motor') || '---';
+      document.getElementById('v-local').innerText = params.get('local') || '---';
+      document.getElementById('v-cpf').innerText = params.get('cpf') || '---';
+      document.getElementById('v-crlv').innerText = params.get('crv') || '---';
+      document.getElementById('v-exercicio').innerText = params.get('exercicio') || '---';
+    }
+
+    // Gera o Hash e o QR Code
+    const hashData = params.get('placa') || '0000000';
+    const hash = btoa(hashData + Date.now()).substring(0, 8);
     document.getElementById('v-hash').innerText = hash;
 
-    // GERA O SEGUNDO QR CODE APONTANDO PARA A MESMA URL ATUAL
-    // Usamos window.location.href para pegar o link exato que está aberto no navegador
     const urlAtual = window.location.href;
     document.getElementById('v-qrcode').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(urlAtual)}`;
   </script>
