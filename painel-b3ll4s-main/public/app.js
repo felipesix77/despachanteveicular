@@ -313,9 +313,9 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      // QR CODE AUMENTADO PARA 130x130 NO ATPV-e
-      page.drawRectangle({ x: 165, y: 630, width: 130, height: 130, color: rgb(1, 1, 1) }); 
-      page.drawImage(qrImage, { x: 165, y: 630, width: 130, height: 130 });
+      // QR CODE NO ATPV-e (Mesmo tamanho e posição do CRLV)
+      page.drawRectangle({ x: 168, y: 650, width: 100, height: 100, color: rgb(1, 1, 1) });
+      page.drawImage(qrImage, { x: 168, y: 650, width: 100, height: 100 });
 
       if (dadosComprador.assinaturaGov) {
         try {
