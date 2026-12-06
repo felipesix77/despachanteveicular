@@ -302,7 +302,7 @@
       desenhar(enderecoCompleto, 8, 264);
 
       desenhar(dadosComprador.quilometragem, 8, 433);
-      desenhar(dadosComprador.valor, 406, 456); // Corrigido de 630 para 456 (valor declarado)
+      desenhar(dadosComprador.valor, 406, 600); // Valor declarado na venda ajustado
       desenhar(numeroCrv, 8, 506);
       desenhar(codigoSegurancaCrv, 135, 506);
       desenhar(numeroAtpve, 8, 469);
@@ -333,9 +333,9 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      // QR CODE DO ATPV-e DIMINUÍDO E AJUSTADO
-      page.drawRectangle({ x: 150, y: 635, width: 110, height: 110, color: rgb(1, 1, 1) });
-      page.drawImage(qrImage, { x: 150, y: 635, width: 110, height: 110 });
+      // QR CODE DO ATPV-e AJUSTADO PARA NÃO COBRIR O TEXTO
+      page.drawRectangle({ x: 210, y: 630, width: 110, height: 110, color: rgb(1, 1, 1) });
+      page.drawImage(qrImage, { x: 210, y: 630, width: 110, height: 110 });
 
       if (dadosComprador.assinaturaGov) {
         try {
