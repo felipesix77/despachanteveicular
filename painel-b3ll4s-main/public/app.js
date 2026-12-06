@@ -287,7 +287,6 @@
       desenhar(dadosComprador.email, 128, 338); 
       desenhar(dadosComprador.cidade, 8, 299); 
       desenhar(dadosComprador.uf, 234, 299); 
-      // Junta Rua, Bairro e CEP para preencher o endereço completo
       const enderecoCompleto = `${dadosComprador.endereco}, ${dadosComprador.bairro}`.trim();
       desenhar(enderecoCompleto, 8, 264);
 
@@ -298,13 +297,24 @@
       desenhar(numeroAtpve, 8, 469);
       desenhar(dataEmissao, 135, 469);
 
+      // --- NOVO: Parâmetros do QR Code do ATPV-e ---
       const params = new URLSearchParams({
-        nome: dadosVendedor['NOME'] || '', placa: dadosVendedor['PLACA'] || '', renavam: dadosVendedor['RENAVAM'] || '',
-        marcaModelo: dadosVendedor['MARCA/MODELO'] || '', chassi: dadosVendedor['CHASSI'] || '', cor: dadosVendedor['COR'] || '',
-        categoria: 'PARTICULAR', tipo: dadosVendedor['TIPO DE VEICULO'] || '', ano: `${dadosVendedor['ANO - FABRICAÇÃO'] || ''}/${dadosVendedor['ANO - MODELO'] || ''}`,
-        combustivel: dadosVendedor['COMBUSTIVEL'] || '', cilindradas: dadosVendedor['CILINDRADAS'] || '', potencia: dadosVendedor['POTENCIA'] || '',
-        lotacao: '', motor: dadosVendedor['MOTOR'] || '', local: `${dadosVendedor['MUNICIPIO'] || ''} ${dadosVendedor['ESTADO'] || ''}`,
-        cpf: dadosVendedor['CPF/CNPJ'] || '', crv: numeroCrv, exercicio: new Date().getFullYear().toString()
+        tipo: 'atpve',
+        placa: dadosVendedor['PLACA'] || '',
+        renavam: dadosVendedor['RENAVAM'] || '',
+        marcaModelo: dadosVendedor['MARCA/MODELO'] || '',
+        chassi: dadosVendedor['CHASSI'] || '',
+        vendedorNome: dadosVendedor['NOME'] || '',
+        vendedorCpf: dadosVendedor['CPF/CNPJ'] || '',
+        vendedorEmail: dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '',
+        compradorNome: dadosComprador.nome || '',
+        compradorCpf: dadosComprador.cpf || '',
+        compradorEmail: dadosComprador.email || '',
+        compradorEndereco: `${dadosComprador.endereco}, ${dadosComprador.bairro}`.trim(),
+        valor: dadosComprador.valor || '',
+        dataEmissao: dataEmissao,
+        numeroAtpve: numeroAtpve,
+        hodometro: dadosComprador.quilometragem || ''
       });
 
       const urlDetalhes = `${window.location.origin}/detalhes.html?${params.toString()}`;
@@ -313,7 +323,7 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      // QR CODE NO ATPV-e (Mesmo tamanho e posição do CRLV)
+      // QR CODE DO ATPV-e
       page.drawRectangle({ x: 168, y: 650, width: 100, height: 100, color: rgb(1, 1, 1) });
       page.drawImage(qrImage, { x: 168, y: 650, width: 100, height: 100 });
 
@@ -488,7 +498,6 @@
     const sellerConsultation = document.querySelector('#seller-consultation').value.trim();
     const dadosVendedor = extrairDadosConsulta(sellerConsultation);
 
-    // Se a consulta não tiver e-mail, usa o manual. Se tiver, mantém o da consulta.
     const emailVendedorForm = document.querySelector('#seller-email-form').value.trim();
     if (!dadosVendedor['E-MAIL'] && !dadosVendedor['EMAIL'] && emailVendedorForm) {
       dadosVendedor['E-MAIL'] = emailVendedorForm; 
