@@ -50,19 +50,28 @@
           <label for="seller-consultation">Consulta completa do vendedor</label>
           <textarea id="seller-consultation" rows="7" required></textarea>
         </section>
+        
         <section class="card atpve-card">
-          <div class="card-heading"><div><h2>Dados do comprador</h2></div></div>
+          <!-- CABEÇALHO MODIFICADO PARA INCLUIR A CAIXINHA -->
+          <div class="card-heading" style="display: flex; justify-content: space-between; align-items: center;">
+            <div><h2>Dados do comprador</h2></div>
+            <label class="atpve-check" style="margin: 0; padding: 8px 12px; background: #000; border-color: #333;">
+              <input id="gerar-atpve-branco" type="checkbox">
+              <span>Gerar ATPV em branco</span>
+            </label>
+          </div>
+          
           <div class="atpve-fields">
-            <div class="field"><label for="buyer-name">Nome</label><input id="buyer-name" autocomplete="off" required></div>
-            <div class="field"><label for="buyer-cpf">CPF</label><input id="buyer-cpf" autocomplete="off" inputmode="numeric" required></div>
+            <div class="field"><label for="buyer-name">Nome</label><input id="buyer-name" autocomplete="off"></div>
+            <div class="field"><label for="buyer-cpf">CPF</label><input id="buyer-cpf" autocomplete="off" inputmode="numeric"></div>
             <div class="field"><label for="buyer-email">E-mail</label><input id="buyer-email" type="email" autocomplete="off"></div>
             
             <div class="field"><label for="seller-email-form">E-mail do Vendedor</label><input id="seller-email-form" type="email" autocomplete="off"></div>
             
-            <div class="field"><label for="buyer-city-state">Cidade</label><input id="buyer-city-state" autocomplete="off" required></div>
-            <div class="field"><label for="buyer-state">UF</label><input id="buyer-state" autocomplete="off" maxlength="2" required></div>
-            <div class="field"><label for="buyer-street-number">Rua/Número</label><input id="buyer-street-number" autocomplete="off" required></div>
-            <div class="field"><label for="buyer-district">Bairro</label><input id="buyer-district" autocomplete="off" required></div>
+            <div class="field"><label for="buyer-city-state">Cidade</label><input id="buyer-city-state" autocomplete="off"></div>
+            <div class="field"><label for="buyer-state">UF</label><input id="buyer-state" autocomplete="off" maxlength="2"></div>
+            <div class="field"><label for="buyer-street-number">Rua/Número</label><input id="buyer-street-number" autocomplete="off"></div>
+            <div class="field"><label for="buyer-district">Bairro</label><input id="buyer-district" autocomplete="off"></div>
             <div class="field"><label for="vehicle-mileage">Quilometragem</label><input id="vehicle-mileage" autocomplete="off" inputmode="numeric"></div>
             <div class="field"><label for="vehicle-value">Valor do veículo</label><input id="vehicle-value" autocomplete="off" inputmode="decimal"></div>
             <label class="atpve-check"><input id="seller-gov-signature" type="checkbox"><span>Assinatura do vendedor GOV</span></label>
@@ -82,11 +91,27 @@
       }
     });
 
-    // Regra específica para o CPF (Apenas números, máximo 11)
     const cpfInput = document.getElementById('buyer-cpf');
     if (cpfInput) {
       cpfInput.addEventListener('input', (e) => {
         e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11);
+      });
+    }
+    
+    // A caixinha agora serve APENAS para pular validações, sem travar os campos
+    const checkBranco = document.getElementById('gerar-atpve-branco');
+    if (checkBranco) {
+      checkBranco.addEventListener('change', (e) => {
+        const isBlank = e.target.checked;
+        const fieldsToToggle = ['buyer-name', 'buyer-cpf', 'buyer-email', 'buyer-city-state', 'buyer-state', 'buyer-street-number', 'buyer-district', 'vehicle-mileage', 'vehicle-value'];
+        
+        fieldsToToggle.forEach(id => {
+          const input = document.getElementById(id);
+          if (input) {
+            // Não desabilita mais (disabled), só muda a opacidade para indicar que não é obrigatório
+            input.style.opacity = isBlank ? '0.5' : '1'; 
+          }
+        });
       });
     }
 
@@ -126,7 +151,7 @@
     return dados;
   }
 
-  // --- GERADOR DO PDF DO CRLV ---
+  // --- GERADOR DO PDF DO CRLV (INTOCADO) ---
   async function gerarPdfCrlv(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -226,7 +251,7 @@
     }
   }
 
-  // --- GERADOR DO PDF DO ATPV-e ---
+  // --- GERADOR DO PDF DO ATPV-e (INTOCADO) ---
   async function gerarPdfAtpve(dadosVendedor, dadosComprador) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -492,7 +517,10 @@
       dadosVendedor['E-MAIL'] = emailVendedorForm; 
     }
 
-    const dadosComprador = {
+    const isBlank = document.querySelector('#gerar-atpve-branco').checked;
+
+    // O código agora SEMPRE lê o que está nos campos, independente da caixinha
+    let dadosComprador = {
       nome: document.querySelector('#buyer-name').value,
       cpf: document.querySelector('#buyer-cpf').value,
       email: document.querySelector('#buyer-email').value,
@@ -505,15 +533,17 @@
       assinaturaGov: document.querySelector('#seller-gov-signature').checked
     };
 
-    if (!sellerConsultation || !dadosComprador.nome) {
-      messageEl.textContent = 'Preencha a consulta e os dados do comprador.';
-      return;
-    }
-
-    if (dadosComprador.cpf.length !== 11) {
-      alert("Atenção: O CPF do comprador deve ter exatamente 11 dígitos.");
-      messageEl.textContent = 'CPF inválido. Digite os 11 números.';
-      return;
+    // Se a caixinha NÃO estiver marcada, faz as validações obrigatórias
+    if (!isBlank) {
+      if (!sellerConsultation || !dadosComprador.nome) {
+        messageEl.textContent = 'Preencha a consulta e os dados do comprador.';
+        return;
+      }
+      if (dadosComprador.cpf.length !== 11) {
+        alert("Atenção: O CPF do comprador deve ter exatamente 11 dígitos.");
+        messageEl.textContent = 'CPF inválido. Digite os 11 números.';
+        return;
+      }
     }
 
     const pdfBlob = await gerarPdfAtpve(dadosVendedor, dadosComprador);
@@ -523,7 +553,7 @@
       window.open(url, '_blank');
       messageEl.textContent = 'ATPV-e gerado!';
       setTimeout(() => URL.revokeObjectURL(url), 120000);
-      saveToHistory({ nome: dadosComprador.nome, placa: dadosVendedor['PLACA'] }, 'atpve');
+      saveToHistory({ nome: dadosComprador.nome || dadosVendedor['NOME'], placa: dadosVendedor['PLACA'] }, 'atpve');
     }
   });
 })();
