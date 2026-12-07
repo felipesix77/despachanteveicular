@@ -9,20 +9,11 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; background: #000000 !important; color: #f1f4f6; overflow-x: hidden; }
 
-/* Força a remoção de qualquer fundo que tente aparecer */
-html::before, html::after, body::before, body::after {
-  display: none !important;
-  content: none !important;
-  background: none !important;
-  animation: none !important;
-}
-
-.topbar { height: 72px; background: #050505; color: #fff; display: flex; align-items: center; padding: 0 max(calc((100vw - 960px)/2),24px); gap: 12px; border-bottom: 1px solid #222; }
-.brand-mark { width: 36px; height: 36px; border-radius: 10px; background: #111; display: grid; place-items: center; font: 800 13px Manrope, sans-serif; color: #22c55e; }
+/* TRAVA GERAL CONTRA BOLINHAS */
+html::before, html::after, body::before, body::after { display: none !important; content: none !important; background: none !important; animation: none !important; }
 
 .layout { width: min(1280px, calc(100% - 56px)); margin: 30px auto 38px; }
 .intro { margin-bottom: 20px; text-align: center; }
-.eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .14em; color: #22c55e; margin: 0 0 9px; }
 .intro h1 { font: 800 clamp(24px, 4vw, 32px)/1.18 Manrope, sans-serif; color: #f4f6f8; letter-spacing: -.035em; margin: 0 0 10px; }
 .intro > p:last-child { color: #94a3b8; font-size: 14px; line-height: 1.6; margin: 0 auto; max-width: 650px; }
 
