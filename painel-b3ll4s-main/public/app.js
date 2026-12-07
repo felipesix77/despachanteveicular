@@ -71,12 +71,12 @@
         <div class="form-actions"><span id="atpve-message" role="status"></span><button class="primary-button" type="submit">Gerar Documento</button></div>
       </form>`;
 
-    // Forçar maiúsculo e restringir CPF no ATPV-e
     const inputsComprador = ['buyer-name', 'buyer-email', 'buyer-city-state', 'buyer-state', 'buyer-street-number', 'buyer-district'];
     inputsComprador.forEach(id => {
       const input = document.getElementById(id);
       if (input) input.addEventListener('input', () => { input.value = input.value.toUpperCase(); });
     });
+    
     const cpfInput = document.getElementById('buyer-cpf');
     if (cpfInput) cpfInput.addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11); });
     
@@ -93,8 +93,15 @@
     }
 
   } else if (currentModule !== 'crlv') {
-    // Se não for CRLV e nem ATPV-e (ex: DUT, CNH), mostra o placeholder
     document.querySelector('#main-content').innerHTML = `<section class="intro"><h1>${escapeHtml(modules[currentModule])}</h1></section><section class="card module-placeholder"><h2>Módulo em preparação</h2><p>Este módulo será configurado em uma etapa própria. O gerador de demonstração CRLV já está disponível.</p><a href="?mod=crlv">← Voltar ao módulo CRLV</a></section>`;
+  }
+
+  // TRAVA DO CRV MANUAL (Apenas números, máx 11)
+  const crvManualInput = document.getElementById('numero-crv-manual');
+  if (crvManualInput) {
+    crvManualInput.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11);
+    });
   }
 
   function extrairDadosConsulta(texto) {
@@ -122,7 +129,7 @@
     return dados;
   }
 
-  // --- GERADOR DO PDF DO CRLV (INTOCADO EXCETO O CRV MANUAL) ---
+  // --- GERADOR DO PDF DO CRLV ---
   async function gerarPdfCrlv(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -155,7 +162,6 @@
         modelo = partes[1] ? partes[1].trim() : '';
       }
       
-      // AQUI ESTÁ A MÁGICA DO CRV MANUAL
       const numeroCrvGerado = (dados['NUMERO_CRV_MANUAL'] && dados['NUMERO_CRV_MANUAL'].trim()) 
         ? dados['NUMERO_CRV_MANUAL'].trim() 
         : gerarNumeroCrv();
@@ -209,7 +215,7 @@
     }
   }
 
-  // --- GERADOR DO PDF DO ATPV-e (INTOCADO) ---
+  // --- GERADOR DO PDF DO ATPV-e ---
   async function gerarPdfAtpve(dadosVendedor, dadosComprador) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -362,7 +368,6 @@
       const exercicio = exerciseInput.value.trim();
       const dataEmissao = new Date(`${dateInput.value}T12:00:00`).toLocaleDateString('pt-BR');
       
-      // LÊ OS CAMPOS MANUAIS
       const lotacaoManual = document.querySelector('#lotacao') ? document.querySelector('#lotacao').value.trim() : '';
       const crvManual = document.querySelector('#numero-crv-manual') ? document.querySelector('#numero-crv-manual').value.trim() : '';
 
@@ -370,13 +375,8 @@
       
       const dados = extrairDadosConsulta(consultaTexto);
       
-      // SOBRESCREVE SE O MANUAL ESTIVER PREENCHIDO
-      if (lotacaoManual) {
-        dados['LOTAÇÃO'] = lotacaoManual;
-      }
-      if (crvManual) {
-        dados['NUMERO_CRV_MANUAL'] = crvManual;
-      }
+      if (lotacaoManual) dados['LOTAÇÃO'] = lotacaoManual;
+      if (crvManual) dados['NUMERO_CRV_MANUAL'] = crvManual;
 
       const pdfBlob = await gerarPdfCrlv(dados, exercicio, dataEmissao);
       if (pdfBlob) {
