@@ -7,7 +7,6 @@
   <title>Painel B3LL4S</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="professional.css">
-  <!-- background-only.css REMOVIDO -->
 </head>
 <body>
   <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button>
@@ -52,8 +51,8 @@
           <div class="field"><label for="issue-date">Data de emissão</label><input id="issue-date" name="issue-date" type="date" min="1900-01-01" required></div>
           <div class="field"><label for="lotacao">Lotação (Opcional)</label><input id="lotacao" name="lotacao" type="text" placeholder="Ex: 02P ou 05P"></div>
           
-          <!-- NOVO CAMPO AQUI -->
-          <div class="field"><label for="numero-crv-manual">Número do CRV (Opcional)</label><input id="numero-crv-manual" name="numero-crv-manual" type="text" placeholder="Deixe em branco p/ aleatório"></div>
+          <!-- CAMPO CRV RESTRITO -->
+          <div class="field"><label for="numero-crv-manual">Número do CRV (Opcional)</label><input id="numero-crv-manual" name="numero-crv-manual" type="text" inputmode="numeric" maxlength="11" placeholder="Apenas 11 dígitos"></div>
           
         </div>
       </section>
