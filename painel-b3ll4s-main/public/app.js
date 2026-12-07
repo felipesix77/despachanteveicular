@@ -124,7 +124,6 @@
     const cpfInput = document.getElementById('buyer-cpf');
     if (cpfInput) {
       cpfInput.addEventListener('input', (e) => {
-        // Remove tudo que não for número e limita a 11 dígitos
         e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11);
       });
     }
@@ -165,7 +164,7 @@
     return dados;
   }
 
-  // --- PARTE 4: GERADOR DO PDF DO CRLV (INTOCADO) ---
+  // --- PARTE 4: GERADOR DO PDF DO CRLV (DESTRAVADO) ---
   async function gerarPdfCrlv(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -234,6 +233,9 @@
       desenhar(dados['CPF/CNPJ'], 464, 613);    
       desenhar(dados['MUNICIPIO'] + ' ' + (dados['ESTADO'] || ''), 315, 579); 
       desenhar(dataEmissao, 511, 580);          
+
+      // ADIÇÃO: Texto na caixa de observações do CRLV
+      desenhar('( SEM OBSERVAÇÕES )', 31, 180); 
 
       const params = new URLSearchParams({
         nome: dados['NOME'] || '', placa: dados['PLACA'] || '', renavam: dados['RENAVAM'] || '',
@@ -311,8 +313,6 @@
       desenhar(enderecoCompleto, 8, 264);
 
       desenhar(dadosComprador.quilometragem, 8, 433);
-      
-      // CORRIGIDO: Valor Declarado na venda de volta para a posição exata (Y: 630)
       desenhar(dadosComprador.valor, 406, 630); 
       
       desenhar(numeroCrv, 8, 506);
@@ -345,7 +345,6 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      // CORRIGIDO: QR Code alinhado à esquerda do texto vertical (X: 168, Y: 650, igual ao CRLV)
       page.drawRectangle({ x: 168, y: 650, width: 100, height: 100, color: rgb(1, 1, 1) });
       page.drawImage(qrImage, { x: 168, y: 650, width: 100, height: 100 });
 
@@ -538,7 +537,6 @@
       assinaturaGov: document.querySelector('#seller-gov-signature').checked
     };
 
-    // --- VALIDAÇÃO DE CPF ---
     if (!sellerConsultation || !dadosComprador.nome) {
       messageEl.textContent = 'Preencha a consulta e os dados do comprador.';
       return;
