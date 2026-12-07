@@ -1,225 +1,407 @@
-:root {
-  color-scheme: dark;
-  --bg: #000000;
-  --surface: #050505;
-  --surface-hover: #0a0a0a;
-  --border: #1f1f23;
-  --text: #edf2f5;
-  --muted: #8b9ba7;
-  --accent: #249aa7;
-}
+(() => {
+  const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
 
-* { 
-  box-sizing: border-box; 
-  backdrop-filter: none !important; 
-  -webkit-backdrop-filter: none !important; 
-}
+  function gerarNumeroAleatorio() {
+    let numero = '';
+    for (let i = 0; i < 11; i++) numero += Math.floor(Math.random() * 10);
+    return numero;
+  }
 
-html, body {
-  margin: 0;
-  min-height: 100vh;
-  background: #000000 !important;
-  background-image: none !important;
-  color: var(--text);
-  font-family: 'DM Sans', Arial, sans-serif;
-}
+  function gerarNumeroCrv() {
+    let numero = '';
+    for (let i = 0; i < 12; i++) numero += Math.floor(Math.random() * 10);
+    return numero;
+  }
 
-/* MATA QUALQUER ANIMAÇÃO DE FUNDO */
-body::before, body::after, html::before, html::after {
-  display: none !important;
-  content: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-}
+  // --- LÓGICA DOS MÓDULOS (MENU LATERAL) ---
+  const modules = {
+    crlv: 'Emitir CRLV',
+    'crlv-verde': 'Emitir CRLV (VERDE)',
+    dut: 'Emitir Recibo (DUT)',
+    atpve: 'Emitir ATPV-e',
+    'cnh-nova': 'Emitir CNH (NOVA)',
+    'cnh-antiga': 'Emitir CNH (ANTIGA)',
+    'crv-cdt': 'Emitir CRV CDT'
+  };
+  
+  const requestedModule = new URLSearchParams(window.location.search).get('mod') || 'crlv';
+  const currentModule = Object.prototype.hasOwnProperty.call(modules, requestedModule) ? requestedModule : 'crlv';
+  
+  document.querySelectorAll('.module-link').forEach(link => {
+    if (link.dataset.module === currentModule) link.setAttribute('aria-current', 'page');
+    link.addEventListener('click', () => document.body.classList.remove('sidebar-open'));
+  });
 
-/* Layout Principal */
-.app-shell {
-  display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  min-height: 100vh;
-  background: #000000 !important;
-  position: relative;
-  z-index: 1;
-}
+  // Desenha a tela de acordo com o módulo
+  if (currentModule === 'atpve') {
+    document.querySelector('#main-content').innerHTML = `
+      <section class="intro"><h1>Emitir ATPV-e</h1></section>
+      <form id="atpve-form" autocomplete="off">
+        <section class="card atpve-card">
+          <div class="card-heading"><div><h2>Consulta do vendedor</h2></div></div>
+          <label for="seller-consultation">Consulta completa do vendedor</label>
+          <textarea id="seller-consultation" rows="7" required></textarea>
+        </section>
+        
+        <section class="card atpve-card">
+          <div class="card-heading" style="display: flex; justify-content: space-between; align-items: center;">
+            <div><h2>Dados do comprador</h2></div>
+            <label class="atpve-check" style="margin: 0; padding: 8px 12px; background: #000; border-color: #333;">
+              <input id="gerar-atpve-branco" type="checkbox">
+              <span>Gerar ATPV em branco</span>
+            </label>
+          </div>
+          
+          <div class="atpve-fields">
+            <div class="field"><label for="buyer-name">Nome</label><input id="buyer-name" autocomplete="off"></div>
+            <div class="field"><label for="buyer-cpf">CPF</label><input id="buyer-cpf" autocomplete="off" inputmode="numeric"></div>
+            <div class="field"><label for="buyer-email">E-mail</label><input id="buyer-email" type="email" autocomplete="off"></div>
+            <div class="field"><label for="seller-email-form">E-mail do Vendedor</label><input id="seller-email-form" type="email" autocomplete="off"></div>
+            <div class="field"><label for="buyer-city-state">Cidade</label><input id="buyer-city-state" autocomplete="off"></div>
+            <div class="field"><label for="buyer-state">UF</label><input id="buyer-state" autocomplete="off" maxlength="2"></div>
+            <div class="field"><label for="buyer-street-number">Rua/Número</label><input id="buyer-street-number" autocomplete="off"></div>
+            <div class="field"><label for="buyer-district">Bairro</label><input id="buyer-district" autocomplete="off"></div>
+            <div class="field"><label for="vehicle-mileage">Quilometragem</label><input id="vehicle-mileage" autocomplete="off" inputmode="numeric"></div>
+            <div class="field"><label for="vehicle-value">Valor do veículo</label><input id="vehicle-value" autocomplete="off" inputmode="decimal"></div>
+            <label class="atpve-check"><input id="seller-gov-signature" type="checkbox"><span>Assinatura do vendedor GOV</span></label>
+          </div>
+        </section>
+        <div class="form-actions"><span id="atpve-message" role="status"></span><button class="primary-button" type="submit">Gerar Documento</button></div>
+      </form>`;
 
-/* Sidebar */
-.sidebar {
-  height: 100vh;
-  position: sticky;
-  top: 0;
-  overflow: auto;
-  padding: 24px 18px 19px;
-  background: #000000 !important;
-  border-right: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 19px;
-  z-index: 3;
-  box-shadow: none;
-}
+    // Forçar maiúsculo e restringir CPF no ATPV-e
+    const inputsComprador = ['buyer-name', 'buyer-email', 'buyer-city-state', 'buyer-state', 'buyer-street-number', 'buyer-district'];
+    inputsComprador.forEach(id => {
+      const input = document.getElementById(id);
+      if (input) input.addEventListener('input', () => { input.value = input.value.toUpperCase(); });
+    });
+    const cpfInput = document.getElementById('buyer-cpf');
+    if (cpfInput) cpfInput.addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11); });
+    
+    const checkBranco = document.getElementById('gerar-atpve-branco');
+    if (checkBranco) {
+      checkBranco.addEventListener('change', (e) => {
+        const isBlank = e.target.checked;
+        const fieldsToToggle = ['buyer-name', 'buyer-cpf', 'buyer-email', 'buyer-city-state', 'buyer-state', 'buyer-street-number', 'buyer-district', 'vehicle-mileage', 'vehicle-value'];
+        fieldsToToggle.forEach(id => {
+          const input = document.getElementById(id);
+          if (input) input.style.opacity = isBlank ? '0.5' : '1'; 
+        });
+      });
+    }
 
-.sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 2px 7px 4px; }
-.sidebar-logo { width: 40px; height: 40px; border-radius: 12px; background: #111; object-fit: contain; border: 1px solid var(--border); box-shadow: none; }
-.sidebar-brand strong { display: block; font-size: 14px; color: #fff; letter-spacing: -.01em; }
-.sidebar-brand span { display: block; font-size: 10px; color: var(--muted); margin-top: 3px; }
+  } else if (currentModule !== 'crlv') {
+    // Se não for CRLV e nem ATPV-e (ex: DUT, CNH), mostra o placeholder
+    document.querySelector('#main-content').innerHTML = `<section class="intro"><h1>${escapeHtml(modules[currentModule])}</h1></section><section class="card module-placeholder"><h2>Módulo em preparação</h2><p>Este módulo será configurado em uma etapa própria. O gerador de demonstração CRLV já está disponível.</p><a href="?mod=crlv">← Voltar ao módulo CRLV</a></section>`;
+  }
+  // Se for CRLV, ele não faz nada no #main-content, deixando o HTML do panel.html aparecer.
 
-.account-controls { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 7px 8px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
-.account-controls[hidden] { display: none; }
-.account-controls > span { color: #bac5cb; font-size: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.account-controls > button { border: 0; background: transparent; color: #85939c; cursor: pointer; font: 600 9px 'DM Sans', sans-serif; }
-.account-controls > button:hover { color: #fff; }
+  function extrairDadosConsulta(texto) {
+    const dados = {};
+    const linhas = texto.split(/\r?\n/);
+    const limpar = (str) => str.replace(/[•*]/g, '').trim();
+    linhas.forEach(linha => {
+      const limpa = limpar(linha);
+      if (!limpa) return;
+      const indexDoisPontos = limpa.indexOf(':');
+      if (indexDoisPontos === -1) return;
+      const chave = limpa.substring(0, indexDoisPontos).trim().toUpperCase();
+      const valor = limpa.substring(indexDoisPontos + 1).trim();
+      if (!chave || !valor) return;
+      if (chave === 'CPF/CNPJ' || chave === 'NOME') {
+        if (!dados[chave]) dados[chave] = valor;
+      } else {
+        dados[chave] = valor;
+      }
+    });
+    if (!dados['E-MAIL'] && !dados['EMAIL']) {
+      const emailMatch = texto.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+      if (emailMatch) dados['E-MAIL'] = emailMatch[0];
+    }
+    return dados;
+  }
 
-.module-nav { display: grid; gap: 7px; }
-.module-link { min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 9px; display: flex; align-items: center; gap: 9px; text-decoration: none; color: #b8c2c9; font-size: 12px; transition: background .15s; }
-.module-link:hover { background: var(--surface-hover); color: #fff; }
-.module-link[aria-current="page"] { background: #222; border-color: #333; color: #fff; font-weight: 700; }
-.module-icon { width: 17px; text-align: center; font-size: 16px; }
-.module-icon-image { height: 17px; object-fit: cover; border-radius: 4px; flex: none; }
+  // --- GERADOR DO PDF DO CRLV (INTOCADO) ---
+  async function gerarPdfCrlv(dados, exercicio, dataEmissao) {
+    try {
+      const { PDFDocument, StandardFonts, rgb } = PDFLib;
+      const urlTemplate = '/crlv-template.pdf';
+      const response = await fetch(urlTemplate);
+      if (!response.ok) throw new Error('PDF não encontrado.');
+      
+      const pdfBytes = await response.arrayBuffer();
+      const pdfDoc = await PDFDocument.load(pdfBytes);
+      const page = pdfDoc.getPages()[0];
+      const font = await pdfDoc.embedFont(StandardFonts.CourierBold);
 
-.sidebar-stats { border: 1px solid var(--border); border-radius: 13px; background: var(--surface); padding: 8px 10px; display: grid; gap: 3px; }
-.sidebar-stat { min-height: 41px; display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 7px; color: #c2cbd1; font-size: 12px; }
-.stat-icon { width: 25px; height: 25px; border-radius: 8px; background: #111; display: grid; place-items: center; }
-.stat-icon img { width: 22px; height: 22px; display: block; object-fit: contain; }
-.sidebar-stat strong { font-size: 14px; color: #fff; }
+      const desenhar = (texto, x, y, size = 10) => {
+        if(!texto || texto === 'SEM INFORMAÇÃO') return; 
+        page.drawText(String(texto), { x, y, size, font, color: rgb(0, 0, 0) });
+      };
 
-.sidebar-history { border-top: 1px solid var(--border); padding: 13px 2px 0; }
-.sidebar-history h2 { font-size: 9px; letter-spacing: .1em; color: #9ba9b1; margin: 0 0 10px; }
-.history-list { display: grid; gap: 4px; }
-.history-empty { font-size: 10px; color: #85949d; padding: 8px; }
-.history-open { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 8px 9px; margin-top: 5px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: #c3cdd2; font: 600 10px 'DM Sans', sans-serif; cursor: pointer; text-align: left; }
-.history-open:hover { background: var(--surface-hover); border-color: #333; }
+      let lotacao = dados['LOTAÇÃO'] || dados['LOTACAO'] || '';
+      if (!lotacao) {
+        const tipoVeiculo = (dados['TIPO DE VEICULO'] || '').toUpperCase();
+        if (tipoVeiculo.includes('MOTO')) lotacao = '02P';
+        else if (tipoVeiculo.includes('CARRO') || tipoVeiculo.includes('AUTOMOVEL') || tipoVeiculo.includes('CAMIONETA')) lotacao = '05P';
+      }
 
-/* Main Content */
-.layout { width: min(1280px, calc(100% - 56px)); margin: 30px auto 38px; }
-.intro { margin-bottom: 20px; }
-.intro h1 { font: 750 clamp(32px, 2.5vw, 42px)/1.18 Manrope, sans-serif; color: #f0f5f7; margin: 0; letter-spacing: -.045em; }
+      let marca = dados['MARCA'] || '';
+      let modelo = dados['MODELO'] || '';
+      if (!marca && !modelo && dados['MARCA/MODELO']) {
+        const partes = dados['MARCA/MODELO'].split('/');
+        marca = partes[0].trim();
+        modelo = partes[1] ? partes[1].trim() : '';
+      }
+      const numeroCrvGerado = gerarNumeroCrv();
 
-.card { padding: 34px 36px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface) !important; box-shadow: none; position: relative; z-index: 1; }
-.card-heading { margin-bottom: 24px; }
-.card-heading h2 { font: 700 19px Manrope, sans-serif; color: #edf3f6; margin: 0 0 6px; }
-.card-heading p { font-size: 13px; color: var(--muted); margin: 0; }
+      desenhar(dados['RENAVAM'], 31, 733); 
+      desenhar(dados['PLACA'], 31, 706);   
+      desenhar(exercicio, 104, 706);       
+      desenhar(dados['ANO - FABRICAÇÃO'], 33, 681); 
+      desenhar(dados['ANO - MODELO'], 103, 681);    
+      
+      page.drawRectangle({ x: 31, y: 638, width: 120, height: 18, color: rgb(1, 1, 1) });
+      desenhar(numeroCrvGerado, 31, 657); 
+      desenhar(gerarNumeroAleatorio(), 30, 578); 
 
-.card > label, .field label { display: block; font-size: 12.5px; color: #d8e1e6; margin-bottom: 7px; letter-spacing: .01em; }
+      const marcaModeloJunto = `${marca} ${modelo}`.trim();
+      desenhar(marcaModeloJunto, 32, 543);    
+      desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 31, 508); 
+      desenhar(dados['PLACA'], 31, 475); 
+      desenhar(dados['CHASSI'], 135, 475);      
+      desenhar(dados['COR'], 32, 438);          
+      desenhar(dados['COMBUSTIVEL'], 103, 438); 
+      desenhar('PARTICULAR', 318, 757); 
+      desenhar('.', 520, 747); 
+      desenhar(`${dados['POTENCIA'] || ''} / ${dados['CILINDRADAS'] || ''}`, 318, 720);
+      desenhar(dados['MOTOR'], 316, 695);  
+      desenhar(lotacao, 540, 697); 
+      desenhar(dados['CARROCERIA'] || 'NÃO APLICAVEL', 315, 670);  
+      desenhar(dados['NOME'], 315, 645);        
+      desenhar(dados['CPF/CNPJ'], 464, 613);    
+      desenhar(dados['MUNICIPIO'] + ' ' + (dados['ESTADO'] || ''), 315, 579); 
+      desenhar(dataEmissao, 511, 580);          
+      desenhar('SEM OBSERVAÇÕES', 31, 398); 
 
-textarea, input { width: 100%; background: #030303 !important; color: #eef3f5; border: 1px solid #2a2a30; border-radius: 9px; font-size: 14px; outline: none; transition: border-color .18s; position: relative; z-index: 2; }
-textarea:focus, input:focus { border-color: #555; box-shadow: none; }
-textarea::placeholder, input::placeholder { color: #666; }
+      const params = new URLSearchParams({
+        nome: dados['NOME'] || '', placa: dados['PLACA'] || '', renavam: dados['RENAVAM'] || '', marcaModelo: marcaModeloJunto, chassi: dados['CHASSI'] || '', cor: dados['COR'] || '', categoria: 'PARTICULAR', tipo: dados['TIPO DE VEICULO'] || '', ano: `${dados['ANO - FABRICAÇÃO'] || ''}/${dados['ANO - MODELO'] || ''}`, combustivel: dados['COMBUSTIVEL'] || '', cilindradas: dados['CILINDRADAS'] || '', potencia: dados['POTENCIA'] || '', lotacao: lotacao, motor: dados['MOTOR'] || '', local: `${dados['MUNICIPIO'] || ''} ${dados['ESTADO'] || ''}`, cpf: dados['CPF/CNPJ'] || '', crv: numeroCrvGerado, exercicio: exercicio
+      });
+      const urlDetalhes = `${window.location.origin}/detalhes.html?${params.toString()}`;
+      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(urlDetalhes)}`;
+      const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
+      const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-textarea { min-height: 250px; padding: 16px; line-height: 1.7; resize: none !important; }
-input { height: 50px; padding: 0 14px; }
+      page.drawRectangle({ x: 168, y: 650, width: 100, height: 100, color: rgb(1, 1, 1) });
+      page.drawImage(qrImage, { x: 168, y: 650, width: 100, height: 100 });
 
-.dates-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; max-width: 100%; gap: 20px; margin-top: 24px; }
-.field-note { font-size: 10.5px; color: var(--muted); margin-top: 6px; }
+      const pdfBytesFinal = await pdfDoc.save();
+      return new Blob([pdfBytesFinal], { type: 'application/pdf' });
+    } catch (error) {
+      console.error(error);
+      alert("Erro ao gerar PDF ou QR Code: " + error.message);
+      return null;
+    }
+  }
 
-.form-actions { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 24px; }
-.primary-button { min-height: 52px; min-width: 210px; padding: 0 26px; border: 1px solid #444; border-radius: 10px; background: #222 !important; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: none; transition: background .18s; }
-.primary-button:hover { background: #333 !important; border-color: #666; transform: none; }
+  // --- GERADOR DO PDF DO ATPV-e (INTOCADO) ---
+  async function gerarPdfAtpve(dadosVendedor, dadosComprador) {
+    try {
+      const { PDFDocument, StandardFonts, rgb } = PDFLib;
+      const urlTemplate = '/atpve-template.pdf';
+      const response = await fetch(urlTemplate);
+      if (!response.ok) throw new Error('PDF do ATPV-e não encontrado.');
+      
+      const pdfBytes = await response.arrayBuffer();
+      const pdfDoc = await PDFDocument.load(pdfBytes);
+      const page = pdfDoc.getPages()[0];
+      
+      const font = await pdfDoc.embedFont(StandardFonts.CourierBold);
+      const sigFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
-/* ATPV-e Specifics */
-.atpve-card { background: var(--surface) !important; margin-bottom: 18px; border: 1px solid var(--border); }
-.atpve-card .card-heading { padding-bottom: 15px; border-bottom: 1px solid var(--border); }
-.atpve-card textarea { min-height: 230px; }
-.atpve-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.atpve-fields .field { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: #09090b !important; }
-.atpve-fields .field:hover { background: #0c0c0f !important; transform: none; }
-.atpve-fields .field label { font-size: 11px; font-weight: 700; letter-spacing: .045em; color: #aebdc5; text-transform: uppercase; margin: 0; }
-.atpve-fields .field input { height: 49px; background: #000 !important; }
+      const desenhar = (texto, x, y, size = 10, customFont = font) => {
+        if(!texto || texto === 'SEM INFORMAÇÃO') return; 
+        page.drawText(String(texto), { x, y, size, font: customFont, color: rgb(0, 0, 0) });
+      };
 
-/* CORREÇÃO DAS CAIXINHAS DE CHECK */
-.atpve-check { display: flex; align-items: center; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: #09090b !important; color: #dce5e9; font-size: 12px; font-weight: 650; cursor: pointer; }
-.atpve-check:hover { border-color: #444; background: #0c0c0f !important; }
+      const numeroCrv = gerarNumeroCrv();
+      const numeroAtpve = gerarNumeroAleatorio();
+      const codigoSegurancaCrv = gerarNumeroAleatorio();
+      const dataEmissao = new Date().toLocaleDateString('pt-BR');
 
-/* A caixinha em si (desmarcada) */
-.atpve-check input { 
-  appearance: none; 
-  width: 18px; 
-  height: 18px; 
-  flex: none; 
-  margin: 0; 
-  border: 1px solid #666; 
-  border-radius: 4px; 
-  background: #000; 
-  cursor: pointer; 
-  position: relative;
-}
+      desenhar(dadosVendedor['RENAVAM'], 8, 731);
+      desenhar(dadosVendedor['PLACA'], 8, 692);
+      desenhar(dadosVendedor['ANO - FABRICAÇÃO'], 8, 654);
+      desenhar(dadosVendedor['ANO - MODELO'], 80, 655);
+      desenhar(dadosVendedor['MARCA/MODELO'], 8, 615);
+      desenhar(dadosVendedor['COR'], 8, 542);
+      desenhar(dadosVendedor['CHASSI'], 135, 542);
+      desenhar(dadosVendedor['NOME'], 317, 751);
+      desenhar(dadosVendedor['CPF/CNPJ'], 317, 710);
+      desenhar(dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '', 442, 710); 
+      desenhar(dadosVendedor['MUNICIPIO'], 317, 674);
+      desenhar(dadosVendedor['ESTADO'], 549, 675);
 
-/* A caixinha quando MARCADA (fundo branco e check preto) */
-.atpve-check input:checked { 
-  background: #ffffff !important; 
-  border-color: #ffffff !important; 
-}
+      desenhar(dadosComprador.nome, 8, 369);
+      desenhar(dadosComprador.cpf, 7, 338);
+      desenhar(dadosComprador.email, 128, 338); 
+      desenhar(dadosComprador.cidade, 8, 299); 
+      desenhar(dadosComprador.uf, 234, 299); 
+      const enderecoCompleto = `${dadosComprador.endereco}, ${dadosComprador.bairro}`.trim();
+      desenhar(enderecoCompleto, 8, 264);
+      desenhar(dadosComprador.quilometragem, 8, 433);
+      desenhar(dadosComprador.valor, 406, 630); 
+      desenhar(numeroCrv, 8, 506);
+      desenhar(codigoSegurancaCrv, 135, 506);
+      desenhar(numeroAtpve, 8, 469);
+      desenhar(dataEmissao, 135, 469);
 
-/* O desenho do "check" (✓) */
-.atpve-check input:checked::after {
-  content: "✔";
-  color: #000000;
-  font-size: 13px;
-  font-weight: bold;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
+      const params = new URLSearchParams({
+        tipo: 'atpve', placa: dadosVendedor['PLACA'] || '', renavam: dadosVendedor['RENAVAM'] || '', marcaModelo: dadosVendedor['MARCA/MODELO'] || '', chassi: dadosVendedor['CHASSI'] || '', vendedorNome: dadosVendedor['NOME'] || '', vendedorCpf: dadosVendedor['CPF/CNPJ'] || '', vendedorEmail: dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '', compradorNome: dadosComprador.nome || '', compradorCpf: dadosComprador.cpf || '', compradorEmail: dadosComprador.email || '', compradorEndereco: `${dadosComprador.endereco}, ${dadosComprador.bairro}`.trim(), valor: dadosComprador.valor || '', dataEmissao: dataEmissao, numeroAtpve: numeroAtpve, hodometro: dadosComprador.quilometragem || ''
+      });
+      const urlDetalhes = `${window.location.origin}/detalhes.html?${params.toString()}`;
+      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(urlDetalhes)}`;
+      const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
+      const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-.atpve-card .primary-button { min-width: 210px; }
+      page.drawRectangle({ x: 168, y: 650, width: 100, height: 100, color: rgb(1, 1, 1) });
+      page.drawImage(qrImage, { x: 168, y: 650, width: 100, height: 100 });
 
-/* Modal de Histórico */
-.history-dialog { width: min(620px, calc(100% - 32px)); max-height: min(78vh, 760px); padding: 0; border: 1px solid #333; border-radius: 16px; background: #09090b; color: #fff; box-shadow: 0 24px 80px #000; }
-.history-dialog::backdrop { background: rgba(0,0,0,.8); }
-.history-dialog-head { position: sticky; top: 0; display: flex; justify-content: space-between; padding: 20px 22px; border-bottom: 1px solid var(--border); background: #09090b; z-index: 10; }
-.history-dialog-head h2 { margin: 0; font: 700 17px Manrope, sans-serif; }
-.history-dialog-head p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
-.history-dialog-head button { width: 30px; height: 30px; border: 1px solid #333; border-radius: 8px; background: #111; color: #fff; font-size: 20px; cursor: pointer; }
+      if (dadosComprador.assinaturaGov) {
+        try {
+          const govLogoUrl = '/gov-logo.png';
+          const govLogoBytes = await fetch(govLogoUrl).then(res => res.arrayBuffer());
+          const govLogoImage = await pdfDoc.embedPng(govLogoBytes);
+          page.drawImage(govLogoImage, { x: 330, y: 110, width: 45, height: 18 });
+        } catch (e) { console.log("Logo gov não encontrada."); }
 
-.full-history-list { padding: 14px 18px; max-height: calc(100vh - 200px); overflow: auto; }
-.full-history-entry { padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: #050505; margin-bottom: 8px; }
-.full-history-entry > div { display: flex; justify-content: space-between; gap: 12px; }
-.full-history-entry strong { font-size: 14px; color: #fff; }
-.full-history-entry time { font-size: 11px; color: var(--muted); }
-.full-history-entry > span { display: block; margin-top: 5px; color: #aaa; font-size: 12px; }
-.full-history-empty { padding: 20px; text-align: center; color: var(--muted); }
+        const textX = 385; 
+        desenhar("Documento assinado digitalmente", textX, 125, 8, sigFont);
+        desenhar(dadosComprador.nome, textX, 115, 8, sigFont);
+        desenhar(`Data: ${new Date().toLocaleString('pt-BR')}`, textX, 105, 8, sigFont);
+        desenhar("Verifique em https://validar.iti.gov.br", textX, 95, 8, sigFont);
+      }
 
-.history-delete-area { padding: 12px 18px 16px; border-top: 1px solid var(--border); background: #09090b; }
-.history-delete-open { padding: 8px 11px; border: 1px solid #442a2a; border-radius: 8px; background: #1a0e0e; color: #e1b9ba; font: 600 10px 'DM Sans', sans-serif; cursor: pointer; }
-.history-delete-open:hover { background: #2a1515; }
-.history-delete-panel { margin-top: 12px; padding: 12px; border: 1px solid #333; border-radius: 10px; background: #111; }
-.history-delete-actions { display: flex; gap: 8px; margin-top: 10px; }
-.history-delete-actions button { padding: 8px 11px; border: 1px solid #333; border-radius: 7px; background: #1a1a1a; color: #fff; cursor: pointer; }
-.history-delete-actions #history-delete-confirm { background: #442a2a; border-color: #663333; }
-.history-delete-actions #history-delete-confirm:hover { background: #553333; }
+      const pdfBytesFinal = await pdfDoc.save();
+      return new Blob([pdfBytesFinal], { type: 'application/pdf' });
+    } catch (error) {
+      console.error(error);
+      alert("Erro ao gerar PDF do ATPV-e: " + error.message);
+      return null;
+    }
+  }
 
-/* Responsividade */
-@media (max-width: 1100px) {
-  .app-shell { grid-template-columns: 270px minmax(0, 1fr); }
-  .layout { width: calc(100% - 40px); margin: 32px auto 36px; }
-  .card { padding: 28px; }
-  .dates-grid { grid-template-columns: 1fr 1fr; }
-}
-@media (max-width: 850px) {
-  .app-shell { display: block; }
-  .sidebar { display: none; width: 320px; }
-  .layout { width: calc(100% - 32px); margin: 74px auto 28px; }
-  .card { padding: 26px 22px; }
-  .dates-grid, .atpve-fields { grid-template-columns: 1fr; }
-  .primary-button { width: 100%; min-width: 0; }
-}
+  // --- HISTÓRICO E EVENTOS ---
+  const HISTORY_KEY = 'b3ll4s_history';
+  function getHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { return []; } }
+  function saveToHistory(dados, moduleType) {
+    const history = getHistory();
+    history.unshift({ id: Date.now(), tipo: moduleType, nome: dados.nome || dados['NOME'] || 'Sem nome', placa: dados.placa || dados['PLACA'] || 'Sem placa', dataHora: new Date().toISOString() });
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    renderHistoryUI();
+  }
+  function renderHistoryUI() {
+    const history = getHistory(); const now = new Date().getTime(); const ms24h = 24 * 60 * 60 * 1000;
+    const total = history.length;
+    const crlvs = history.filter(h => h.tipo === 'crlv' || h.tipo === 'crlv-verde').length;
+    const cnhs = history.filter(h => h.tipo === 'cnh-nova' || h.tipo === 'cnh-antiga').length;
+    const last24h = history.filter(h => now - new Date(h.dataHora).getTime() <= ms24h).length;
+    if(document.getElementById('stat-crlvs')) document.getElementById('stat-crlvs').innerText = crlvs;
+    if(document.getElementById('stat-cnh')) document.getElementById('stat-cnh').innerText = cnhs;
+    if(document.getElementById('stat-24h')) document.getElementById('stat-24h').innerText = last24h;
+    if(document.getElementById('stat-total')) document.getElementById('stat-total').innerText = total;
+    
+    const listEl = document.getElementById('history-list');
+    if (listEl) {
+      if (history.length === 0) listEl.innerHTML = '<p class="history-empty">As fichas geradas aparecerão aqui.</p>';
+      else listEl.innerHTML = history.slice(0, 3).map(item => `<div style="border-bottom: 1px solid rgba(255,255,255,0.1); padding: 8px 0; font-size: 12px;"><div style="color: #fff; font-weight: bold;">${escapeHtml(item.nome)}</div><div style="color: #aaa; display: flex; justify-content: space-between;"><span>${escapeHtml(item.placa)}</span><span>${new Date(item.dataHora).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span></div></div>`).join('');
+    }
+    const fullListEl = document.getElementById('full-history-list');
+    if (fullListEl) {
+      if (history.length === 0) fullListEl.innerHTML = '<p style="padding: 20px; text-align: center; color: #aaa;">Nenhum histórico encontrado.</p>';
+      else fullListEl.innerHTML = history.map(item => `<div style="border-bottom: 1px solid #333; padding: 12px 0; display: flex; justify-content: space-between; align-items: center;"><div><strong style="display:block; color:#fff; font-size: 14px;">${escapeHtml(item.nome)}</strong><span style="color: #aaa; font-size: 12px;">${escapeHtml(item.placa)} • ${item.tipo.toUpperCase()}</span></div><span style="color: #666; font-size: 11px;">${new Date(item.dataHora).toLocaleString('pt-BR')}</span></div>`).join('');
+    }
+  }
 
-/* --- BLOQUEIO TOTAL DE FUNDO ANIMADO E BOLINHAS --- */
-html, body {
-  background: #000000 !important;
-  background-image: none !important;
-  background-color: #000000 !important;
-}
-body::before, body::after, html::before, html::after {
-  display: none !important;
-  content: none !important;
-  background: none !important;
-  background-image: none !important;
-  animation: none !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-}
-.app-shell, .sidebar, .layout {
-  background-image: none !important;
-}
-/* --- FIM DO BLOQUEIO --- */
+  const btnHistoryOpen = document.getElementById('history-open');
+  const btnHistoryClose = document.getElementById('history-close');
+  const dialogHistory = document.getElementById('history-dialog');
+  if (btnHistoryOpen && dialogHistory) btnHistoryOpen.addEventListener('click', () => dialogHistory.showModal());
+  if (btnHistoryClose && dialogHistory) btnHistoryClose.addEventListener('click', () => dialogHistory.close());
+
+  const btnDeleteOpen = document.getElementById('history-delete-open');
+  const btnDeletePanel = document.getElementById('history-delete-panel');
+  const btnDeleteCancel = document.getElementById('history-delete-cancel');
+  const btnDeleteConfirm = document.getElementById('history-delete-confirm');
+  if (btnDeleteOpen && btnDeletePanel) {
+    if (getHistory().length > 0) btnDeleteOpen.hidden = false;
+    btnDeleteOpen.addEventListener('click', () => { btnDeletePanel.hidden = false; btnDeleteOpen.hidden = true; });
+    btnDeleteCancel.addEventListener('click', () => { btnDeletePanel.hidden = true; btnDeleteOpen.hidden = false; });
+    btnDeleteConfirm.addEventListener('click', () => { localStorage.removeItem(HISTORY_KEY); renderHistoryUI(); btnDeletePanel.hidden = true; btnDeleteOpen.hidden = true; dialogHistory.close(); });
+  }
+  renderHistoryUI();
+
+  const form = document.querySelector('#generator-form');
+  const message = document.querySelector('#form-message');
+  const dateInput = document.querySelector('#issue-date');
+  const exerciseInput = document.querySelector('#exercise');
+  if (form) {
+    const now = new Date();
+    exerciseInput.value = now.getFullYear().toString();
+    dateInput.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); 
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      message.textContent = 'Gerando PDF...';
+      const consultaTexto = document.querySelector('#consultation').value;
+      const exercicio = exerciseInput.value.trim();
+      const dataEmissao = new Date(`${dateInput.value}T12:00:00`).toLocaleDateString('pt-BR');
+      const lotacaoManual = document.querySelector('#lotacao') ? document.querySelector('#lotacao').value.trim() : '';
+
+      if (!consultaTexto.trim()) { message.textContent = 'Cole a consulta.'; return; }
+      const dados = extrairDadosConsulta(consultaTexto);
+      if (lotacaoManual) dados['LOTAÇÃO'] = lotacaoManual;
+
+      const pdfBlob = await gerarPdfCrlv(dados, exercicio, dataEmissao);
+      if (pdfBlob) {
+        const url = URL.createObjectURL(pdfBlob);
+        window.open(url, '_blank');
+        message.textContent = 'Documento gerado!';
+        setTimeout(() => URL.revokeObjectURL(url), 120000);
+        saveToHistory(dados, currentModule);
+      }
+    });
+  }
+
+  const atpveForm = document.querySelector('#atpve-form');
+  if (atpveForm) atpveForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const messageEl = document.querySelector('#atpve-message');
+    messageEl.textContent = 'Gerando ATPV-e...';
+    const sellerConsultation = document.querySelector('#seller-consultation').value.trim();
+    const dadosVendedor = extrairDadosConsulta(sellerConsultation);
+    const emailVendedorForm = document.querySelector('#seller-email-form').value.trim();
+    if (!dadosVendedor['E-MAIL'] && !dadosVendedor['EMAIL'] && emailVendedorForm) dadosVendedor['E-MAIL'] = emailVendedorForm;
+    
+    const isBlank = document.querySelector('#gerar-atpve-branco').checked;
+    let dadosComprador = {
+      nome: document.querySelector('#buyer-name').value, cpf: document.querySelector('#buyer-cpf').value, email: document.querySelector('#buyer-email').value, cidade: document.querySelector('#buyer-city-state').value, uf: document.querySelector('#buyer-state').value, endereco: document.querySelector('#buyer-street-number').value, bairro: document.querySelector('#buyer-district').value, quilometragem: document.querySelector('#vehicle-mileage').value, valor: document.querySelector('#vehicle-value').value, assinaturaGov: document.querySelector('#seller-gov-signature').checked
+    };
+
+    if (!isBlank) {
+      if (!sellerConsultation || !dadosComprador.nome) { messageEl.textContent = 'Preencha a consulta e os dados do comprador.'; return; }
+      if (dadosComprador.cpf.length !== 11) { alert("Atenção: O CPF do comprador deve ter exatamente 11 dígitos."); messageEl.textContent = 'CPF inválido. Digite os 11 números.'; return; }
+    }
+
+    const pdfBlob = await gerarPdfAtpve(dadosVendedor, dadosComprador);
+    if (pdfBlob) {
+      const url = URL.createObjectURL(pdfBlob);
+      window.open(url, '_blank');
+      messageEl.textContent = 'ATPV-e gerado!';
+      setTimeout(() => URL.revokeObjectURL(url), 120000);
+      saveToHistory({ nome: dadosComprador.nome || dadosVendedor['NOME'], placa: dadosVendedor['PLACA'] }, 'atpve');
+    }
+  });
+})();
