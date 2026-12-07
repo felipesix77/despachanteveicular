@@ -234,8 +234,7 @@
       desenhar(dados['MUNICIPIO'] + ' ' + (dados['ESTADO'] || ''), 315, 579); 
       desenhar(dataEmissao, 511, 580);          
 
-      // ALTERAÇÃO AQUI: Texto desceu 1 ponto para Y: 399
-      desenhar('SEM OBSERVAÇÕES', 31, 399); 
+      desenhar('SEM OBSERVAÇÕES', 31, 398); 
 
       const params = new URLSearchParams({
         nome: dados['NOME'] || '', placa: dados['PLACA'] || '', renavam: dados['RENAVAM'] || '',
@@ -494,10 +493,19 @@
       const consultaTexto = document.querySelector('#consultation').value;
       const exercicio = exerciseInput.value.trim();
       const dataEmissao = new Date(`${dateInput.value}T12:00:00`).toLocaleDateString('pt-BR');
+      
+      // LÊ O CAMPO MANUAL DE LOTAÇÃO (Se existir)
+      const lotacaoManual = document.querySelector('#lotacao') ? document.querySelector('#lotacao').value.trim() : '';
 
       if (!consultaTexto.trim()) { message.textContent = 'Cole a consulta.'; return; }
 
       const dados = extrairDadosConsulta(consultaTexto);
+      
+      // SE O CAMPO MANUAL ESTIVER PREENCHIDO, ELE SUBSTITUI O DA CONSULTA
+      if (lotacaoManual) {
+        dados['LOTAÇÃO'] = lotacaoManual;
+      }
+
       const pdfBlob = await gerarPdfCrlv(dados, exercicio, dataEmissao);
       
       if (pdfBlob) {
