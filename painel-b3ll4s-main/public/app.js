@@ -234,8 +234,8 @@
       desenhar(dados['MUNICIPIO'] + ' ' + (dados['ESTADO'] || ''), 315, 579); 
       desenhar(dataEmissao, 511, 580);          
 
-      // ALTERAÇÃO AQUI: Texto subiu para Y: 360
-      desenhar('SEM OBSERVAÇÕES', 31, 360); 
+      // ALTERAÇÃO AQUI: Texto subiu para Y: 400
+      desenhar('SEM OBSERVAÇÕES', 31, 400); 
 
       const params = new URLSearchParams({
         nome: dados['NOME'] || '', placa: dados['PLACA'] || '', renavam: dados['RENAVAM'] || '',
