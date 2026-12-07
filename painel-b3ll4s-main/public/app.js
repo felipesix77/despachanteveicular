@@ -22,45 +22,7 @@
     return numero;
   }
 
-  // --- PARTE 1: EFEITOS VISUAIS ---
-  if (window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const cursorTrail = document.createElement('span');
-    cursorTrail.className = 'cursor-trail';
-    cursorTrail.setAttribute('aria-hidden', 'true');
-    const trailDots = Array.from({ length: 5 }, (_, index) => {
-      const dot = document.createElement('i');
-      dot.className = `cursor-trail-dot trail-dot-${index + 1}`;
-      cursorTrail.append(dot);
-      return { element: dot, x: 0, y: 0 };
-    });
-    document.body.append(cursorTrail);
-    let pointerX = 0; let pointerY = 0; let trailFrame = 0;
-    const animateCursorTrail = () => {
-      let isMoving = false;
-      trailDots.forEach((dot, index) => {
-        const target = index === 0 ? { x: pointerX, y: pointerY } : trailDots[index - 1];
-        const easing = index === 0 ? 0.58 : 0.32;
-        dot.x += (target.x - dot.x) * easing; dot.y += (target.y - dot.y) * easing;
-        dot.element.style.transform = `translate3d(${dot.x}px,${dot.y}px,0) translate(-50%,-50%)`;
-        if (Math.abs(target.x - dot.x) > 0.35 || Math.abs(target.y - dot.y) > 0.35) isMoving = true;
-      });
-      trailFrame = isMoving ? window.requestAnimationFrame(animateCursorTrail) : 0;
-    };
-    window.addEventListener('pointermove', event => {
-      pointerX = event.clientX; pointerY = event.clientY;
-      cursorTrail.classList.add('is-visible');
-      if (!trailFrame) trailFrame = window.requestAnimationFrame(animateCursorTrail);
-    }, { passive: true });
-    document.addEventListener('pointerover', event => {
-      if (event.target instanceof Element && event.target.closest('button,a,input,textarea,label,select')) cursorTrail.classList.add('is-interactive');
-    });
-    document.addEventListener('pointerout', event => {
-      if (event.target instanceof Element && event.target.closest('button,a,input,textarea,label,select')) cursorTrail.classList.remove('is-interactive');
-    });
-    document.addEventListener('pointerleave', () => cursorTrail.classList.remove('is-visible'));
-  }
-
-  // --- PARTE 2: LÓGICA DOS MÓDULOS (MENU LATERAL) ---
+  // --- LÓGICA DOS MÓDULOS (MENU LATERAL) ---
   const modules = {
     crlv: 'Emitir CRLV',
     'crlv-verde': 'Emitir CRLV (VERDE)',
@@ -132,7 +94,7 @@
     document.querySelector('#main-content').innerHTML = `<section class="intro"><h1>${escapeHtml(modules[currentModule])}</h1></section><section class="card module-placeholder"><h2>Módulo em preparação</h2><p>Este módulo será configurado em uma etapa própria. O gerador de demonstração CRLV já está disponível.</p><a href="?mod=crlv">← Voltar ao módulo CRLV</a></section>`;
   }
 
-  // --- PARTE 3: FUNÇÃO PARA LER A SUA CONSULTA ---
+  // --- FUNÇÃO PARA LER A SUA CONSULTA ---
   function extrairDadosConsulta(texto) {
     const dados = {};
     const linhas = texto.split(/\r?\n/);
@@ -164,7 +126,7 @@
     return dados;
   }
 
-  // --- PARTE 4: GERADOR DO PDF DO CRLV (DESTRAVADO) ---
+  // --- GERADOR DO PDF DO CRLV ---
   async function gerarPdfCrlv(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -264,7 +226,7 @@
     }
   }
 
-  // --- PARTE 5: GERADOR DO PDF DO ATPV-e ---
+  // --- GERADOR DO PDF DO ATPV-e ---
   async function gerarPdfAtpve(dadosVendedor, dadosComprador) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -378,7 +340,7 @@
     }
   }
 
-  // --- PARTE 6: HISTÓRICO E ESTATÍSTICAS ---
+  // --- HISTÓRICO E ESTATÍSTICAS ---
   const HISTORY_KEY = 'b3ll4s_history';
 
   function getHistory() {
@@ -476,7 +438,7 @@
 
   renderHistoryUI();
 
-  // --- PARTE 7: EVENTOS DOS FORMULÁRIOS ---
+  // --- EVENTOS DOS FORMULÁRIOS ---
   const form = document.querySelector('#generator-form');
   const message = document.querySelector('#form-message');
   const dateInput = document.querySelector('#issue-date');
@@ -494,14 +456,12 @@
       const exercicio = exerciseInput.value.trim();
       const dataEmissao = new Date(`${dateInput.value}T12:00:00`).toLocaleDateString('pt-BR');
       
-      // LÊ O CAMPO MANUAL DE LOTAÇÃO (Se existir)
       const lotacaoManual = document.querySelector('#lotacao') ? document.querySelector('#lotacao').value.trim() : '';
 
       if (!consultaTexto.trim()) { message.textContent = 'Cole a consulta.'; return; }
 
       const dados = extrairDadosConsulta(consultaTexto);
       
-      // SE O CAMPO MANUAL ESTIVER PREENCHIDO, ELE SUBSTITUI O DA CONSULTA
       if (lotacaoManual) {
         dados['LOTAÇÃO'] = lotacaoManual;
       }
