@@ -303,8 +303,8 @@
 
       desenhar(dadosComprador.quilometragem, 8, 433);
       
-      // CORRIGIDO: Valor Declarado na venda de volta para a posição exata (Y: 456)
-      desenhar(dadosComprador.valor, 406, 456); 
+      // CORRIGIDO: Valor Declarado na venda de volta para a posição da caixa cinza (Y: 630)
+      desenhar(dadosComprador.valor, 406, 630); 
       
       desenhar(numeroCrv, 8, 506);
       desenhar(codigoSegurancaCrv, 135, 506);
@@ -336,9 +336,9 @@
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-      // CORRIGIDO: QR Code movido para a esquerda (X: 120) e tamanho 110x110
-      page.drawRectangle({ x: 120, y: 635, width: 110, height: 110, color: rgb(1, 1, 1) });
-      page.drawImage(qrImage, { x: 120, y: 635, width: 110, height: 110 });
+      // CORRIGIDO: QR Code alinhado à esquerda do texto vertical (X: 125, Y: 580)
+      page.drawRectangle({ x: 125, y: 580, width: 110, height: 110, color: rgb(1, 1, 1) });
+      page.drawImage(qrImage, { x: 125, y: 580, width: 110, height: 110 });
 
       if (dadosComprador.assinaturaGov) {
         try {
