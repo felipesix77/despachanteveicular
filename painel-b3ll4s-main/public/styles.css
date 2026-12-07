@@ -14,20 +14,26 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; background: #000000 !important; color: #f1f4f6; }
 
-/* O resto do layout base */
+/* MATA QUALQUER BOLINHA DO STYLES ANTIGO */
+body::before, body::after { 
+  content: none !important; 
+  display: none !important; 
+  background: none !important;
+}
+
 .topbar { height: 72px; background: var(--navy); color: #fff; display: flex; align-items: center; padding: 0 max(calc((100vw - 960px)/2),24px); gap: 12px; }
 .brand-mark { width: 36px; height: 36px; border-radius: 10px; background: #1c6070; display: grid; place-items: center; font: 800 13px Manrope, sans-serif; }
 .layout { width: min(760px, calc(100% - 32px)); margin: 40px auto 32px; }
-.intro { margin-bottom: 22px; }
+.intro { margin-bottom: 22px; text-align: center; }
 .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .14em; color: var(--teal); margin: 0 0 9px; }
 .intro h1 { font: 800 clamp(24px, 4vw, 32px)/1.18 Manrope, sans-serif; color: #f4f6f8; letter-spacing: -.035em; margin: 0 0 10px; }
-.intro > p:last-child { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0; max-width: 650px; }
+.intro > p:last-child { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0; max-width: 650px; margin: 0 auto; }
 .notice { display: flex; gap: 12px; background: #edf7f8; border: 1px solid #cce6e9; border-radius: 10px; padding: 14px 16px; margin: 22px 0; }
 .notice-icon { width: 22px; height: 22px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #d5eef0; color: #116b77; font-weight: 700; font-size: 13px; }
 .notice strong { font-size: 12px; color: #165966; }
 .notice p { font-size: 12px; color: #476571; line-height: 1.5; margin: 3px 0 0; }
 
-.card { background: #11171d; border: 1px solid #2a343d; border-radius: 12px; padding: 22px 24px; margin-top: 16px; box-shadow: 0 4px 16px #18334b08; }
+.card { background: #11171d; border: 1px solid #2a343d; border-radius: 12px; padding: 22px 24px; margin-top: 16px; }
 .card-heading { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 20px; }
 .step { display: grid; place-items: center; width: 32px; height: 32px; background: #15272b; color: #65c5ce; border-radius: 9px; font: 700 11px Manrope, sans-serif; }
 .card-heading h2 { font: 700 16px Manrope, sans-serif; color: #f4f6f8; margin: 0 0 3px; }
@@ -35,8 +41,8 @@ body { margin: 0; min-height: 100vh; background: #000000 !important; color: #f1f
 .card > label, .field label { display: block; color: #f4f6f8; font-size: 11px; font-weight: 700; margin: 0 0 7px; }
 .optional { color: #81919e; font-weight: 500; margin-left: 5px; }
 
-textarea, input { font: 13px 'DM Sans', Arial, sans-serif; color: #eff3f6; width: 100%; border: 1px solid #35414b; border-radius: 7px; background: #0c1116; outline: none; transition: border-color .15s, box-shadow .15s; }
-textarea { padding: 11px 12px; resize: vertical; line-height: 1.55; min-height: 128px; }
+textarea, input { font: 13px 'DM Sans', Arial, sans-serif; color: #eff3f6; width: 100%; border: 1px solid #35414b; border-radius: 7px; background: #0c1116; outline: none; transition: border-color .15s; }
+textarea { padding: 11px 12px; resize: none; line-height: 1.55; min-height: 128px; }
 input { height: 42px; padding: 0 11px; }
 textarea:focus, input:focus { border-color: #318996; box-shadow: 0 0 0 3px #137c8b18; }
 textarea::placeholder, input::placeholder { color: #8997a2; }
@@ -48,15 +54,14 @@ textarea::placeholder, input::placeholder { color: #8997a2; }
 .field-note { display: block; color: #a7b3bd; font-size: 10px; margin-top: 5px; }
 .dates-grid { max-width: 560px; }
 .form-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 20px 0 0; }
-.primary-button { border: 0; border-radius: 8px; background: #343a40; color: #fff; padding: 12px 17px; font: 700 12px 'DM Sans', sans-serif; box-shadow: 0 3px 8px #0005; cursor: pointer; transition: background .15s; }
+.primary-button { border: 0; border-radius: 8px; background: #343a40; color: #fff; padding: 12px 17px; font: 700 12px 'DM Sans', sans-serif; cursor: pointer; transition: background .15s; }
 .primary-button:hover { background: #454c53; }
 .primary-button span { font-size: 15px; margin-right: 6px; }
 #form-message { font-size: 11px; color: #a34426; }
 footer { text-align: center; color: #8a99a5; font-size: 10px; margin: 26px 0 0; }
 
-.intro { text-align: center; }
 .app-shell { min-height: 100vh; display: grid; grid-template-columns: 252px minmax(0, 1fr); position: relative; z-index: 1; }
-.sidebar { height: 100vh; position: sticky; top: 0; overflow: auto; padding: 18px 14px 16px; background: rgba(10,14,18,.95); border-right: 1px solid rgba(180,196,207,.12); display: flex; flex-direction: column; gap: 14px; z-index: 3; }
+.sidebar { height: 100vh; position: sticky; top: 0; overflow: auto; padding: 18px 14px 16px; background: #0a0e12; border-right: 1px solid #2a343d; display: flex; flex-direction: column; gap: 14px; z-index: 3; }
 .sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 8px; }
 .sidebar-logo { width: 36px; height: 36px; border-radius: 10px; background: #153d47; color: #b8e9eb; display: grid; place-items: center; font: 800 11px Manrope, sans-serif; }
 .sidebar-brand strong, .sidebar-brand span { display: block; }
@@ -66,7 +71,7 @@ footer { text-align: center; color: #8a99a5; font-size: 10px; margin: 26px 0 0; 
 .module-nav { display: grid; gap: 4px; }
 .module-link { min-height: 35px; padding: 0 9px; border-radius: 8px; display: flex; align-items: center; gap: 9px; text-decoration: none; color: #b8c2c9; font-size: 10px; transition: background .15s, color .15s; }
 .module-link:hover { background: rgba(255,255,255,.055); color: #fff; }
-.module-link[aria-current="page"] { background: #1596a5; color: #fff; font-weight: 700; box-shadow: 0 5px 14px #0b687355; }
+.module-link[aria-current="page"] { background: #1596a5; color: #fff; font-weight: 700; }
 .module-icon { width: 17px; text-align: center; font-size: 13px; color: #8fa3ae; }
 .module-link[aria-current="page"] .module-icon { color: white; }
 .sidebar-toggle { display: none; }
