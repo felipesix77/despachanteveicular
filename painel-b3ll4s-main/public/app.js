@@ -9,10 +9,9 @@
     return numero;
   }
 
-  // AGORA GERA 11 DÍGITOS
   function gerarNumeroCrv() {
     let numero = '';
-    for (let i = 0; i < 11; i++) numero += Math.floor(Math.random() * 10);
+    for (let i = 0; i < 11; i++) numero += Math.floor(Math.random() * 10); // 11 dígitos
     return numero;
   }
 
@@ -187,9 +186,12 @@
       desenhar('PARTICULAR', 318, 757); 
       desenhar('.', 520, 747); 
       desenhar(`${dados['POTENCIA'] || ''} / ${dados['CILINDRADAS'] || ''}`, 318, 720);
+      
+      // MOTOR e CARROCERIA agora usam a lógica de fallback
       desenhar(dados['MOTOR'], 316, 695);  
       desenhar(lotacao, 540, 697); 
       desenhar(dados['CARROCERIA'] || 'NÃO APLICAVEL', 315, 670);  
+      
       desenhar(dados['NOME'], 315, 645);        
       desenhar(dados['CPF/CNPJ'], 464, 613);    
       desenhar(dados['MUNICIPIO'] + ' ' + (dados['ESTADO'] || ''), 315, 579); 
@@ -371,13 +373,18 @@
       
       const lotacaoManual = document.querySelector('#lotacao') ? document.querySelector('#lotacao').value.trim() : '';
       const crvManual = document.querySelector('#numero-crv-manual') ? document.querySelector('#numero-crv-manual').value.trim() : '';
+      const motorManual = document.querySelector('#motor-manual') ? document.querySelector('#motor-manual').value.trim() : '';
+      const carroceriaManual = document.querySelector('#carroceria-manual') ? document.querySelector('#carroceria-manual').value.trim() : '';
 
       if (!consultaTexto.trim()) { message.textContent = 'Cole a consulta.'; return; }
       
       const dados = extrairDadosConsulta(consultaTexto);
       
+      // SOBRESCREVE OS DADOS SE OS CAMPOS MANUAIS ESTIVEREM PREENCHIDOS
       if (lotacaoManual) dados['LOTAÇÃO'] = lotacaoManual;
       if (crvManual) dados['NUMERO_CRV_MANUAL'] = crvManual;
+      if (motorManual) dados['MOTOR'] = motorManual.toUpperCase();
+      if (carroceriaManual) dados['CARROCERIA'] = carroceriaManual.toUpperCase();
 
       const pdfBlob = await gerarPdfCrlv(dados, exercicio, dataEmissao);
       if (pdfBlob) {
