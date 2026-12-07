@@ -23,11 +23,6 @@ html, body {
   font-family: 'DM Sans', Arial, sans-serif;
 }
 
-/* Remove fundos animados antigos */
-body::before, body::after { 
-  display: none !important; 
-}
-
 /* Layout Principal */
 .app-shell {
   display: grid;
@@ -167,3 +162,27 @@ input { height: 50px; padding: 0 14px; }
   .dates-grid, .atpve-fields { grid-template-columns: 1fr; }
   .primary-button { width: 100%; min-width: 0; }
 }
+
+/* --- BLOQUEIO TOTAL DE FUNDO ANIMADO E BOLINHAS --- */
+html, body {
+  background: #000000 !important;
+  background-image: none !important;
+  background-color: #000000 !important;
+}
+
+body::before,
+body::after {
+  display: none !important;
+  content: none !important;
+  background: none !important;
+  background-image: none !important;
+  animation: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* Remove as bolinhas caso venham de algum container específico */
+.app-shell, .sidebar, .layout {
+  background-image: none !important;
+}
+/* --- FIM DO BLOQUEIO --- */
