@@ -22,6 +22,7 @@ html, body {
   background-image: none !important;
   color: var(--text);
   font-family: 'DM Sans', Arial, sans-serif;
+  overflow-x: hidden; /* Impede rolagem lateral no celular */
 }
 
 /* Remove qualquer animação ou bolinha */
@@ -41,11 +42,13 @@ body::before, body::after, html::before, html::after {
   z-index: 1;
 }
 
+/* SIDEBAR (MENU LATERAL) */
 .sidebar {
   height: 100vh;
   position: sticky;
   top: 0;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 24px 18px 19px;
   background: #050505 !important;
   border-right: 1px solid var(--border);
@@ -55,29 +58,64 @@ body::before, body::after, html::before, html::after {
   z-index: 3;
 }
 
+.sidebar-brand { display: flex; align-items: center; gap: 12px; }
 .sidebar-brand strong { display: block; font-size: 14px; color: #fff; letter-spacing: -.01em; }
 .sidebar-brand span { display: block; font-size: 10px; color: var(--accent); margin-top: 3px; }
-.sidebar-logo { width: 40px; height: 40px; border-radius: 12px; background: #000; border: 1px solid var(--accent); object-fit: contain; }
+
+/* TRAVA DE TAMANHO DA LOGO */
+.sidebar .sidebar-logo { 
+  width: 40px !important; 
+  height: 40px !important; 
+  max-width: 40px !important;
+  max-height: 40px !important;
+  border-radius: 12px; 
+  background: #000; 
+  border: 1px solid var(--accent); 
+  object-fit: contain; 
+  padding: 4px; 
+}
 
 .account-controls { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 7px 8px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
-.account-controls > span { color: #bac5cb; font-size: 9px; }
-.account-controls > button { border: 0; background: transparent; color: #85939c; cursor: pointer; }
+.account-controls > span { color: #bac5cb; font-size: 9px; overflow: hidden; text-overflow: ellipsis; }
+.account-controls > button { border: 0; background: transparent; color: #85939c; cursor: pointer; font-size: 10px; }
 
 .module-nav { display: grid; gap: 7px; }
 .module-link { min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 9px; display: flex; align-items: center; gap: 9px; text-decoration: none; color: #cbd5e1; font-size: 12px; transition: background .15s; }
 .module-link:hover { background: var(--surface-hover); color: var(--accent); }
 .module-link[aria-current="page"] { background: rgba(34, 197, 94, 0.1); color: var(--accent); font-weight: 700; border: 1px solid var(--accent); }
-.module-icon { width: 17px; text-align: center; font-size: 16px; }
+.module-icon { width: 17px; text-align: center; font-size: 16px; display: flex; justify-content: center; align-items: center; }
 
+/* TRAVA DE TAMANHO DOS ÍCONES DOS MÓDULOS */
+.sidebar .module-icon-image { 
+  width: 18px !important; 
+  height: 18px !important; 
+  max-width: 18px !important;
+  max-height: 18px !important;
+  object-fit: contain; 
+}
+
+/* ESTATÍSTICAS */
 .sidebar-stats { border: 1px solid var(--border); border-radius: 13px; background: var(--surface); padding: 8px 10px; display: grid; gap: 3px; }
 .sidebar-stat { min-height: 41px; display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 7px; color: #cbd5e1; font-size: 12px; }
+.stat-icon { width: 24px; height: 24px; display: grid; place-items: center; }
+
+/* TRAVA DE TAMANHO DOS ÍCONES DE ESTATÍSTICAS */
+.sidebar .stat-icon img { 
+  width: 20px !important; 
+  height: 20px !important; 
+  max-width: 20px !important;
+  max-height: 20px !important;
+  object-fit: contain; 
+  display: block; 
+}
 .sidebar-stat strong { font-size: 14px; color: var(--accent); }
 
 .sidebar-history { border-top: 1px solid var(--border); padding: 13px 2px 0; }
 .sidebar-history h2 { font-size: 9px; letter-spacing: .1em; color: #64748b; margin: 0 0 10px; }
-.history-open { display: flex; justify-content: space-between; width: 100%; padding: 8px 9px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: #cbd5e1; cursor: pointer; }
+.history-open { display: flex; justify-content: space-between; width: 100%; padding: 8px 9px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: #cbd5e1; cursor: pointer; font-size: 11px; }
 .history-open:hover { background: var(--surface-hover); }
 
+/* CONTEÚDO PRINCIPAL */
 .layout { width: min(1280px, calc(100% - 56px)); margin: 30px auto 38px; }
 .intro { margin-bottom: 20px; }
 .intro h1 { font: 750 clamp(32px, 2.5vw, 42px)/1.18 Manrope, sans-serif; color: #fff; margin: 0; text-shadow: 0 0 10px rgba(34,197,94,0.2); }
@@ -105,7 +143,7 @@ input { height: 50px; }
 .atpve-fields .field label { font-size: 11px; font-weight: 700; color: var(--accent); margin: 0; }
 .atpve-fields .field input { height: 49px; background: #000 !important; }
 
-/* Checkbox customizado com Verde Neon */
+/* Checkbox Neon */
 .atpve-check { display: flex; align-items: center; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: #000 !important; color: #cbd5e1; font-size: 12px; font-weight: 650; cursor: pointer; }
 .atpve-check input { appearance: none; width: 18px; height: 18px; flex: none; margin: 0; border: 1px solid #666; border-radius: 4px; background: #000; cursor: pointer; position: relative; }
 .atpve-check input:checked { background: var(--accent) !important; border-color: var(--accent) !important; }
@@ -116,10 +154,39 @@ input { height: 50px; }
 .module-placeholder p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
 .module-placeholder a { color: var(--accent); text-decoration: none; font-weight: bold; }
 
+/* MENU MOBILE E RESPONSIVIDADE */
+.sidebar-toggle { display: none; }
+
 @media (max-width: 850px) {
   .app-shell { display: block; }
-  .sidebar { display: none; }
+  .sidebar { 
+    position: fixed; 
+    left: 0; 
+    top: 0; 
+    width: 280px; 
+    transform: translateX(-101%); 
+    transition: transform .22s ease; 
+    z-index: 100; 
+  }
+  .sidebar-open .sidebar { transform: translateX(0); }
+  .sidebar-toggle { 
+    display: grid; 
+    place-items: center; 
+    position: fixed; 
+    z-index: 101; 
+    top: 12px; 
+    left: 12px; 
+    width: 38px; 
+    height: 38px; 
+    border: 1px solid var(--border); 
+    border-radius: 10px; 
+    background: #050505; 
+    color: #fff; 
+    font-size: 17px; 
+    cursor: pointer; 
+  }
   .layout { width: calc(100% - 32px); margin-top: 74px; }
   .dates-grid, .atpve-fields { grid-template-columns: 1fr; }
-  .primary-button { width: 100%; }
+  .primary-button { width: 100%; min-width: 0; }
+  .card { padding: 24px 20px; }
 }
