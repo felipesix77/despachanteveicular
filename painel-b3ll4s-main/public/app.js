@@ -109,8 +109,8 @@
         <div class="form-actions"><span id="atpve-message" role="status"></span><button class="primary-button" type="submit">Gerar Documento</button></div>
       </form>`;
 
-    // --- FORÇAR MAIÚSCULO NOS CAMPOS DO COMPRADOR ---
-    const inputsComprador = ['buyer-name', 'buyer-cpf', 'buyer-email', 'buyer-city-state', 'buyer-state', 'buyer-street-number', 'buyer-district'];
+    // --- FORÇAR MAIÚSCULO E RESTRINGIR CPF ---
+    const inputsComprador = ['buyer-name', 'buyer-email', 'buyer-city-state', 'buyer-state', 'buyer-street-number', 'buyer-district'];
     inputsComprador.forEach(id => {
       const input = document.getElementById(id);
       if (input) {
@@ -119,6 +119,15 @@
         });
       }
     });
+
+    // Regra específica para o CPF (Apenas números, máximo 11)
+    const cpfInput = document.getElementById('buyer-cpf');
+    if (cpfInput) {
+      cpfInput.addEventListener('input', (e) => {
+        // Remove tudo que não for número e limita a 11 dígitos
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11);
+      });
+    }
 
   } else if (currentModule !== 'crlv') {
     document.querySelector('#main-content').innerHTML = `<section class="intro"><h1>${escapeHtml(modules[currentModule])}</h1></section><section class="card module-placeholder"><h2>Módulo em preparação</h2><p>Este módulo será configurado em uma etapa própria. O gerador de demonstração CRLV já está disponível.</p><a href="?mod=crlv">← Voltar ao módulo CRLV</a></section>`;
@@ -529,8 +538,15 @@
       assinaturaGov: document.querySelector('#seller-gov-signature').checked
     };
 
-    if (!sellerConsultation || !dadosComprador.nome || !dadosComprador.cpf) {
+    // --- VALIDAÇÃO DE CPF ---
+    if (!sellerConsultation || !dadosComprador.nome) {
       messageEl.textContent = 'Preencha a consulta e os dados do comprador.';
+      return;
+    }
+
+    if (dadosComprador.cpf.length !== 11) {
+      alert("Atenção: O CPF do comprador deve ter exatamente 11 dígitos.");
+      messageEl.textContent = 'CPF inválido. Digite os 11 números.';
       return;
     }
 
