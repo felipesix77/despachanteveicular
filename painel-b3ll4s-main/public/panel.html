@@ -46,13 +46,17 @@
         <div class="card-heading"><div><h2>Dados da consulta</h2><p>Cole os dados da consulta.</p></div></div>
         <label for="consultation">Consulta completa</label>
         <textarea id="consultation" rows="7" style="resize:none !important"></textarea>
+        
         <div class="fields-grid dates-grid">
           <div class="field"><label for="exercise">Exercício</label><input id="exercise" name="exercise" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="Digite exatamente 4 algarismos." required></div>
           <div class="field"><label for="issue-date">Data de emissão</label><input id="issue-date" name="issue-date" type="date" min="1900-01-01" required></div>
           <div class="field"><label for="lotacao">Lotação (Opcional)</label><input id="lotacao" name="lotacao" type="text" placeholder="Ex: 02P ou 05P"></div>
           
-          <!-- CAMPO CRV COM O TEXTO ANTIGO E TRAVA DE 11 DÍGITOS -->
           <div class="field"><label for="numero-crv-manual">Número do CRV (Opcional)</label><input id="numero-crv-manual" name="numero-crv-manual" type="text" inputmode="numeric" maxlength="11" placeholder="Deixe em branco p/ aleatório"></div>
+          
+          <!-- NOVOS CAMPOS AQUI -->
+          <div class="field"><label for="motor-manual">Motor (Opcional)</label><input id="motor-manual" name="motor-manual" type="text" placeholder="Deixe em branco p/ consulta"></div>
+          <div class="field"><label for="carroceria-manual">Carroceria (Opcional)</label><input id="carroceria-manual" name="carroceria-manual" type="text" placeholder="Ex: SEDAN"></div>
           
         </div>
       </section>
