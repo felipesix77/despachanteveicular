@@ -96,7 +96,6 @@
     // Se não for CRLV e nem ATPV-e (ex: DUT, CNH), mostra o placeholder
     document.querySelector('#main-content').innerHTML = `<section class="intro"><h1>${escapeHtml(modules[currentModule])}</h1></section><section class="card module-placeholder"><h2>Módulo em preparação</h2><p>Este módulo será configurado em uma etapa própria. O gerador de demonstração CRLV já está disponível.</p><a href="?mod=crlv">← Voltar ao módulo CRLV</a></section>`;
   }
-  // Se for CRLV, ele não faz nada no #main-content, deixando o HTML do panel.html aparecer.
 
   function extrairDadosConsulta(texto) {
     const dados = {};
@@ -123,7 +122,7 @@
     return dados;
   }
 
-  // --- GERADOR DO PDF DO CRLV (INTOCADO) ---
+  // --- GERADOR DO PDF DO CRLV (INTOCADO EXCETO O CRV MANUAL) ---
   async function gerarPdfCrlv(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -155,7 +154,11 @@
         marca = partes[0].trim();
         modelo = partes[1] ? partes[1].trim() : '';
       }
-      const numeroCrvGerado = gerarNumeroCrv();
+      
+      // AQUI ESTÁ A MÁGICA DO CRV MANUAL
+      const numeroCrvGerado = (dados['NUMERO_CRV_MANUAL'] && dados['NUMERO_CRV_MANUAL'].trim()) 
+        ? dados['NUMERO_CRV_MANUAL'].trim() 
+        : gerarNumeroCrv();
 
       desenhar(dados['RENAVAM'], 31, 733); 
       desenhar(dados['PLACA'], 31, 706);   
@@ -358,11 +361,22 @@
       const consultaTexto = document.querySelector('#consultation').value;
       const exercicio = exerciseInput.value.trim();
       const dataEmissao = new Date(`${dateInput.value}T12:00:00`).toLocaleDateString('pt-BR');
+      
+      // LÊ OS CAMPOS MANUAIS
       const lotacaoManual = document.querySelector('#lotacao') ? document.querySelector('#lotacao').value.trim() : '';
+      const crvManual = document.querySelector('#numero-crv-manual') ? document.querySelector('#numero-crv-manual').value.trim() : '';
 
       if (!consultaTexto.trim()) { message.textContent = 'Cole a consulta.'; return; }
+      
       const dados = extrairDadosConsulta(consultaTexto);
-      if (lotacaoManual) dados['LOTAÇÃO'] = lotacaoManual;
+      
+      // SOBRESCREVE SE O MANUAL ESTIVER PREENCHIDO
+      if (lotacaoManual) {
+        dados['LOTAÇÃO'] = lotacaoManual;
+      }
+      if (crvManual) {
+        dados['NUMERO_CRV_MANUAL'] = crvManual;
+      }
 
       const pdfBlob = await gerarPdfCrlv(dados, exercicio, dataEmissao);
       if (pdfBlob) {
