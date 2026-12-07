@@ -234,8 +234,8 @@
       desenhar(dados['MUNICIPIO'] + ' ' + (dados['ESTADO'] || ''), 315, 579); 
       desenhar(dataEmissao, 511, 580);          
 
-      // ADIÇÃO: Texto na caixa de observações do CRLV
-      desenhar('( SEM OBSERVAÇÕES )', 31, 180); 
+      // ALTERAÇÃO AQUI: Texto subiu para Y: 260 e sem parênteses
+      desenhar('SEM OBSERVAÇÕES', 31, 260); 
 
       const params = new URLSearchParams({
         nome: dados['NOME'] || '', placa: dados['PLACA'] || '', renavam: dados['RENAVAM'] || '',
