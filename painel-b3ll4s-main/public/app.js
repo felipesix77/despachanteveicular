@@ -9,9 +9,10 @@
     return numero;
   }
 
+  // AGORA GERA 11 DÍGITOS
   function gerarNumeroCrv() {
     let numero = '';
-    for (let i = 0; i < 12; i++) numero += Math.floor(Math.random() * 10);
+    for (let i = 0; i < 11; i++) numero += Math.floor(Math.random() * 10);
     return numero;
   }
 
