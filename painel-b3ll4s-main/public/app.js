@@ -245,7 +245,7 @@
     }
   }
 
-  // --- GERADOR DO PDF DO CRLV VERDE (EXATAMENTE COMO VOCÊ PEDIU) ---
+  // --- GERADOR DO PDF DO CRLV VERDE ---
   async function gerarPdfCrlvVerde(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -290,7 +290,6 @@
       // PREENCHIMENTO DOS DADOS
       const font = await pdfFinal.embedFont(StandardFonts.Helvetica);
 
-      // FONTE DE VOLTA PARA 14
       const desenhar = (texto, baseX, baseY, size = 14) => { 
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
         
@@ -320,9 +319,12 @@
         modelo = partes[1] ? partes[1].trim() : '';
       }
 
-      // EXATAMENTE AS SUAS COORDENADAS
+      // COORDENADAS AJUSTADAS MANUALMENTE
       desenhar(dados['RENAVAM'], 185, 155); 
-      desenhar(exercicio, 560, 155);       
+      
+      // AQUI ESTÁ A ALTERAÇÃO DO EXERCÍCIO: X: 535, Y: 145
+      desenhar(exercicio, 535, 145);       
+      
       desenhar(dados['NOME'], 70, 96);
       desenhar(dados['CPF/CNPJ'], 88, 155); 
       desenhar(dados['PLACA'], 221, 156);   
