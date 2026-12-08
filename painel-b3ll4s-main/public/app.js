@@ -15,7 +15,6 @@
     return numero;
   }
 
-  // --- LÓGICA DOS MÓDULOS (MENU LATERAL) ---
   const modules = {
     crlv: 'Emitir CRLV',
     'crlv-verde': 'Emitir CRLV (VERDE)',
@@ -34,7 +33,6 @@
     link.addEventListener('click', () => document.body.classList.remove('sidebar-open'));
   });
 
-  // Desenha a tela de acordo com o módulo
   if (currentModule === 'atpve') {
     document.querySelector('#main-content').innerHTML = `
       <section class="intro"><h1>Emitir ATPV-e</h1></section>
@@ -128,7 +126,6 @@
     document.querySelector('#main-content').innerHTML = `<section class="intro"><h1>${escapeHtml(modules[currentModule])}</h1></section><section class="card module-placeholder"><h2>Módulo em preparação</h2><p>Este módulo será configurado em uma etapa própria. O gerador de demonstração CRLV já está disponível.</p><a href="?mod=crlv">← Voltar ao módulo CRLV</a></section>`;
   }
 
-  // TRAVA DO CRV MANUAL (CRLV NORMAL)
   const crvManualInput = document.getElementById('numero-crv-manual');
   if (crvManualInput) {
     crvManualInput.addEventListener('input', (e) => {
@@ -161,7 +158,6 @@
     return dados;
   }
 
-  // --- GERADOR DO PDF DO CRLV NORMAL ---
   async function gerarPdfCrlv(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -249,7 +245,7 @@
     }
   }
 
-  // --- GERADOR DO PDF DO CRLV VERDE (DUAS PÁGINAS A4 DEITADAS E CENTRALIZADAS) ---
+  // --- GERADOR DO PDF DO CRLV VERDE (FONTE CORRIGIDA) ---
   async function gerarPdfCrlvVerde(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -265,58 +261,51 @@
       const versoBytes = await versoResponse.arrayBuffer();
 
       const pdfFinal = await PDFDocument.create();
-
       const imgFrente = await pdfFinal.embedPng(frenteBytes);
       const imgVerso = await pdfFinal.embedPng(versoBytes);
 
-      // Tamanho da folha A4 Paisagem (Deitada)
       const A4_WIDTH = 841.89;
       const A4_HEIGHT = 595.28;
 
-      // ==========================================
-      // PÁGINA 1: FRENTE (A4 DEITADO E CENTRALIZADO)
-      // ==========================================
+      // PÁGINA 1 (FRENTE)
       const pageFrente = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
-      
       const scaleFrente = Math.min(A4_WIDTH / imgFrente.width, A4_HEIGHT / imgFrente.height);
       const widthFrente = imgFrente.width * scaleFrente;
       const heightFrente = imgFrente.height * scaleFrente;
-      
       const xFrenteOffset = (A4_WIDTH - widthFrente) / 2;
       const yFrenteOffset = (A4_HEIGHT - heightFrente) / 2;
 
       pageFrente.drawImage(imgFrente, { x: xFrenteOffset, y: yFrenteOffset, width: widthFrente, height: heightFrente });
 
-      // ==========================================
-      // PÁGINA 2: VERSO (A4 DEITADO E CENTRALIZADO)
-      // ==========================================
+      // PÁGINA 2 (VERSO)
       const pageVerso = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
-
       const scaleVerso = Math.min(A4_WIDTH / imgVerso.width, A4_HEIGHT / imgVerso.height);
       const widthVerso = imgVerso.width * scaleVerso;
       const heightVerso = imgVerso.height * scaleVerso;
-      
       const xVersoOffset = (A4_WIDTH - widthVerso) / 2;
       const yVersoOffset = (A4_HEIGHT - heightVerso) / 2;
 
       pageVerso.drawImage(imgVerso, { x: xVersoOffset, y: yVersoOffset, width: widthVerso, height: heightVerso });
 
-      // ==========================================
-      // PREENCHIMENTO DOS DADOS NA PÁGINA 1 (FRENTE)
-      // ==========================================
-      const font = await pdfFinal.embedFont(StandardFonts.CourierBold);
+      // PREENCHIMENTO DOS DADOS
+      // MUDANÇA AQUI: Usando HelveticaBold para ficar igual ao documento original
+      const font = await pdfFinal.embedFont(StandardFonts.HelveticaBold);
 
-      const desenhar = (texto, baseX, baseY, size = 9) => {
+      const desenhar = (texto, baseX, baseY, size = 10) => {
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
         
-        // Converte o Y do PDF.co (topo) para pdf-lib (base)
         const pdfLibY = A4_HEIGHT - baseY;
-
-        // Aplica o offset (centralização) e a escala da imagem aos textos
         const finalX = xFrenteOffset + (baseX * scaleFrente);
         const finalY = yFrenteOffset + (pdfLibY * scaleFrente);
         
-        pageFrente.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size * scaleFrente, font, color: rgb(0, 0, 0) });
+        // A fonte agora acompanha o tamanho da imagem (size * scaleFrente)
+        pageFrente.drawText(String(texto).toUpperCase(), { 
+          x: finalX, 
+          y: finalY, 
+          size: size * scaleFrente, 
+          font, 
+          color: rgb(0, 0, 0) 
+        });
       };
 
       const numeroCrv = (dados['NUMERO_CRV_MANUAL'] && dados['NUMERO_CRV_MANUAL'].trim()) 
@@ -332,31 +321,23 @@
         modelo = partes[1] ? partes[1].trim() : '';
       }
 
-      // --- COORDENADAS X e Y DO PDF.CO ---
+      // COORDENADAS
       desenhar(dados['RENAVAM'], 144, 66); 
       desenhar(exercicio, 271, 67);       
-      
       desenhar(dados['NOME'], 127, 127);
-      
       desenhar(dados['CPF/CNPJ'], 144, 128); 
       desenhar(dados['PLACA'], 243, 128);   
-      
       desenhar('**********', 129, 147); // PLACA ANT / UF
-      
       desenhar(dados['CHASSI'], 197, 147);  
-      
       desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 148, 165);
       desenhar(dados['COMBUSTIVEL'], 240, 165); 
-      
       desenhar(`${marca} ${modelo}`, 110, 183); 
       desenhar(dados['ANO - FABRICAÇÃO'], 239, 184); 
       desenhar(dados['ANO - MODELO'], 269, 183);    
-      
       desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 115, 200);
       desenhar('PARTICULAR', 190, 200); 
       desenhar(dados['COR'], 238, 174); 
       
-      // LOCAL E DATA
       const textoLocal = `${dados['MUNICIPIO'] || ''} / ${dados['ESTADO'] || ''}`;
       desenhar(textoLocal, 111, 309); 
       desenhar(dataEmissao, 250, 310); 
@@ -371,7 +352,6 @@
     }
   }
 
-  // --- GERADOR DO PDF DO ATPV-e ---
   async function gerarPdfAtpve(dadosVendedor, dadosComprador) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -458,7 +438,6 @@
     }
   }
 
-  // --- HISTÓRICO E EVENTOS ---
   const HISTORY_KEY = 'b3ll4s_history';
   function getHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { return []; } }
   function saveToHistory(dados, moduleType) {
@@ -508,7 +487,6 @@
   }
   renderHistoryUI();
 
-  // --- EVENTOS DOS FORMULÁRIOS ---
   const form = document.querySelector('#generator-form');
   const message = document.querySelector('#form-message');
   const dateInput = document.querySelector('#issue-date');
@@ -550,7 +528,6 @@
     });
   }
 
-  // EVENTO DO FORMULÁRIO DO CRLV VERDE
   const crlvVerdeForm = document.querySelector('#crlv-verde-form');
   if (crlvVerdeForm) {
     crlvVerdeForm.addEventListener('submit', async (event) => {
