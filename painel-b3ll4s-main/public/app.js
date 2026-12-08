@@ -11,7 +11,7 @@
 
   function gerarNumeroCrv() {
     let numero = '';
-    for (let i = 0; i < 11; i++) numero += Math.floor(Math.random() * 10); // 11 dígitos
+    for (let i = 0; i < 11; i++) numero += Math.floor(Math.random() * 10);
     return numero;
   }
 
@@ -91,39 +91,30 @@
         });
       });
     }
-
-  } else if (currentModule === 'dut') {
-    // --- TELA DO DUT (ADICIONADA AQUI) ---
+  } else if (currentModule === 'crlv-verde') {
+    // --- TELA DO CRLV VERDE ---
     document.querySelector('#main-content').innerHTML = `
-      <section class="intro"><h1>Emitir Recibo (DUT)</h1></section>
-      <form id="dut-form" autocomplete="off">
-        <section class="card atpve-card">
-          <div class="card-heading"><div><h2>Consulta do vendedor</h2></div></div>
-          <label for="seller-consultation-dut">Consulta completa do vendedor</label>
-          <textarea id="seller-consultation-dut" rows="7" required></textarea>
-        </section>
-        <section class="card atpve-card">
-          <div class="card-heading"><div><h2>Dados do comprador e da Venda</h2></div></div>
-          <div class="atpve-fields">
-            <div class="field"><label for="dut-buyer-name">Nome do Comprador</label><input id="dut-buyer-name" autocomplete="off" required></div>
-            <div class="field"><label for="dut-buyer-cpf">CPF do Comprador</label><input id="dut-buyer-cpf" autocomplete="off" inputmode="numeric" required></div>
-            <div class="field" style="grid-column: span 2;"><label for="dut-buyer-address">Endereço Completo (Rua, Nº, Bairro)</label><input id="dut-buyer-address" autocomplete="off" required></div>
-            <div class="field"><label for="dut-value">Valor da Venda (R$)</label><input id="dut-value" autocomplete="off" inputmode="decimal" required></div>
-            <div class="field"><label for="dut-date">Data da Venda</label><input id="dut-date" type="date" required></div>
-            <div class="field" style="grid-column: span 2;"><label for="dut-local">Local (Cidade/UF)</label><input id="dut-local" autocomplete="off" required></div>
+      <section class="intro"><h1>Emitir CRLV (VERDE)</h1></section>
+      <form id="crlv-verde-form" autocomplete="off">
+        <section class="card">
+          <div class="card-heading"><div><h2>Dados da consulta</h2><p>Cole os dados da consulta.</p></div></div>
+          <label for="consultation-verde">Consulta completa</label>
+          <textarea id="consultation-verde" rows="7" style="resize:none !important"></textarea>
+          
+          <div class="fields-grid dates-grid">
+            <div class="field"><label for="exercise-verde">Exercício</label><input id="exercise-verde" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></div>
+            <div class="field"><label for="issue-date-verde">Data de emissão</label><input id="issue-date-verde" type="date" min="1900-01-01" required></div>
           </div>
         </section>
-        <div class="form-actions"><span id="dut-message" role="status"></span><button class="primary-button" type="submit">Gerar Documento DUT</button></div>
+        <div class="form-actions"><span id="crlv-verde-message" role="status"></span><button class="primary-button" type="submit"><span aria-hidden="true">↗</span> Gerar CRLV Verde</button></div>
       </form>`;
-      
-      const inputsDut = ['dut-buyer-name', 'dut-buyer-address', 'dut-local'];
-      inputsDut.forEach(id => {
-        const input = document.getElementById(id);
-        if (input) input.addEventListener('input', () => { input.value = input.value.toUpperCase(); });
-      });
-      const cpfDutInput = document.getElementById('dut-buyer-cpf');
-      if (cpfDutInput) cpfDutInput.addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11); });
 
+    const now = new Date();
+    document.querySelector('#exercise-verde').value = now.getFullYear().toString();
+    document.querySelector('#issue-date-verde').value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); 
+  } else if (currentModule === 'dut') {
+    // DUT VOLTOU A SER "EM PREPARAÇÃO"
+    document.querySelector('#main-content').innerHTML = `<section class="intro"><h1>Emitir Recibo (DUT)</h1></section><section class="card module-placeholder"><h2>Módulo em preparação</h2><p>Este módulo será configurado em uma etapa própria. O gerador CRLV e CRLV Verde já estão disponíveis.</p><a href="?mod=crlv">← Voltar ao módulo CRLV</a></section>`;
   } else if (currentModule !== 'crlv') {
     document.querySelector('#main-content').innerHTML = `<section class="intro"><h1>${escapeHtml(modules[currentModule])}</h1></section><section class="card module-placeholder"><h2>Módulo em preparação</h2><p>Este módulo será configurado em uma etapa própria. O gerador de demonstração CRLV já está disponível.</p><a href="?mod=crlv">← Voltar ao módulo CRLV</a></section>`;
   }
@@ -249,6 +240,68 @@
     }
   }
 
+  // --- GERADOR DO PDF DO CRLV VERDE ---
+  async function gerarPdfCrlvVerde(dados, exercicio, dataEmissao) {
+    try {
+      const { PDFDocument, StandardFonts, rgb } = PDFLib;
+      
+      // Puxa a imagem do CRLV Verde na pasta public
+      const response = await fetch('/crlv-verde.png');
+      if (!response.ok) throw new Error('Imagem crlv-verde.png não encontrada na pasta public.');
+
+      const imgBytes = await response.arrayBuffer();
+
+      const pdfFinal = await PDFDocument.create();
+      
+      // Cria a folha em modo PAISAGEM (deitada) para não esticar a imagem
+      const page = pdfFinal.addPage([841.89, 595.28]); 
+
+      const imgFrente = await pdfFinal.embedPng(imgBytes);
+
+      // Desenha a imagem cobrindo a folha inteira
+      page.drawImage(imgFrente, { x: 0, y: 0, width: 841.89, height: 595.28 });
+
+      const font = await pdfFinal.embedFont(StandardFonts.CourierBold);
+
+      const desenhar = (texto, x, y, size = 10) => {
+        if(!texto || texto === 'SEM INFORMAÇÃO') return; 
+        // Tudo maiúsculo para ficar igual ao documento
+        page.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
+      };
+
+      // =========================================================================
+      // COORDENADAS DO CRLV VERDE (Baseado na sua imagem deitada)
+      // Ajuste fino: Para SUBIR, aumente o Y. Para DIREITA, aumente o X.
+      // =========================================================================
+
+      // --- COLUNA DA ESQUERDA (Dados do Veículo) ---
+      desenhar(dados['RENAVAM'], 195, 490);   
+      desenhar(dados['PLACA'], 195, 430);     
+      desenhar(dados['NOME'], 195, 350);      
+      desenhar(dados['CPF/CNPJ'], 195, 280);  
+      desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 195, 215); 
+      
+      desenhar(`${dados['MARCA'] || ''}/${dados['MODELO'] || ''}`, 195, 150); 
+      desenhar(dados['ANO - FABRICAÇÃO'], 300, 150); 
+      desenhar(dados['ANO - MODELO'], 360, 150);    
+      
+      desenhar(dados['COR'], 195, 90); 
+      desenhar(dados['COMBUSTIVEL'], 300, 90); 
+
+      // --- COLUNA DA DIREITA (Dados do Seguro / DPVAT) ---
+      // O texto na direita geralmente é automático da seguradora, mas se quiser preencher algo:
+      // desenhar(dados['ALGUM_CAMPO'], 550, 300);
+
+      const pdfBytesFinal = await pdfFinal.save();
+      return new Blob([pdfBytesFinal], { type: 'application/pdf' });
+
+    } catch (error) {
+      console.error(error);
+      alert("Erro ao gerar PDF CRLV Verde: " + error.message);
+      return null;
+    }
+  }
+
   // --- GERADOR DO PDF DO ATPV-e ---
   async function gerarPdfAtpve(dadosVendedor, dadosComprador) {
     try {
@@ -336,84 +389,6 @@
     }
   }
 
-  // --- PARTE 5.1: GERADOR DO PDF DO DUT (FRENTE E VERSO) ---
-  async function gerarPdfDut(dadosVendedor, dadosComprador) {
-    try {
-      const { PDFDocument, StandardFonts, rgb } = PDFLib;
-      
-      // Baixa a imagem da frente e do verso que estão na pasta public
-      const [frenteResponse, versoResponse] = await Promise.all([
-        fetch('/dut-frente.png'), 
-        fetch('/dut-verso.png')
-      ]);
-      
-      if (!frenteResponse.ok || !versoResponse.ok) throw new Error('Imagens do DUT (frente/verso) não encontradas na pasta public.');
-
-      const frenteBytes = await frenteResponse.arrayBuffer();
-      const versoBytes = await versoResponse.arrayBuffer();
-
-      // Cria um novo documento PDF
-      const pdfFinal = await PDFDocument.create();
-      
-      // Define o tamanho A4 (padrão de um documento)
-      const pageFrente = pdfFinal.addPage([595.28, 841.89]); 
-      const pageVerso = pdfFinal.addPage([595.28, 841.89]); 
-
-      // Coloca as imagens no fundo do PDF cobrindo a folha inteira
-      const imgFrente = await pdfFinal.embedPng(frenteBytes);
-      const imgVerso = await pdfFinal.embedPng(versoBytes);
-
-      pageFrente.drawImage(imgFrente, { x: 0, y: 0, width: 595.28, height: 841.89 });
-      pageVerso.drawImage(imgVerso, { x: 0, y: 0, width: 595.28, height: 841.89 });
-
-      // Prepara a fonte
-      const font = await pdfFinal.embedFont(StandardFonts.CourierBold);
-
-      const desenhar = (texto, x, y, size = 9) => {
-        if(!texto || texto === 'SEM INFORMAÇÃO') return; 
-        pageFrente.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
-      };
-
-      // =========================================================================
-      // ATENÇÃO: ESTAS SÃO AS COORDENADAS X e Y DA FRENTE DO DUT
-      // Você PRECISA ajustar esses números abrindo o seu PDF/Imagem no PDF.co
-      // =========================================================================
-
-      // --- DADOS DO VEÍCULO ---
-      desenhar(dadosVendedor['RENAVAM'], 120, 680); // Exemplo, mude os números
-      desenhar(dadosVendedor['PLACA'], 120, 630);   
-      desenhar(dadosVendedor['ANO - FABRICAÇÃO'], 200, 450); 
-      desenhar(dadosVendedor['ANO - MODELO'], 300, 450);    
-      desenhar(dadosVendedor['CHASSI'], 350, 600); 
-      desenhar(dadosVendedor['MARCA/MODELO'], 120, 470); 
-      desenhar(dadosVendedor['COR'], 350, 420); 
-      desenhar(dadosVendedor['COMBUSTIVEL'], 350, 500); 
-      desenhar(dadosVendedor['ESPECIE'] + ' ' + (dadosVendedor['TIPO DE VEICULO'] || ''), 120, 500);
-      desenhar(dadosVendedor['CATEGORIA'] || 'PARTICULAR', 200, 470); // Categoria
-
-      // --- DADOS DO VENDEDOR ---
-      desenhar(dadosVendedor['NOME'], 120, 580);
-      desenhar(dadosVendedor['CPF/CNPJ'], 120, 530);
-
-      // --- DADOS DO COMPRADOR E DA VENDA ---
-      // (Se o DUT tiver campos para o comprador na parte de baixo)
-      desenhar(dadosComprador.nome, 120, 200);
-      desenhar(dadosComprador.cpf, 120, 150);
-      desenhar(dadosComprador.endereco, 120, 100);
-      desenhar(dadosComprador.valor, 350, 200);
-      desenhar(dadosComprador.data, 350, 150);
-      desenhar(dadosComprador.local, 120, 50);
-
-      const pdfBytesFinal = await pdfFinal.save();
-      return new Blob([pdfBytesFinal], { type: 'application/pdf' });
-
-    } catch (error) {
-      console.error(error);
-      alert("Erro ao gerar PDF do DUT: " + error.message);
-      return null;
-    }
-  }
-
   // --- HISTÓRICO E EVENTOS ---
   const HISTORY_KEY = 'b3ll4s_history';
   function getHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { return []; } }
@@ -464,6 +439,7 @@
   }
   renderHistoryUI();
 
+  // --- EVENTOS DOS FORMULÁRIOS ---
   const form = document.querySelector('#generator-form');
   const message = document.querySelector('#form-message');
   const dateInput = document.querySelector('#issue-date');
@@ -505,6 +481,29 @@
     });
   }
 
+  const crlvVerdeForm = document.querySelector('#crlv-verde-form');
+  if (crlvVerdeForm) crlvVerdeForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const messageEl = document.querySelector('#crlv-verde-message');
+    messageEl.textContent = 'Gerando CRLV Verde...';
+    const consultaTexto = document.querySelector('#consultation-verde').value;
+    const exercicio = document.querySelector('#exercise-verde').value.trim();
+    const dataEmissao = new Date(`${document.querySelector('#issue-date-verde').value}T12:00:00`).toLocaleDateString('pt-BR');
+
+    if (!consultaTexto.trim()) { messageEl.textContent = 'Cole a consulta.'; return; }
+
+    const dados = extrairDadosConsulta(consultaTexto);
+    const pdfBlob = await gerarPdfCrlvVerde(dados, exercicio, dataEmissao);
+    
+    if (pdfBlob) {
+      const url = URL.createObjectURL(pdfBlob);
+      window.open(url, '_blank');
+      messageEl.textContent = 'CRLV Verde gerado!';
+      setTimeout(() => URL.revokeObjectURL(url), 120000);
+      saveToHistory(dados, 'crlv-verde');
+    }
+  });
+
   const atpveForm = document.querySelector('#atpve-form');
   if (atpveForm) atpveForm.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -532,40 +531,6 @@
       messageEl.textContent = 'ATPV-e gerado!';
       setTimeout(() => URL.revokeObjectURL(url), 120000);
       saveToHistory({ nome: dadosComprador.nome || dadosVendedor['NOME'], placa: dadosVendedor['PLACA'] }, 'atpve');
-    }
-  });
-
-  const dutForm = document.querySelector('#dut-form');
-  if (dutForm) dutForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const messageEl = document.querySelector('#dut-message');
-    messageEl.textContent = 'Gerando DUT...';
-
-    const sellerConsultation = document.querySelector('#seller-consultation-dut').value.trim();
-    const dadosVendedor = extrairDadosConsulta(sellerConsultation);
-
-    const dadosComprador = {
-      nome: document.querySelector('#dut-buyer-name').value,
-      cpf: document.querySelector('#dut-buyer-cpf').value,
-      endereco: document.querySelector('#dut-buyer-address').value,
-      valor: document.querySelector('#dut-value').value,
-      data: document.querySelector('#dut-date').value,
-      local: document.querySelector('#dut-local').value
-    };
-
-    if (!sellerConsultation || !dadosComprador.nome || !dadosComprador.cpf) {
-      messageEl.textContent = 'Preencha a consulta e os dados do comprador.';
-      return;
-    }
-
-    const pdfBlob = await gerarPdfDut(dadosVendedor, dadosComprador);
-    
-    if (pdfBlob) {
-      const url = URL.createObjectURL(pdfBlob);
-      window.open(url, '_blank');
-      messageEl.textContent = 'DUT gerado!';
-      setTimeout(() => URL.revokeObjectURL(url), 120000);
-      saveToHistory({ nome: dadosComprador.nome, placa: dadosVendedor['PLACA'] }, 'dut');
     }
   });
 })();
