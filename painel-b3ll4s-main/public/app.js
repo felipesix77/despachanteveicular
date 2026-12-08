@@ -278,12 +278,10 @@
       // ==========================================
       const pageFrente = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
       
-      // Calcula a escala para caber na folha mantendo a proporção
       const scaleFrente = Math.min(A4_WIDTH / imgFrente.width, A4_HEIGHT / imgFrente.height);
       const widthFrente = imgFrente.width * scaleFrente;
       const heightFrente = imgFrente.height * scaleFrente;
       
-      // Centraliza a imagem no meio da folha
       const xFrenteOffset = (A4_WIDTH - widthFrente) / 2;
       const yFrenteOffset = (A4_HEIGHT - heightFrente) / 2;
 
@@ -311,9 +309,12 @@
       const desenhar = (texto, baseX, baseY, size = 9) => {
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
         
-        // Aplica o offset de centralização aos textos
+        // Converte o Y do PDF.co (topo) para pdf-lib (base)
+        const pdfLibY = A4_HEIGHT - baseY;
+
+        // Aplica o offset (centralização) e a escala da imagem aos textos
         const finalX = xFrenteOffset + (baseX * scaleFrente);
-        const finalY = yFrenteOffset + ((595.28 - baseY) * scaleFrente); // Converte Y do PDF.co (topo) para pdf-lib (base)
+        const finalY = yFrenteOffset + (pdfLibY * scaleFrente);
         
         pageFrente.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size * scaleFrente, font, color: rgb(0, 0, 0) });
       };
@@ -331,14 +332,17 @@
         modelo = partes[1] ? partes[1].trim() : '';
       }
 
-      // Coordenadas baseadas no PDF.co (O código já faz a conversão matemática acima)
+      // --- COORDENADAS X e Y DO PDF.CO ---
       desenhar(dados['RENAVAM'], 144, 66); 
       desenhar(exercicio, 271, 67);       
+      
       desenhar(dados['NOME'], 127, 127);
+      
       desenhar(dados['CPF/CNPJ'], 144, 128); 
       desenhar(dados['PLACA'], 243, 128);   
       
-      desenhar('**********', 129, 147); 
+      desenhar('**********', 129, 147); // PLACA ANT / UF
+      
       desenhar(dados['CHASSI'], 197, 147);  
       
       desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 148, 165);
