@@ -340,7 +340,7 @@
       desenhar(dados['COR'], 222, 251); 
       
       const textoLocal = `${dados['MUNICIPIO'] || ''} / ${dados['ESTADO'] || ''}`;
-      desenhar(textoLocal, 80, 780); 
+      desenhar(textoLocal, 95, 780); 
       desenhar(dataEmissao, 470, 780); 
 
       const pdfBytesFinal = await pdfFinal.save();
