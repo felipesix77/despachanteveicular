@@ -245,7 +245,7 @@
     }
   }
 
-  // --- GERADOR DO PDF DO CRLV VERDE (FONTE 11) ---
+  // --- GERADOR DO PDF DO CRLV VERDE (FONTE 14) ---
   async function gerarPdfCrlvVerde(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -290,7 +290,7 @@
       // PREENCHIMENTO DOS DADOS
       const font = await pdfFinal.embedFont(StandardFonts.Helvetica);
 
-      const desenhar = (texto, baseX, baseY, size = 11) => { // Fonte aumentada para 11
+      const desenhar = (texto, baseX, baseY, size = 14) => { // Fonte alterada para 14
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
         
         const pdfLibY = imgFrente.height - baseY;
