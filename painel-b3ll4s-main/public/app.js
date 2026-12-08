@@ -481,9 +481,4 @@
     const listEl = document.getElementById('history-list');
     if (listEl) {
       if (history.length === 0) listEl.innerHTML = '<p class="history-empty">As fichas geradas aparecerão aqui.</p>';
-      else listEl.innerHTML = history.slice(0, 3).map(item => `<div style="border-bottom: 1px solid rgba(255,255,255,0.1); padding: 8px 0; font-size: 12px;"><div style="color: #fff; font-weight: bold;">${escapeHtml(item.nome)}</div><div style="color: #aaa; display: flex; justify-content: space-between;"><span>${escapeHtml(item.placa)}</span><span>${new Date(item.dataHora).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span></div></div>`).join('');
-    }
-    const fullListEl = document.getElementById('full-history-list');
-    if (fullListEl) {
-      if (history.length === 0) fullListEl.innerHTML = '<p style="padding: 20px; text-align: center; color: #aaa;">Nenhum histórico encontrado.</p>';
-      else fullListEl.innerHTML = history.map(item => `<div style="border-bottom: 1px solid #333; padding: 12px 0; display: flex; justify-content: space-between; align-items: center;"><div><strong style="display:block; color:#fff; font-size: 14px;">${escapeHtml(item.nome)}</strong><span style="color: #aaa;
+      else listEl.innerHTML = history.slice(0, 3).map(item => `<div style="border-bottom: 1px solid rgba(255,255,255,0.1); padding: 8px 0; font-size: 12px;"><div style="color: #fff; font-weight: bold;">${escapeHtml(item.nome)}</div><div style="color: #aaa; display: flex; justify-content: space-between;"><span>${escapeHtml(item.placa)}</span><span>${new Date(item.dataHora).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit
