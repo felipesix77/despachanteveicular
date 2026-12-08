@@ -249,18 +249,17 @@
     }
   }
 
-  // --- GERADOR DO PDF DO CRLV VERDE (DUAS PÁGINAS SEPARADAS) ---
+  // --- GERADOR DO PDF DO CRLV VERDE (DUAS PÁGINAS A4 RETRATO) ---
   async function gerarPdfCrlvVerde(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
       
-      // Puxa as duas imagens que já estão no GitHub
       const [frenteResponse, versoResponse] = await Promise.all([
         fetch('/crlv-verde-frente.png'),
         fetch('/crlv-verde-verso.png')
       ]);
       
-      if (!frenteResponse.ok || !versoResponse.ok) throw new Error('Imagens crlv-verde-frente e crlv-verde-verso não encontradas.');
+      if (!frenteResponse.ok || !versoResponse.ok) throw new Error('Imagens do CRLV Verde não encontradas.');
 
       const frenteBytes = await frenteResponse.arrayBuffer();
       const versoBytes = await versoResponse.arrayBuffer();
@@ -271,34 +270,33 @@
       const imgVerso = await pdfFinal.embedPng(versoBytes);
 
       // ==========================================
-      // CRIA A PÁGINA 1 (A4 RETRATO) E COLOCA A FRENTE
+      // PÁGINA 1: FRENTE (A4 RETRATO)
       // ==========================================
-      const pageFrente = pdfFinal.addPage([595.28, 841.89]);
-      
-      // Centraliza e ajusta a imagem para caber na folha A4 sem esticar
-      const scaleFrente = Math.min(595.28 / imgFrente.width, 841.89 / imgFrente.height);
+      const A4_WIDTH = 595.28;
+      const A4_HEIGHT = 841.89;
+      const pageFrente = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
+
+      const scaleFrente = Math.min(A4_WIDTH / imgFrente.width, A4_HEIGHT / imgFrente.height);
       const widthFrente = imgFrente.width * scaleFrente;
       const heightFrente = imgFrente.height * scaleFrente;
-      const xFrente = (595.28 - widthFrente) / 2;
-      const yFrente = (841.89 - heightFrente) / 2;
+      const xFrente = (A4_WIDTH - widthFrente) / 2;
+      const yFrente = (A4_HEIGHT - heightFrente) / 2;
 
       pageFrente.drawImage(imgFrente, { x: xFrente, y: yFrente, width: widthFrente, height: heightFrente });
 
       // ==========================================
-      // CRIA A PÁGINA 2 (A4 RETRATO) E COLOCA O VERSO
+      // PÁGINA 2: VERSO (A4 RETRATO)
       // ==========================================
-      const pageVerso = pdfFinal.addPage([595.28, 841.89]);
-      
-      // Centraliza e ajusta a imagem para caber na folha A4 sem esticar
-      const scaleVerso = Math.min(595.28 / imgVerso.width, 841.89 / imgVerso.height);
+      const pageVerso = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
+
+      const scaleVerso = Math.min(A4_WIDTH / imgVerso.width, A4_HEIGHT / imgVerso.height);
       const widthVerso = imgVerso.width * scaleVerso;
       const heightVerso = imgVerso.height * scaleVerso;
-      const xVerso = (595.28 - widthVerso) / 2;
-      const yVerso = (841.89 - heightVerso) / 2;
+      const xVerso = (A4_WIDTH - widthVerso) / 2;
+      const yVerso = (A4_HEIGHT - heightVerso) / 2;
 
       pageVerso.drawImage(imgVerso, { x: xVerso, y: yVerso, width: widthVerso, height: heightVerso });
 
-      // Configura a Fonte para os textos
       const font = await pdfFinal.embedFont(StandardFonts.CourierBold);
 
       const desenhar = (texto, x, y, size = 9) => {
@@ -321,7 +319,6 @@
 
       // =========================================================================
       // COORDENADAS EXATAS CONVERTIDAS PARA A PÁGINA 1 (A4 RETRATO)
-      // A conta feita foi: 841.89 - Y do PDF.co
       // =========================================================================
       desenhar(dados['RENAVAM'], 144, 775.89); 
       desenhar(exercicio, 271, 774.89);       
