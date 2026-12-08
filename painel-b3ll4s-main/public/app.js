@@ -249,43 +249,55 @@
     }
   }
 
-  // --- GERADOR DO PDF DO CRLV VERDE (DUAS PÁGINAS A4 RETRATO) ---
+  // --- GERADOR DO PDF DO CRLV VERDE (TAMANHO EXATO E VERSO GIRADO) ---
   async function gerarPdfCrlvVerde(dados, exercicio, dataEmissao) {
     try {
-      const { PDFDocument, StandardFonts, rgb } = PDFLib;
+      // Adicionado 'degrees' para rotacionar a imagem do verso
+      const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
       
-      // Puxa as duas imagens que estão no seu GitHub
       const [frenteResponse, versoResponse] = await Promise.all([
         fetch('/crlv-verde-frente.png'),
         fetch('/crlv-verde-verso.png')
       ]);
       
-      if (!frenteResponse.ok || !versoResponse.ok) throw new Error('Imagens do CRLV Verde não encontradas. Verifique os nomes na pasta public.');
+      if (!frenteResponse.ok || !versoResponse.ok) throw new Error('Imagens do CRLV Verde não encontradas.');
 
       const frenteBytes = await frenteResponse.arrayBuffer();
       const versoBytes = await versoResponse.arrayBuffer();
 
       const pdfFinal = await PDFDocument.create();
-      
-      // Cria duas folhas A4 (Retrato: 595.28 x 841.89)
-      const pageFrente = pdfFinal.addPage([595.28, 841.89]); 
-      const pageVerso = pdfFinal.addPage([595.28, 841.89]); 
 
       const imgFrente = await pdfFinal.embedPng(frenteBytes);
       const imgVerso = await pdfFinal.embedPng(versoBytes);
 
-      // Desenha a imagem preenchendo a folha inteira
-      pageFrente.drawImage(imgFrente, { x: 0, y: 0, width: 595.28, height: 841.89 });
-      pageVerso.drawImage(imgVerso, { x: 0, y: 0, width: 595.28, height: 841.89 });
+      // Pega o tamanho real da imagem
+      const dimFrente = imgFrente.scale(1);
+      const dimVerso = imgVerso.scale(1);
+
+      // Cria a folha 1 no tamanho exato da imagem da frente
+      const pageFrente = pdfFinal.addPage([dimFrente.width, dimFrente.height]);
+      pageFrente.drawImage(imgFrente, { x: 0, y: 0, width: dimFrente.width, height: dimFrente.height });
+
+      // Cria a folha 2 no tamanho exato da imagem do verso
+      const pageVerso = pdfFinal.addPage([dimVerso.width, dimVerso.height]);
+      
+      // Desenha a imagem do verso girada 180 graus para não ficar de cabeça pra baixo
+      pageVerso.drawImage(imgVerso, { 
+        x: dimVerso.width, 
+        y: dimVerso.height, 
+        width: dimVerso.width, 
+        height: dimVerso.height,
+        rotate: degrees(180) 
+      });
 
       const font = await pdfFinal.embedFont(StandardFonts.CourierBold);
 
-      const desenharFrente = (texto, x, y, size = 9) => {
+      const desenharFrente = (texto, x, y, size = 10) => {
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
         pageFrente.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
       };
 
-      const desenharVerso = (texto, x, y, size = 9) => {
+      const desenharVerso = (texto, x, y, size = 10) => {
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
         pageVerso.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
       };
@@ -304,35 +316,33 @@
       }
 
       // =========================================================================
-      // COORDENADAS DA FRENTE (PÁGINA 1)
+      // COORDENADAS DA FRENTE (TAMANHO EXATO DA FOTO)
       // =========================================================================
-      desenharFrente(dados['RENAVAM'], 130, 730); 
-      desenharFrente(exercicio, 430, 730);       
-      desenharFrente(dados['NOME'], 150, 650);
-      desenharFrente(dados['CPF/CNPJ'], 150, 550); 
-      desenharFrente(dados['PLACA'], 350, 550);   
-      desenharFrente(dados['CHASSI'], 300, 480);  
-      desenharFrente(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 150, 420);
-      desenharFrente(dados['COMBUSTIVEL'], 350, 420); 
-      desenharFrente(`${marca} ${modelo}`, 150, 360); 
-      desenharFrente(dados['ANO - FABRICAÇÃO'], 350, 360); 
-      desenharFrente(dados['ANO - MODELO'], 430, 360);    
-      desenharFrente('PARTICULAR', 200, 300); // Categoria
-      desenharFrente(dados['COR'], 350, 300); 
-      desenharFrente(lotacao, 350, 240); 
-
+      desenharFrente(dados['RENAVAM'], 150, 720); 
+      desenharFrente(exercicio, 450, 720);       
+      desenharFrente(dados['NOME'], 200, 600);
+      desenharFrente(dados['CPF/CNPJ'], 200, 520); 
+      desenharFrente(dados['PLACA'], 400, 520);   
+      desenharFrente(dados['CHASSI'], 400, 450);  
+      desenharFrente(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 200, 380);
+      desenharFrente(dados['COMBUSTIVEL'], 400, 380); 
+      desenharFrente(`${marca} ${modelo}`, 200, 310); 
+      desenharFrente(dados['ANO - FABRICAÇÃO'], 400, 310); 
+      desenharFrente(dados['ANO - MODELO'], 480, 310);    
+      desenharFrente('PARTICULAR', 200, 240); 
+      desenharFrente(dados['COR'], 400, 240); 
 
       // =========================================================================
-      // COORDENADAS DO VERSO (PÁGINA 2)
+      // COORDENADAS DO VERSO (LEMBRANDO QUE A IMAGEM ESTÁ GIRADA)
       // =========================================================================
-      desenharVerso(exercicio, 400, 550); 
-      desenharVerso(dataEmissao, 500, 550); 
-      desenharVerso(dados['CPF/CNPJ'], 200, 480); 
-      desenharVerso(dados['PLACA'], 420, 480); 
-      desenharVerso(dados['RENAVAM'], 150, 410); 
-      desenharVerso(`${marca} ${modelo}`, 400, 410); 
-      desenharVerso(dados['ANO - FABRICAÇÃO'], 150, 350); 
-      desenharVerso(dados['CHASSI'], 400, 350); 
+      desenharVerso(exercicio, 300, 500); 
+      desenharVerso(dataEmissao, 500, 500); 
+      desenharVerso(dados['CPF/CNPJ'], 200, 400); 
+      desenharVerso(dados['PLACA'], 400, 400); 
+      desenharVerso(dados['RENAVAM'], 200, 300); 
+      desenharVerso(`${marca} ${modelo}`, 400, 300); 
+      desenharVerso(dados['ANO - FABRICAÇÃO'], 200, 200); 
+      desenharVerso(dados['CHASSI'], 400, 200); 
 
       const pdfBytesFinal = await pdfFinal.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
