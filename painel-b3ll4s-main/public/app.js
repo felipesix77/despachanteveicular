@@ -321,7 +321,7 @@
       }
 
       // EXATAMENTE AS SUAS COORDENADAS
-      desenhar(dados['RENAVAM'], 91, 100); 
+      desenhar(dados['RENAVAM'], 91, 150); 
       desenhar(exercicio, 263, 74);       
       desenhar(dados['NOME'], 70, 96);
       desenhar(dados['CPF/CNPJ'], 88, 155); 
