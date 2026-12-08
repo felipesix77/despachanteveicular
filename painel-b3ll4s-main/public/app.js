@@ -326,7 +326,7 @@
       desenhar(exercicio, 528, 152);       
       
       desenhar(dados['NOME'], 70, 155);
-      desenhar(dados['CPF/CNPJ'], 110, 155); 
+      desenhar(dados['CPF/CNPJ'], 110, 314); 
       desenhar(dados['PLACA'], 452, 314);   
       desenhar(dados['PLACA'], 72, 179); // PLACA ANT / UF
       desenhar(dados['CHASSI'], 156, 179);  
