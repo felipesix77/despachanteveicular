@@ -245,7 +245,7 @@
     }
   }
 
-  // --- GERADOR DO PDF DO CRLV VERDE (FONTE CORRIGIDA) ---
+  // --- GERADOR DO PDF DO CRLV VERDE (CORRIGIDO) ---
   async function gerarPdfCrlvVerde(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -288,21 +288,21 @@
       pageVerso.drawImage(imgVerso, { x: xVersoOffset, y: yVersoOffset, width: widthVerso, height: heightVerso });
 
       // PREENCHIMENTO DOS DADOS
-      // MUDANÇA AQUI: Usando HelveticaBold para ficar igual ao documento original
       const font = await pdfFinal.embedFont(StandardFonts.HelveticaBold);
 
-      const desenhar = (texto, baseX, baseY, size = 10) => {
+      const desenhar = (texto, baseX, baseY, size = 8) => { // Tamanho base da fonte como 8
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
         
-        const pdfLibY = A4_HEIGHT - baseY;
+        // A MÁGICA ACONTECE AQUI: Usa a altura da IMAGEM para calcular o Y
+        const pdfLibY = imgFrente.height - baseY;
+        
         const finalX = xFrenteOffset + (baseX * scaleFrente);
         const finalY = yFrenteOffset + (pdfLibY * scaleFrente);
         
-        // A fonte agora acompanha o tamanho da imagem (size * scaleFrente)
         pageFrente.drawText(String(texto).toUpperCase(), { 
           x: finalX, 
           y: finalY, 
-          size: size * scaleFrente, 
+          size: size, // Tamanho fixo para ficar legível
           font, 
           color: rgb(0, 0, 0) 
         });
@@ -312,7 +312,6 @@
         ? dados['NUMERO_CRV_MANUAL'].trim() 
         : gerarNumeroCrv();
 
-      let lotacao = dados['LOTAÇÃO'] || dados['LOTACAO'] || '';
       let marca = dados['MARCA'] || '';
       let modelo = dados['MODELO'] || '';
       if (!marca && !modelo && dados['MARCA/MODELO']) {
@@ -321,26 +320,26 @@
         modelo = partes[1] ? partes[1].trim() : '';
       }
 
-      // COORDENADAS
-      desenhar(dados['RENAVAM'], 144, 66); 
-      desenhar(exercicio, 271, 67);       
-      desenhar(dados['NOME'], 127, 127);
-      desenhar(dados['CPF/CNPJ'], 144, 128); 
-      desenhar(dados['PLACA'], 243, 128);   
-      desenhar('**********', 129, 147); // PLACA ANT / UF
-      desenhar(dados['CHASSI'], 197, 147);  
-      desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 148, 165);
-      desenhar(dados['COMBUSTIVEL'], 240, 165); 
-      desenhar(`${marca} ${modelo}`, 110, 183); 
-      desenhar(dados['ANO - FABRICAÇÃO'], 239, 184); 
-      desenhar(dados['ANO - MODELO'], 269, 183);    
-      desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 115, 200);
-      desenhar('PARTICULAR', 190, 200); 
-      desenhar(dados['COR'], 238, 174); 
+      // COORDENADAS (X, Y do PDF.co)
+      desenhar(dados['RENAVAM'], 91, 76); 
+      desenhar(exercicio, 263, 74);       
+      desenhar(dados['NOME'], 70, 96);
+      desenhar(dados['CPF/CNPJ'], 88, 155); 
+      desenhar(dados['PLACA'], 221, 156);   
+      desenhar(dados['PLACA'], 72, 179); // PLACA ANT / UF
+      desenhar(dados['CHASSI'], 156, 179);  
+      desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 55, 204);
+      desenhar(dados['COMBUSTIVEL'], 222, 203); 
+      desenhar(`${marca} ${modelo}`, 53, 228); 
+      desenhar(dados['ANO - FABRICAÇÃO'], 222, 227); 
+      desenhar(dados['ANO - MODELO'], 263, 228);    
+      desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 48, 251);
+      desenhar('PARTICULAR', 158, 251); 
+      desenhar(dados['COR'], 222, 251); 
       
       const textoLocal = `${dados['MUNICIPIO'] || ''} / ${dados['ESTADO'] || ''}`;
-      desenhar(textoLocal, 111, 309); 
-      desenhar(dataEmissao, 250, 310); 
+      desenhar(textoLocal, 46, 256); 
+      desenhar(dataEmissao, 235, 392); 
 
       const pdfBytesFinal = await pdfFinal.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
