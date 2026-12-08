@@ -92,7 +92,6 @@
       });
     }
   } else if (currentModule === 'crlv-verde') {
-    // --- TELA DO CRLV VERDE (AGORA COM CAMPOS MANUAIS IGUAIS AO CRLV NORMAL) ---
     document.querySelector('#main-content').innerHTML = `
       <section class="intro"><h1>Emitir CRLV (VERDE)</h1></section>
       <form id="crlv-verde-form" autocomplete="off">
@@ -105,9 +104,7 @@
             <div class="field"><label for="exercise-verde">Exercício</label><input id="exercise-verde" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></div>
             <div class="field"><label for="issue-date-verde">Data de emissão</label><input id="issue-date-verde" type="date" min="1900-01-01" required></div>
             <div class="field"><label for="lotacao-verde">Lotação (Opcional)</label><input id="lotacao-verde" type="text" placeholder="Ex: 02P ou 05P"></div>
-            
             <div class="field"><label for="numero-crv-verde">Número do CRV (Opcional)</label><input id="numero-crv-verde" type="text" inputmode="numeric" maxlength="11" placeholder="Deixe em branco p/ aleatório"></div>
-            
             <div class="field"><label for="motor-verde">Motor (Opcional)</label><input id="motor-verde" type="text" placeholder="Deixe em branco p/ consulta"></div>
             <div class="field"><label for="carroceria-verde">Carroceria (Opcional)</label><input id="carroceria-verde" type="text" placeholder="Ex: SEDAN"></div>
           </div>
@@ -119,7 +116,6 @@
     document.querySelector('#exercise-verde').value = now.getFullYear().toString();
     document.querySelector('#issue-date-verde').value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); 
     
-    // Trava para o CRV manual do CRLV verde aceitar apenas números
     const crvVerdeInput = document.getElementById('numero-crv-verde');
     if (crvVerdeInput) {
       crvVerdeInput.addEventListener('input', (e) => {
@@ -253,65 +249,86 @@
     }
   }
 
-  // --- GERADOR DO PDF DO CRLV VERDE ---
+  // --- GERADOR DO PDF DO CRLV VERDE (DUAS PÁGINAS) ---
   async function gerarPdfCrlvVerde(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
       
-      const response = await fetch('/crlv-verde.png');
-      if (!response.ok) throw new Error('Imagem crlv-verde.png não encontrada na pasta public.');
+      const [frenteResponse, versoResponse] = await Promise.all([
+        fetch('/crlv-verde-frente.png'),
+        fetch('/crlv-verde-verso.png')
+      ]);
+      
+      if (!frenteResponse.ok || !versoResponse.ok) throw new Error('Imagens do CRLV Verde não encontradas. Verifique se subiu crlv-verde-frente.png e crlv-verde-verso.png na pasta public.');
 
-      const imgBytes = await response.arrayBuffer();
+      const frenteBytes = await frenteResponse.arrayBuffer();
+      const versoBytes = await versoResponse.arrayBuffer();
+
       const pdfFinal = await PDFDocument.create();
-      const page = pdfFinal.addPage([841.89, 595.28]); 
+      const pageFrente = pdfFinal.addPage([595.28, 841.89]); 
+      const pageVerso = pdfFinal.addPage([595.28, 841.89]); 
 
-      const imgFrente = await pdfFinal.embedPng(imgBytes);
-      page.drawImage(imgFrente, { x: 0, y: 0, width: 841.89, height: 595.28 });
+      const imgFrente = await pdfFinal.embedPng(frenteBytes);
+      const imgVerso = await pdfFinal.embedPng(versoBytes);
+
+      pageFrente.drawImage(imgFrente, { x: 0, y: 0, width: 595.28, height: 841.89 });
+      pageVerso.drawImage(imgVerso, { x: 0, y: 0, width: 595.28, height: 841.89 });
 
       const font = await pdfFinal.embedFont(StandardFonts.CourierBold);
 
-      const desenhar = (texto, x, y, size = 10) => {
+      const desenharFrente = (texto, x, y, size = 10) => {
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
-        page.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
+        pageFrente.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
       };
 
-      // Lógica para usar dados manuais ou da consulta
+      const desenharVerso = (texto, x, y, size = 10) => {
+        if(!texto || texto === 'SEM INFORMAÇÃO') return; 
+        pageVerso.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
+      };
+
       const numeroCrv = (dados['NUMERO_CRV_MANUAL'] && dados['NUMERO_CRV_MANUAL'].trim()) 
         ? dados['NUMERO_CRV_MANUAL'].trim() 
         : gerarNumeroCrv();
 
       let lotacao = dados['LOTAÇÃO'] || dados['LOTACAO'] || '';
-      if (!lotacao) {
-        const tipoVeiculo = (dados['TIPO DE VEICULO'] || '').toUpperCase();
-        if (tipoVeiculo.includes('MOTO')) lotacao = '02P';
-        else if (tipoVeiculo.includes('CARRO') || tipoVeiculo.includes('AUTOMOVEL') || tipoVeiculo.includes('CAMIONETA')) lotacao = '05P';
+      let marca = dados['MARCA'] || '';
+      let modelo = dados['MODELO'] || '';
+      if (!marca && !modelo && dados['MARCA/MODELO']) {
+        const partes = dados['MARCA/MODELO'].split('/');
+        marca = partes[0].trim();
+        modelo = partes[1] ? partes[1].trim() : '';
       }
 
-      // --- COORDENADAS DO CRLV VERDE ---
-      // Vamos ajustar os X e Y na próxima etapa. Estes são valores iniciais.
-      
-      desenhar(dados['RENAVAM'], 195, 490);   
-      desenhar(dados['PLACA'], 195, 430);     
-      
-      // O número do CRV manual entra aqui
-      desenhar(numeroCrv, 195, 370); 
+      // =========================================================================
+      // COORDENADAS DA FRENTE (PÁGINA 1 - RETRATO)
+      // =========================================================================
+      desenharFrente(dados['RENAVAM'], 130, 730); 
+      desenharFrente(exercicio, 430, 730);       
+      desenharFrente(dados['NOME'], 150, 650);
+      desenharFrente(dados['CPF/CNPJ'], 150, 550); 
+      desenharFrente(dados['PLACA'], 350, 550);   
+      desenharFrente(dados['CHASSI'], 300, 480);  
+      desenharFrente(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 150, 420);
+      desenharFrente(dados['COMBUSTIVEL'], 350, 420); 
+      desenharFrente(`${marca} ${modelo}`, 150, 360); 
+      desenharFrente(dados['ANO - FABRICAÇÃO'], 350, 360); 
+      desenharFrente(dados['ANO - MODELO'], 430, 360);    
+      desenharFrente('PARTICULAR', 200, 300); // Categoria
+      desenharFrente(dados['COR'], 350, 300); 
+      desenharFrente(lotacao, 350, 240); 
 
-      desenhar(dados['NOME'], 195, 310);      
-      desenhar(dados['CPF/CNPJ'], 195, 250);  
-      
-      // Motor e Carroceria manuais entram aqui
-      desenhar(dados['MOTOR'], 195, 200);
-      desenhar(dados['CARROCERIA'], 350, 200);
-      
-      desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 195, 150); 
-      desenhar(`${dados['MARCA'] || ''}/${dados['MODELO'] || ''}`, 195, 110); 
-      
-      desenhar(dados['ANO - FABRICAÇÃO'], 300, 110); 
-      desenhar(dados['ANO - MODELO'], 360, 110);    
-      
-      desenhar(dados['COR'], 195, 60); 
-      desenhar(dados['COMBUSTIVEL'], 300, 60); 
-      desenhar(lotacao, 400, 60);
+
+      // =========================================================================
+      // COORDENADAS DO VERSO (PÁGINA 2 - RETRATO)
+      // =========================================================================
+      desenharVerso(exercicio, 400, 550); 
+      desenharVerso(dataEmissao, 500, 550); 
+      desenharVerso(dados['CPF/CNPJ'], 200, 480); 
+      desenharVerso(dados['PLACA'], 420, 480); 
+      desenharVerso(dados['RENAVAM'], 150, 410); 
+      desenharVerso(`${marca} ${modelo}`, 400, 410); 
+      desenharVerso(dados['ANO - FABRICAÇÃO'], 150, 350); 
+      desenharVerso(dados['CHASSI'], 400, 350); 
 
       const pdfBytesFinal = await pdfFinal.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
@@ -325,7 +342,6 @@
 
   // --- GERADOR DO PDF DO ATPV-e ---
   async function gerarPdfAtpve(dadosVendedor, dadosComprador) {
-    // ... (Mantido exatamente igual ao seu) ...
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
       const urlTemplate = '/atpve-template.pdf';
@@ -515,7 +531,6 @@
       const exercicio = document.querySelector('#exercise-verde').value.trim();
       const dataEmissao = new Date(`${document.querySelector('#issue-date-verde').value}T12:00:00`).toLocaleDateString('pt-BR');
       
-      // Coleta os campos manuais
       const lotacaoManual = document.querySelector('#lotacao-verde').value.trim();
       const crvManual = document.querySelector('#numero-crv-verde').value.trim();
       const motorManual = document.querySelector('#motor-verde').value.trim();
@@ -525,7 +540,6 @@
 
       const dados = extrairDadosConsulta(consultaTexto);
       
-      // Aplica os manuais se existirem
       if (lotacaoManual) dados['LOTAÇÃO'] = lotacaoManual;
       if (crvManual) dados['NUMERO_CRV_MANUAL'] = crvManual;
       if (motorManual) dados['MOTOR'] = motorManual.toUpperCase();
@@ -545,7 +559,6 @@
 
   const atpveForm = document.querySelector('#atpve-form');
   if (atpveForm) atpveForm.addEventListener('submit', async (event) => {
-    // ... (Mantido igual) ...
     event.preventDefault();
     const messageEl = document.querySelector('#atpve-message');
     messageEl.textContent = 'Gerando ATPV-e...';
