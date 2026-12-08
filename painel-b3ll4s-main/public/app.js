@@ -341,7 +341,7 @@
       
       const textoLocal = `${dados['MUNICIPIO'] || ''} / ${dados['ESTADO'] || ''}`;
       desenhar(textoLocal, 46, 256); 
-      desenhar(dataEmissao, 442, 750); 
+      desenhar(dataEmissao, 430, 755); 
 
       const pdfBytesFinal = await pdfFinal.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
