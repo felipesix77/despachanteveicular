@@ -249,10 +249,9 @@
     }
   }
 
-  // --- GERADOR DO PDF DO CRLV VERDE (TAMANHO EXATO E VERSO GIRADO) ---
+  // --- GERADOR DO PDF DO CRLV VERDE (TAMANHO A4 E CENTRALIZADO) ---
   async function gerarPdfCrlvVerde(dados, exercicio, dataEmissao) {
     try {
-      // Adicionado 'degrees' para rotacionar a imagem do verso
       const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
       
       const [frenteResponse, versoResponse] = await Promise.all([
@@ -270,34 +269,48 @@
       const imgFrente = await pdfFinal.embedPng(frenteBytes);
       const imgVerso = await pdfFinal.embedPng(versoBytes);
 
-      // Pega o tamanho real da imagem
-      const dimFrente = imgFrente.scale(1);
-      const dimVerso = imgVerso.scale(1);
+      // Tamanho A4 Retrato (Padrão)
+      const A4_WIDTH = 595.28;
+      const A4_HEIGHT = 841.89;
 
-      // Cria a folha 1 no tamanho exato da imagem da frente
-      const pageFrente = pdfFinal.addPage([dimFrente.width, dimFrente.height]);
-      pageFrente.drawImage(imgFrente, { x: 0, y: 0, width: dimFrente.width, height: dimFrente.height });
+      // Cria as duas folhas em tamanho A4
+      const pageFrente = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
+      const pageVerso = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
 
-      // Cria a folha 2 no tamanho exato da imagem do verso
-      const pageVerso = pdfFinal.addPage([dimVerso.width, dimVerso.height]);
-      
-      // Desenha a imagem do verso girada 180 graus para não ficar de cabeça pra baixo
+      // Calcula a escala para a FRENTE caber no A4 mantendo a proporção
+      const scaleFrente = Math.min(A4_WIDTH / imgFrente.width, A4_HEIGHT / imgFrente.height);
+      const widthFrente = imgFrente.width * scaleFrente;
+      const heightFrente = imgFrente.height * scaleFrente;
+      // Centraliza a imagem no meio da folha
+      const xFrente = (A4_WIDTH - widthFrente) / 2;
+      const yFrente = (A4_HEIGHT - heightFrente) / 2;
+
+      pageFrente.drawImage(imgFrente, { x: xFrente, y: yFrente, width: widthFrente, height: heightFrente });
+
+      // Calcula a escala para o VERSO caber no A4
+      const scaleVerso = Math.min(A4_WIDTH / imgVerso.width, A4_HEIGHT / imgVerso.height);
+      const widthVerso = imgVerso.width * scaleVerso;
+      const heightVerso = imgVerso.height * scaleVerso;
+      const xVerso = (A4_WIDTH - widthVerso) / 2;
+      const yVerso = (A4_HEIGHT - heightVerso) / 2;
+
+      // Como o verso está de cabeça para baixo, somamos o X e Y com a largura/altura para rotacionar corretamente
       pageVerso.drawImage(imgVerso, { 
-        x: dimVerso.width, 
-        y: dimVerso.height, 
-        width: dimVerso.width, 
-        height: dimVerso.height,
+        x: xVerso + widthVerso, 
+        y: yVerso + heightVerso, 
+        width: widthVerso, 
+        height: heightVerso,
         rotate: degrees(180) 
       });
 
       const font = await pdfFinal.embedFont(StandardFonts.CourierBold);
 
-      const desenharFrente = (texto, x, y, size = 10) => {
+      const desenharFrente = (texto, x, y, size = 9) => {
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
         pageFrente.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
       };
 
-      const desenharVerso = (texto, x, y, size = 10) => {
+      const desenharVerso = (texto, x, y, size = 9) => {
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
         pageVerso.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
       };
@@ -316,33 +329,33 @@
       }
 
       // =========================================================================
-      // COORDENADAS DA FRENTE (TAMANHO EXATO DA FOTO)
+      // COORDENADAS BASEADAS NA FOLHA A4 (AJUSTE SE NECESSÁRIO)
       // =========================================================================
-      desenharFrente(dados['RENAVAM'], 150, 720); 
-      desenharFrente(exercicio, 450, 720);       
-      desenharFrente(dados['NOME'], 200, 600);
-      desenharFrente(dados['CPF/CNPJ'], 200, 520); 
-      desenharFrente(dados['PLACA'], 400, 520);   
-      desenharFrente(dados['CHASSI'], 400, 450);  
-      desenharFrente(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 200, 380);
-      desenharFrente(dados['COMBUSTIVEL'], 400, 380); 
-      desenharFrente(`${marca} ${modelo}`, 200, 310); 
-      desenharFrente(dados['ANO - FABRICAÇÃO'], 400, 310); 
-      desenharFrente(dados['ANO - MODELO'], 480, 310);    
-      desenharFrente('PARTICULAR', 200, 240); 
-      desenharFrente(dados['COR'], 400, 240); 
+      
+      // --- FRENTE ---
+      desenharFrente(dados['RENAVAM'], 130, 730); 
+      desenharFrente(exercicio, 430, 730);       
+      desenharFrente(dados['NOME'], 160, 650);
+      desenharFrente(dados['CPF/CNPJ'], 160, 550); 
+      desenharFrente(dados['PLACA'], 350, 550);   
+      desenharFrente(dados['CHASSI'], 350, 480);  
+      desenharFrente(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 160, 420);
+      desenharFrente(dados['COMBUSTIVEL'], 350, 420); 
+      desenharFrente(`${marca} ${modelo}`, 160, 360); 
+      desenharFrente(dados['ANO - FABRICAÇÃO'], 350, 360); 
+      desenharFrente(dados['ANO - MODELO'], 420, 360);    
+      desenharFrente('PARTICULAR', 200, 300); 
+      desenharFrente(dados['COR'], 350, 300); 
 
-      // =========================================================================
-      // COORDENADAS DO VERSO (LEMBRANDO QUE A IMAGEM ESTÁ GIRADA)
-      // =========================================================================
-      desenharVerso(exercicio, 300, 500); 
-      desenharVerso(dataEmissao, 500, 500); 
-      desenharVerso(dados['CPF/CNPJ'], 200, 400); 
-      desenharVerso(dados['PLACA'], 400, 400); 
-      desenharVerso(dados['RENAVAM'], 200, 300); 
-      desenharVerso(`${marca} ${modelo}`, 400, 300); 
-      desenharVerso(dados['ANO - FABRICAÇÃO'], 200, 200); 
-      desenharVerso(dados['CHASSI'], 400, 200); 
+      // --- VERSO ---
+      desenharVerso(exercicio, 400, 550); 
+      desenharVerso(dataEmissao, 500, 550); 
+      desenharVerso(dados['CPF/CNPJ'], 200, 480); 
+      desenharVerso(dados['PLACA'], 420, 480); 
+      desenharVerso(dados['RENAVAM'], 150, 410); 
+      desenharVerso(`${marca} ${modelo}`, 400, 410); 
+      desenharVerso(dados['ANO - FABRICAÇÃO'], 150, 350); 
+      desenharVerso(dados['CHASSI'], 400, 350); 
 
       const pdfBytesFinal = await pdfFinal.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
