@@ -249,41 +249,61 @@
     }
   }
 
-  // --- GERADOR DO PDF DO CRLV VERDE (UMA ÚNICA PÁGINA DEITADA) ---
+  // --- GERADOR DO PDF DO CRLV VERDE (DUAS PÁGINAS SEPARADAS) ---
   async function gerarPdfCrlvVerde(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
       
-      // Puxa as duas imagens separadas
+      // Puxa as duas imagens que já estão no GitHub
       const [frenteResponse, versoResponse] = await Promise.all([
         fetch('/crlv-verde-frente.png'),
         fetch('/crlv-verde-verso.png')
       ]);
       
-      if (!frenteResponse.ok || !versoResponse.ok) throw new Error('Imagens crlv-verde-frente e crlv-verde-verso não encontradas no GitHub.');
+      if (!frenteResponse.ok || !versoResponse.ok) throw new Error('Imagens crlv-verde-frente e crlv-verde-verso não encontradas.');
 
       const frenteBytes = await frenteResponse.arrayBuffer();
       const versoBytes = await versoResponse.arrayBuffer();
 
       const pdfFinal = await PDFDocument.create();
-      
-      // CRIA UMA ÚNICA PÁGINA EM MODO DEITADO (PAISAGEM)
-      const page = pdfFinal.addPage([841.89, 595.28]); 
 
       const imgFrente = await pdfFinal.embedPng(frenteBytes);
       const imgVerso = await pdfFinal.embedPng(versoBytes);
 
-      // Desenha a frente na metade esquerda da folha
-      page.drawImage(imgFrente, { x: 0, y: 0, width: 420.94, height: 595.28 });
+      // ==========================================
+      // CRIA A PÁGINA 1 (A4 RETRATO) E COLOCA A FRENTE
+      // ==========================================
+      const pageFrente = pdfFinal.addPage([595.28, 841.89]);
       
-      // Desenha o verso na metade direita da folha
-      page.drawImage(imgVerso, { x: 420.94, y: 0, width: 420.94, height: 595.28 });
+      // Centraliza e ajusta a imagem para caber na folha A4 sem esticar
+      const scaleFrente = Math.min(595.28 / imgFrente.width, 841.89 / imgFrente.height);
+      const widthFrente = imgFrente.width * scaleFrente;
+      const heightFrente = imgFrente.height * scaleFrente;
+      const xFrente = (595.28 - widthFrente) / 2;
+      const yFrente = (841.89 - heightFrente) / 2;
 
+      pageFrente.drawImage(imgFrente, { x: xFrente, y: yFrente, width: widthFrente, height: heightFrente });
+
+      // ==========================================
+      // CRIA A PÁGINA 2 (A4 RETRATO) E COLOCA O VERSO
+      // ==========================================
+      const pageVerso = pdfFinal.addPage([595.28, 841.89]);
+      
+      // Centraliza e ajusta a imagem para caber na folha A4 sem esticar
+      const scaleVerso = Math.min(595.28 / imgVerso.width, 841.89 / imgVerso.height);
+      const widthVerso = imgVerso.width * scaleVerso;
+      const heightVerso = imgVerso.height * scaleVerso;
+      const xVerso = (595.28 - widthVerso) / 2;
+      const yVerso = (841.89 - heightVerso) / 2;
+
+      pageVerso.drawImage(imgVerso, { x: xVerso, y: yVerso, width: widthVerso, height: heightVerso });
+
+      // Configura a Fonte para os textos
       const font = await pdfFinal.embedFont(StandardFonts.CourierBold);
 
-      const desenhar = (texto, x, y, size = 7.5) => { // Reduzi a fonte para 7.5 para caber certinho
+      const desenhar = (texto, x, y, size = 9) => {
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
-        page.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
+        pageFrente.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
       };
 
       const numeroCrv = (dados['NUMERO_CRV_MANUAL'] && dados['NUMERO_CRV_MANUAL'].trim()) 
@@ -300,37 +320,33 @@
       }
 
       // =========================================================================
-      // COORDENADAS MATEMATICAMENTE AJUSTADAS PARA A FOLHA DEITADA
-      // (Peguei os seus X e Y do PDF.co e converti para caber na metade esquerda)
+      // COORDENADAS EXATAS CONVERTIDAS PARA A PÁGINA 1 (A4 RETRATO)
+      // A conta feita foi: 841.89 - Y do PDF.co
       // =========================================================================
+      desenhar(dados['RENAVAM'], 144, 775.89); 
+      desenhar(exercicio, 271, 774.89);       
+      desenhar(dados['NOME'], 127, 714.89);
+      desenhar(dados['CPF/CNPJ'], 144, 713.89); 
+      desenhar(dados['PLACA'], 243, 713.89);   
       
-      desenhar(dados['RENAVAM'], 101.8, 548.6); 
-      desenhar(exercicio, 191.6, 547.9);       
+      desenhar('**********', 129, 694.89); 
+      desenhar(dados['CHASSI'], 197, 694.89);  
       
-      desenhar(dados['NOME'], 89.7, 505.5);
+      desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 148, 676.89);
+      desenhar(dados['COMBUSTIVEL'], 240, 676.89); 
       
-      desenhar(dados['CPF/CNPJ'], 101.8, 504.7); 
-      desenhar(dados['PLACA'], 171.8, 504.7);   
+      desenhar(`${marca} ${modelo}`, 110, 658.89); 
+      desenhar(dados['ANO - FABRICAÇÃO'], 239, 657.89); 
+      desenhar(dados['ANO - MODELO'], 269, 658.89);    
       
-      desenhar('**********', 91.2, 491.3); 
-      
-      desenhar(dados['CHASSI'], 139.2, 491.3);  
-      
-      desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 104.6, 478.6);
-      desenhar(dados['COMBUSTIVEL'], 169.6, 478.6); 
-      
-      desenhar(`${marca} ${modelo}`, 77.7, 465.9); 
-      desenhar(dados['ANO - FABRICAÇÃO'], 168.9, 465.2); 
-      desenhar(dados['ANO - MODELO'], 190.1, 465.9);    
-      
-      desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 81.3, 453.8);
-      desenhar('PARTICULAR', 134.3, 453.8); 
-      desenhar(dados['COR'], 168.2, 472.2); 
+      desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 115, 641.89);
+      desenhar('PARTICULAR', 190, 641.89); 
+      desenhar(dados['COR'], 238, 667.89); 
       
       // LOCAL E DATA
       const textoLocal = `${dados['MUNICIPIO'] || ''} / ${dados['ESTADO'] || ''}`;
-      desenhar(textoLocal, 78.4, 376.8); 
-      desenhar(dataEmissao, 176.7, 376.1); 
+      desenhar(textoLocal, 111, 532.89); 
+      desenhar(dataEmissao, 250, 531.89); 
 
       const pdfBytesFinal = await pdfFinal.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
