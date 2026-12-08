@@ -326,15 +326,17 @@
       }
 
       // =========================================================================
-      // COORDENADAS BASEADAS NA FOLHA A4 RETRATO (FRENTE)
+      // ⚠️ AQUI ESTÃO AS COORDENADAS QUE VOCÊ VAI PREENCHER COM OS DADOS DO PDF.CO
       // =========================================================================
+      
+      // --- FRENTE ---
       desenharFrente(dados['RENAVAM'], 110, 730); 
       desenharFrente(exercicio, 450, 730);       
       desenharFrente(dados['NOME'], 140, 650);
       desenharFrente(dados['CPF/CNPJ'], 140, 570); 
       desenharFrente(dados['PLACA'], 350, 570);   
       
-      // PLACA ANT / UF (Na mesma linha do chassi, lado esquerdo)
+      // PLACA ANT / UF
       desenharFrente('**********', 140, 490); 
       
       desenharFrente(dados['CHASSI'], 350, 490);  
@@ -349,13 +351,13 @@
       desenharFrente(dados['COR'], 410, 280); 
       desenharFrente('SEM OBSERVAÇÕES', 100, 120); 
 
-      // --- NOVOS CAMPOS: LOCAL E DATA (NO FINAL DA FOLHA) ---
+      // LOCAL E DATA
       const textoLocal = `${dados['MUNICIPIO'] || ''} / ${dados['ESTADO'] || ''}`;
       desenharFrente(textoLocal, 160, 90); 
       desenharFrente(dataEmissao, 410, 90); 
 
       // =========================================================================
-      // COORDENADAS BASEADAS NA FOLHA A4 RETRATO (VERSO)
+      // COORDENADAS DO VERSO (TAMBÉM AJUSTE SE NECESSÁRIO)
       // =========================================================================
       desenharVerso(exercicio, 400, 550); 
       desenharVerso(dataEmissao, 500, 550); 
