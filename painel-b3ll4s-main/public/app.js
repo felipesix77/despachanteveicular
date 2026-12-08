@@ -331,7 +331,7 @@
       desenhar(dados['PLACA'], 72, 179); // PLACA ANT / UF
       desenhar(dados['CHASSI'], 156, 179);  
       desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 55, 204);
-      desenhar(dados['COMBUSTIVEL'], 452, 406); 
+      desenhar(dados['COMBUSTIVEL'], 452, 407); 
       desenhar(`${marca} ${modelo}`, 53, 228); 
       desenhar(dados['ANO - FABRICAÇÃO'], 222, 227); 
       desenhar(dados['ANO - MODELO'], 263, 228);    
