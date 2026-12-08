@@ -329,7 +329,7 @@
       desenhar(dados['CPF/CNPJ'], 210, 314); 
       desenhar(dados['PLACA'], 458, 314);   
       desenhar(dados['PLACA'], 155, 363); // PLACA ANT / UF
-      desenhar(dados['CHASSI'], 250, 363);  
+      desenhar(dados['CHASSI'], 330, 363);  
       desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 55, 204);
       desenhar(dados['COMBUSTIVEL'], 442, 407); 
       desenhar(`${marca} ${modelo}`, 53, 228); 
