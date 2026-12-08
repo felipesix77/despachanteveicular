@@ -249,25 +249,34 @@
     }
   }
 
-  // --- GERADOR DO PDF DO CRLV VERDE (DEITADO / PAISAGEM) ---
+  // --- GERADOR DO PDF DO CRLV VERDE (DUAS IMAGENS EM UMA FOLHA DEITADA) ---
   async function gerarPdfCrlvVerde(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
       
-      // Puxa a imagem única com frente e verso juntos
-      const response = await fetch('/crlv-verde.png');
-      if (!response.ok) throw new Error('Imagem crlv-verde.png não encontrada na pasta public.');
+      const [frenteResponse, versoResponse] = await Promise.all([
+        fetch('/crlv-verde-frente.png'),
+        fetch('/crlv-verde-verso.png')
+      ]);
+      
+      if (!frenteResponse.ok || !versoResponse.ok) throw new Error('Imagens do CRLV Verde não encontradas. Verifique os nomes na pasta public.');
 
-      const imgBytes = await response.arrayBuffer();
+      const frenteBytes = await frenteResponse.arrayBuffer();
+      const versoBytes = await versoResponse.arrayBuffer();
+
       const pdfFinal = await PDFDocument.create();
       
-      // Cria a folha em modo PAISAGEM (Deitado: 841.89 largura x 595.28 altura)
+      // Cria a folha em modo PAISAGEM (Deitado: 841.89 x 595.28)
       const page = pdfFinal.addPage([841.89, 595.28]); 
 
-      const imgFrente = await pdfFinal.embedPng(imgBytes);
+      const imgFrente = await pdfFinal.embedPng(frenteBytes);
+      const imgVerso = await pdfFinal.embedPng(versoBytes);
 
-      // Desenha a imagem preenchendo a folha inteira (sem esticar)
-      page.drawImage(imgFrente, { x: 0, y: 0, width: 841.89, height: 595.28 });
+      // Desenha a Frente na metade esquerda da folha
+      page.drawImage(imgFrente, { x: 0, y: 0, width: 420.94, height: 595.28 });
+      
+      // Desenha o Verso na metade direita da folha
+      page.drawImage(imgVerso, { x: 420.94, y: 0, width: 420.94, height: 595.28 });
 
       const font = await pdfFinal.embedFont(StandardFonts.CourierBold);
 
@@ -292,42 +301,42 @@
 
       // =========================================================================
       // COORDENADAS (BASEADO NA FOLHA DEITADA)
-      // Ajuste fino: Aumente o Y para SUBIR. Aumente o X para DIREITA.
+      // LADO ESQUERDO = FRENTE | LADO DIREITO = VERSO
       // =========================================================================
 
-      // --- LADO ESQUERDO (FRENTE DO DOCUMENTO) ---
-      desenhar(dados['RENAVAM'], 210, 470); 
-      desenhar(exercicio, 390, 470);       
+      // --- FRENTE (Lado Esquerdo - X de 0 a 420) ---
+      desenhar(dados['RENAVAM'], 80, 470); 
+      desenhar(exercicio, 220, 470);       
       
-      desenhar(dados['NOME'], 210, 390);
+      desenhar(dados['NOME'], 80, 380);
       
-      desenhar(dados['CPF/CNPJ'], 210, 320); 
-      desenhar(dados['PLACA'], 380, 320);   
+      desenhar(dados['CPF/CNPJ'], 80, 310); 
+      desenhar(dados['PLACA'], 220, 310);   
       
-      desenhar(dados['CHASSI'], 380, 260);  
+      desenhar(dados['CHASSI'], 220, 250);  
       
-      desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 210, 210);
-      desenhar(dados['COMBUSTIVEL'], 380, 210); 
+      desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 80, 200);
+      desenhar(dados['COMBUSTIVEL'], 220, 200); 
       
-      desenhar(`${marca} ${modelo}`, 210, 150); 
-      desenhar(dados['ANO - FABRICAÇÃO'], 380, 150); 
-      desenhar(dados['ANO - MODELO'], 440, 150);    
+      desenhar(`${marca} ${modelo}`, 80, 140); 
+      desenhar(dados['ANO - FABRICAÇÃO'], 220, 140); 
+      desenhar(dados['ANO - MODELO'], 280, 140);    
       
-      desenhar('PARTICULAR', 210, 100); // Categoria
-      desenhar(dados['COR'], 380, 100); 
+      desenhar('PARTICULAR', 80, 90); // Categoria
+      desenhar(dados['COR'], 220, 90); 
 
-      // --- LADO DIREITO (VERSO DO DOCUMENTO) ---
-      desenhar(exercicio, 620, 350); 
-      desenhar(dataEmissao, 750, 350); 
+      // --- VERSO (Lado Direito - X de 420 a 841) ---
+      desenhar(exercicio, 520, 350); 
+      desenhar(dataEmissao, 650, 350); 
       
-      desenhar(dados['CPF/CNPJ'], 620, 270); 
-      desenhar(dados['PLACA'], 750, 270); 
+      desenhar(dados['CPF/CNPJ'], 520, 270); 
+      desenhar(dados['PLACA'], 650, 270); 
       
-      desenhar(dados['RENAVAM'], 620, 200); 
-      desenhar(`${marca} ${modelo}`, 750, 200); 
+      desenhar(dados['RENAVAM'], 520, 200); 
+      desenhar(`${marca} ${modelo}`, 650, 200); 
       
-      desenhar(dados['ANO - FABRICAÇÃO'], 620, 140); 
-      desenhar(dados['CHASSI'], 750, 140); 
+      desenhar(dados['ANO - FABRICAÇÃO'], 520, 140); 
+      desenhar(dados['CHASSI'], 650, 140); 
 
       const pdfBytesFinal = await pdfFinal.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
