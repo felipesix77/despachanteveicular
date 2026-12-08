@@ -249,10 +249,10 @@
     }
   }
 
-  // --- GERADOR DO PDF DO CRLV VERDE (DUAS PÁGINAS A4 RETRATO) ---
+  // --- GERADOR DO PDF DO CRLV VERDE (DUAS PÁGINAS A4 DEITADAS E CENTRALIZADAS) ---
   async function gerarPdfCrlvVerde(dados, exercicio, dataEmissao) {
     try {
-      const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
+      const { PDFDocument, StandardFonts, rgb } = PDFLib;
       
       const [frenteResponse, versoResponse] = await Promise.all([
         fetch('/crlv-verde-frente.png'),
@@ -269,47 +269,53 @@
       const imgFrente = await pdfFinal.embedPng(frenteBytes);
       const imgVerso = await pdfFinal.embedPng(versoBytes);
 
-      // Cria as duas folhas em tamanho A4 Retrato (595.28 x 841.89)
-      const A4_WIDTH = 595.28;
-      const A4_HEIGHT = 841.89;
-      const pageFrente = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
-      const pageVerso = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
+      // Tamanho da folha A4 Paisagem (Deitada)
+      const A4_WIDTH = 841.89;
+      const A4_HEIGHT = 595.28;
 
-      // Calcula a escala para a FRENTE caber no A4 e centraliza
+      // ==========================================
+      // PÁGINA 1: FRENTE (A4 DEITADO E CENTRALIZADO)
+      // ==========================================
+      const pageFrente = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
+      
+      // Calcula a escala para caber na folha mantendo a proporção
       const scaleFrente = Math.min(A4_WIDTH / imgFrente.width, A4_HEIGHT / imgFrente.height);
       const widthFrente = imgFrente.width * scaleFrente;
       const heightFrente = imgFrente.height * scaleFrente;
-      const xFrente = (A4_WIDTH - widthFrente) / 2;
-      const yFrente = (A4_HEIGHT - heightFrente) / 2;
+      
+      // Centraliza a imagem no meio da folha
+      const xFrenteOffset = (A4_WIDTH - widthFrente) / 2;
+      const yFrenteOffset = (A4_HEIGHT - heightFrente) / 2;
 
-      pageFrente.drawImage(imgFrente, { x: xFrente, y: yFrente, width: widthFrente, height: heightFrente });
+      pageFrente.drawImage(imgFrente, { x: xFrenteOffset, y: yFrenteOffset, width: widthFrente, height: heightFrente });
 
-      // Calcula a escala para o VERSO caber no A4 e centraliza
+      // ==========================================
+      // PÁGINA 2: VERSO (A4 DEITADO E CENTRALIZADO)
+      // ==========================================
+      const pageVerso = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
+
       const scaleVerso = Math.min(A4_WIDTH / imgVerso.width, A4_HEIGHT / imgVerso.height);
       const widthVerso = imgVerso.width * scaleVerso;
       const heightVerso = imgVerso.height * scaleVerso;
-      const xVerso = (A4_WIDTH - widthVerso) / 2;
-      const yVerso = (A4_HEIGHT - heightVerso) / 2;
+      
+      const xVersoOffset = (A4_WIDTH - widthVerso) / 2;
+      const yVersoOffset = (A4_HEIGHT - heightVerso) / 2;
 
-      // Desenha o verso girado 180 graus para não ficar de cabeça para baixo
-      pageVerso.drawImage(imgVerso, { 
-        x: xVerso + widthVerso, 
-        y: yVerso + heightVerso, 
-        width: widthVerso, 
-        height: heightVerso,
-        rotate: degrees(180) 
-      });
+      pageVerso.drawImage(imgVerso, { x: xVersoOffset, y: yVersoOffset, width: widthVerso, height: heightVerso });
 
+      // ==========================================
+      // PREENCHIMENTO DOS DADOS NA PÁGINA 1 (FRENTE)
+      // ==========================================
       const font = await pdfFinal.embedFont(StandardFonts.CourierBold);
 
-      const desenharFrente = (texto, x, y, size = 10) => {
+      const desenhar = (texto, baseX, baseY, size = 9) => {
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
-        pageFrente.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
-      };
-
-      const desenharVerso = (texto, x, y, size = 10) => {
-        if(!texto || texto === 'SEM INFORMAÇÃO') return; 
-        pageVerso.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
+        
+        // Aplica o offset de centralização aos textos
+        const finalX = xFrenteOffset + (baseX * scaleFrente);
+        const finalY = yFrenteOffset + ((595.28 - baseY) * scaleFrente); // Converte Y do PDF.co (topo) para pdf-lib (base)
+        
+        pageFrente.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size * scaleFrente, font, color: rgb(0, 0, 0) });
       };
 
       const numeroCrv = (dados['NUMERO_CRV_MANUAL'] && dados['NUMERO_CRV_MANUAL'].trim()) 
@@ -325,46 +331,31 @@
         modelo = partes[1] ? partes[1].trim() : '';
       }
 
-      // =========================================================================
-      // COORDENADAS BASEADAS NO PDF.CO (FRENTE)
-      // =========================================================================
-      desenharFrente(dados['RENAVAM'], 144, 775.89); 
-      desenharFrente(exercicio, 271, 774.89);       
-      desenharFrente(dados['NOME'], 127, 714.89);
-      desenharFrente(dados['CPF/CNPJ'], 144, 713.89); 
-      desenharFrente(dados['PLACA'], 243, 713.89);   
+      // Coordenadas baseadas no PDF.co (O código já faz a conversão matemática acima)
+      desenhar(dados['RENAVAM'], 144, 66); 
+      desenhar(exercicio, 271, 67);       
+      desenhar(dados['NOME'], 127, 127);
+      desenhar(dados['CPF/CNPJ'], 144, 128); 
+      desenhar(dados['PLACA'], 243, 128);   
       
-      // NOVO: PLACA ANT / UF
-      desenharFrente('**********', 129, 694.89); 
+      desenhar('**********', 129, 147); 
+      desenhar(dados['CHASSI'], 197, 147);  
       
-      desenharFrente(dados['CHASSI'], 197, 694.89);  
+      desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 148, 165);
+      desenhar(dados['COMBUSTIVEL'], 240, 165); 
       
-      desenharFrente(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 148, 676.89);
-      desenharFrente(dados['COMBUSTIVEL'], 240, 676.89); 
-      desenharFrente(`${marca} ${modelo}`, 110, 658.89); 
-      desenharFrente(dados['ANO - FABRICAÇÃO'], 239, 657.89); 
-      desenharFrente(dados['ANO - MODELO'], 269, 658.89);    
+      desenhar(`${marca} ${modelo}`, 110, 183); 
+      desenhar(dados['ANO - FABRICAÇÃO'], 239, 184); 
+      desenhar(dados['ANO - MODELO'], 269, 183);    
       
-      desenharFrente(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 115, 641.89);
-      desenharFrente('PARTICULAR', 190, 641.89); 
-      desenharFrente(dados['COR'], 238, 667.89); 
+      desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 115, 200);
+      desenhar('PARTICULAR', 190, 200); 
+      desenhar(dados['COR'], 238, 174); 
       
       // LOCAL E DATA
       const textoLocal = `${dados['MUNICIPIO'] || ''} / ${dados['ESTADO'] || ''}`;
-      desenharFrente(textoLocal, 111, 532.89); 
-      desenharFrente(dataEmissao, 250, 531.89); 
-
-      // =========================================================================
-      // COORDENADAS DO VERSO
-      // =========================================================================
-      desenharVerso(exercicio, 400, 550); 
-      desenharVerso(dataEmissao, 500, 550); 
-      desenharVerso(dados['CPF/CNPJ'], 200, 480); 
-      desenharVerso(dados['PLACA'], 420, 480); 
-      desenharVerso(dados['RENAVAM'], 150, 410); 
-      desenharVerso(`${marca} ${modelo}`, 400, 410); 
-      desenharVerso(dados['ANO - FABRICAÇÃO'], 150, 350); 
-      desenharVerso(dados['CHASSI'], 400, 350); 
+      desenhar(textoLocal, 111, 309); 
+      desenhar(dataEmissao, 250, 310); 
 
       const pdfBytesFinal = await pdfFinal.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
