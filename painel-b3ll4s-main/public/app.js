@@ -327,7 +327,7 @@
       
       desenhar(dados['NOME'], 70, 155);
       desenhar(dados['CPF/CNPJ'], 210, 314); 
-      desenhar(dados['PLACA'], 458, 300);   
+      desenhar(dados['PLACA'], 458, 325);   
       desenhar(dados['PLACA'], 155, 363); // PLACA ANT / UF
       desenhar(dados['CHASSI'], 156, 179);  
       desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 55, 204);
