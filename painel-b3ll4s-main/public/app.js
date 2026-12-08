@@ -249,7 +249,7 @@
     }
   }
 
-  // --- GERADOR DO PDF DO CRLV VERDE (FOLHA PAISAGEM LADO A LADO) ---
+  // --- GERADOR DO PDF DO CRLV VERDE (DUAS PÁGINAS A4 RETRATO) ---
   async function gerarPdfCrlvVerde(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
@@ -265,46 +265,51 @@
       const versoBytes = await versoResponse.arrayBuffer();
 
       const pdfFinal = await PDFDocument.create();
-      
-      // Cria a folha em modo PAISAGEM (Deitado)
-      const page = pdfFinal.addPage([841.89, 595.28]); 
 
       const imgFrente = await pdfFinal.embedPng(frenteBytes);
       const imgVerso = await pdfFinal.embedPng(versoBytes);
 
-      // A folha é dividida ao meio (metade para frente, metade para verso)
-      const metadeLargura = 841.89 / 2;
-      
-      // --- DESENHA A FRENTE (Lado Esquerdo) ---
-      const escalaFrente = Math.min(metadeLargura / imgFrente.width, 595.28 / imgFrente.height);
-      const larguraFrente = imgFrente.width * escalaFrente;
-      const alturaFrente = imgFrente.height * escalaFrente;
-      
-      page.drawImage(imgFrente, { 
-        x: (metadeLargura - larguraFrente) / 2, 
-        y: (595.28 - alturaFrente) / 2, 
-        width: larguraFrente, 
-        height: alturaFrente 
-      });
+      // Cria as duas folhas em tamanho A4 Retrato (595.28 x 841.89)
+      const A4_WIDTH = 595.28;
+      const A4_HEIGHT = 841.89;
+      const pageFrente = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
+      const pageVerso = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
 
-      // --- DESENHA O VERSO (Lado Direito) E GIRA 180 GRAUS ---
-      const escalaVerso = Math.min(metadeLargura / imgVerso.width, 595.28 / imgVerso.height);
-      const larguraVerso = imgVerso.width * escalaVerso;
-      const alturaVerso = imgVerso.height * escalaVerso;
-      
-      page.drawImage(imgVerso, { 
-        x: metadeLargura + (metadeLargura - larguraVerso) / 2 + larguraVerso, 
-        y: (595.28 - alturaVerso) / 2 + alturaVerso, 
-        width: larguraVerso, 
-        height: alturaVerso,
+      // Calcula a escala para a FRENTE caber no A4 e centraliza
+      const scaleFrente = Math.min(A4_WIDTH / imgFrente.width, A4_HEIGHT / imgFrente.height);
+      const widthFrente = imgFrente.width * scaleFrente;
+      const heightFrente = imgFrente.height * scaleFrente;
+      const xFrente = (A4_WIDTH - widthFrente) / 2;
+      const yFrente = (A4_HEIGHT - heightFrente) / 2;
+
+      pageFrente.drawImage(imgFrente, { x: xFrente, y: yFrente, width: widthFrente, height: heightFrente });
+
+      // Calcula a escala para o VERSO caber no A4 e centraliza
+      const scaleVerso = Math.min(A4_WIDTH / imgVerso.width, A4_HEIGHT / imgVerso.height);
+      const widthVerso = imgVerso.width * scaleVerso;
+      const heightVerso = imgVerso.height * scaleVerso;
+      const xVerso = (A4_WIDTH - widthVerso) / 2;
+      const yVerso = (A4_HEIGHT - heightVerso) / 2;
+
+      // Desenha o verso girado 180 graus para não ficar de cabeça para baixo
+      pageVerso.drawImage(imgVerso, { 
+        x: xVerso + widthVerso, 
+        y: yVerso + heightVerso, 
+        width: widthVerso, 
+        height: heightVerso,
         rotate: degrees(180) 
       });
 
       const font = await pdfFinal.embedFont(StandardFonts.CourierBold);
 
-      const desenhar = (texto, x, y, size = 9) => {
+      const desenharFrente = (texto, x, y, size = 9) => {
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
-        page.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
+        pageFrente.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
+      };
+
+      const desenharVerso = (texto, x, y, size = 9) => {
+        if(!texto || texto === 'SEM INFORMAÇÃO') return; 
+        pageVerso.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
       };
 
       const numeroCrv = (dados['NUMERO_CRV_MANUAL'] && dados['NUMERO_CRV_MANUAL'].trim()) 
@@ -321,29 +326,33 @@
       }
 
       // =========================================================================
-      // COORDENADAS NA FOLHA DEITADA
+      // COORDENADAS BASEADAS NA FOLHA A4 (AJUSTE FINO SE NECESSÁRIO)
       // =========================================================================
       
-      // --- FRENTE (Lado Esquerdo - X de 0 a 420) ---
-      desenhar(dados['RENAVAM'], 150, 480); 
-      desenhar(exercicio, 350, 480);       
-      desenhar(dados['NOME'], 150, 390);
-      desenhar(dados['CPF/CNPJ'], 150, 310); 
-      desenhar(dados['PLACA'], 350, 310);   
-      desenhar(dados['CHASSI'], 350, 230);  
-      desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 150, 170);
-      desenhar(dados['COMBUSTIVEL'], 350, 170); 
-      desenhar(`${marca} ${modelo}`, 150, 110); 
-      desenhar(dados['ANO - FABRICAÇÃO'], 350, 110); 
-      desenhar(dados['ANO - MODELO'], 420, 110);    
+      // --- FRENTE ---
+      desenharFrente(dados['RENAVAM'], 130, 730); 
+      desenharFrente(exercicio, 430, 730);       
+      desenharFrente(dados['NOME'], 160, 650);
+      desenharFrente(dados['CPF/CNPJ'], 160, 550); 
+      desenharFrente(dados['PLACA'], 350, 550);   
+      desenharFrente(dados['CHASSI'], 350, 480);  
+      desenharFrente(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 160, 420);
+      desenharFrente(dados['COMBUSTIVEL'], 350, 420); 
+      desenharFrente(`${marca} ${modelo}`, 160, 360); 
+      desenharFrente(dados['ANO - FABRICAÇÃO'], 350, 360); 
+      desenharFrente(dados['ANO - MODELO'], 420, 360);    
+      desenharFrente('PARTICULAR', 200, 300); 
+      desenharFrente(dados['COR'], 350, 300); 
 
-      // --- VERSO (Lado Direito - X de 420 a 841) ---
-      desenhar(exercicio, 620, 380); 
-      desenhar(dataEmissao, 750, 380); 
-      desenhar(dados['CPF/CNPJ'], 620, 300); 
-      desenhar(dados['PLACA'], 750, 300); 
-      desenhar(dados['RENAVAM'], 620, 220); 
-      desenhar(`${marca} ${modelo}`, 750, 220); 
+      // --- VERSO ---
+      desenharVerso(exercicio, 400, 550); 
+      desenharVerso(dataEmissao, 500, 550); 
+      desenharVerso(dados['CPF/CNPJ'], 200, 480); 
+      desenharVerso(dados['PLACA'], 420, 480); 
+      desenharVerso(dados['RENAVAM'], 150, 410); 
+      desenharVerso(`${marca} ${modelo}`, 400, 410); 
+      desenharVerso(dados['ANO - FABRICAÇÃO'], 150, 350); 
+      desenharVerso(dados['CHASSI'], 400, 350); 
 
       const pdfBytesFinal = await pdfFinal.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
