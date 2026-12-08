@@ -326,38 +326,36 @@
       }
 
       // =========================================================================
-      // ⚠️ AQUI ESTÃO AS COORDENADAS QUE VOCÊ VAI PREENCHER COM OS DADOS DO PDF.CO
+      // COORDENADAS BASEADAS NO PDF.CO (FRENTE)
       // =========================================================================
+      desenharFrente(dados['RENAVAM'], 144, 775.89); 
+      desenharFrente(exercicio, 271, 774.89);       
+      desenharFrente(dados['NOME'], 127, 714.89);
+      desenharFrente(dados['CPF/CNPJ'], 144, 713.89); 
+      desenharFrente(dados['PLACA'], 243, 713.89);   
       
-      // --- FRENTE ---
-      desenharFrente(dados['RENAVAM'], 110, 730); 
-      desenharFrente(exercicio, 450, 730);       
-      desenharFrente(dados['NOME'], 140, 650);
-      desenharFrente(dados['CPF/CNPJ'], 140, 570); 
-      desenharFrente(dados['PLACA'], 350, 570);   
+      // NOVO: PLACA ANT / UF
+      desenharFrente('**********', 129, 694.89); 
       
-      // PLACA ANT / UF
-      desenharFrente('**********', 140, 490); 
+      desenharFrente(dados['CHASSI'], 197, 694.89);  
       
-      desenharFrente(dados['CHASSI'], 350, 490);  
+      desenharFrente(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 148, 676.89);
+      desenharFrente(dados['COMBUSTIVEL'], 240, 676.89); 
+      desenharFrente(`${marca} ${modelo}`, 110, 658.89); 
+      desenharFrente(dados['ANO - FABRICAÇÃO'], 239, 657.89); 
+      desenharFrente(dados['ANO - MODELO'], 269, 658.89);    
       
-      desenharFrente(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 140, 420);
-      desenharFrente(dados['COMBUSTIVEL'], 350, 420); 
-      desenharFrente(`${marca} ${modelo}`, 140, 350); 
-      desenharFrente(dados['ANO - FABRICAÇÃO'], 350, 350); 
-      desenharFrente(dados['ANO - MODELO'], 440, 350);    
-      desenharFrente(dados['POTENCIA'] + ' cv/' + (dados['CILINDRADAS'] || ''), 140, 280);
-      desenharFrente('PARTICULAR', 280, 280); 
-      desenharFrente(dados['COR'], 410, 280); 
-      desenharFrente('SEM OBSERVAÇÕES', 100, 120); 
-
+      desenharFrente(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 115, 641.89);
+      desenharFrente('PARTICULAR', 190, 641.89); 
+      desenharFrente(dados['COR'], 238, 667.89); 
+      
       // LOCAL E DATA
       const textoLocal = `${dados['MUNICIPIO'] || ''} / ${dados['ESTADO'] || ''}`;
-      desenharFrente(textoLocal, 160, 90); 
-      desenharFrente(dataEmissao, 410, 90); 
+      desenharFrente(textoLocal, 111, 532.89); 
+      desenharFrente(dataEmissao, 250, 531.89); 
 
       // =========================================================================
-      // COORDENADAS DO VERSO (TAMBÉM AJUSTE SE NECESSÁRIO)
+      // COORDENADAS DO VERSO
       // =========================================================================
       desenharVerso(exercicio, 400, 550); 
       desenharVerso(dataEmissao, 500, 550); 
