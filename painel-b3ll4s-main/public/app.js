@@ -323,7 +323,7 @@
       desenhar(dados['RENAVAM'], 185, 155); 
       
       // AQUI ESTÁ A ALTERAÇÃO DO EXERCÍCIO: X: 535, Y: 145
-      desenhar(exercicio, 535, 145);       
+      desenhar(exercicio, 533, 148);       
       
       desenhar(dados['NOME'], 70, 96);
       desenhar(dados['CPF/CNPJ'], 88, 155); 
