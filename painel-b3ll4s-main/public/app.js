@@ -249,26 +249,35 @@
     }
   }
 
-  // --- GERADOR DO PDF DO CRLV VERDE (PÁGINA DEITADA / PAISAGEM) ---
+  // --- GERADOR DO PDF DO CRLV VERDE (JUNTANDO AS DUAS IMAGENS NA FOLHA DEITADA) ---
   async function gerarPdfCrlvVerde(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
       
-      // Puxa a imagem única (com frente e verso juntos)
-      const response = await fetch('/crlv-verde.png');
-      if (!response.ok) throw new Error('Imagem crlv-verde.png não encontrada.');
+      // Puxa as duas imagens que já estão no seu GitHub
+      const [frenteResponse, versoResponse] = await Promise.all([
+        fetch('/crlv-verde-frente.png'),
+        fetch('/crlv-verde-verso.png')
+      ]);
+      
+      if (!frenteResponse.ok || !versoResponse.ok) throw new Error('Imagens do CRLV Verde não encontradas (frente/verso).');
 
-      const imgBytes = await response.arrayBuffer();
+      const frenteBytes = await frenteResponse.arrayBuffer();
+      const versoBytes = await versoResponse.arrayBuffer();
 
       const pdfFinal = await PDFDocument.create();
       
-      // Cria a folha em modo PAISAGEM (Deitado: 841.89 x 595.28)
+      // TRAVADO EM MODO PAISAGEM (DEITADO) - Folha inteira A4 deitada
       const page = pdfFinal.addPage([841.89, 595.28]); 
 
-      const imgFrente = await pdfFinal.embedPng(imgBytes);
+      const imgFrente = await pdfFinal.embedPng(frenteBytes);
+      const imgVerso = await pdfFinal.embedPng(versoBytes);
 
-      // Desenha a imagem preenchendo a folha inteira
-      page.drawImage(imgFrente, { x: 0, y: 0, width: 841.89, height: 595.28 });
+      // Coloca a FRENTE na metade esquerda da folha
+      page.drawImage(imgFrente, { x: 0, y: 0, width: 420.94, height: 595.28 });
+      
+      // Coloca o VERSO na metade direita da folha
+      page.drawImage(imgVerso, { x: 420.94, y: 0, width: 420.94, height: 595.28 });
 
       const font = await pdfFinal.embedFont(StandardFonts.CourierBold);
 
@@ -291,8 +300,7 @@
       }
 
       // =========================================================================
-      // COORDENADAS EXATAS CONVERTIDAS PARA A FOLHA DEITADA (PAISAGEM)
-      // A altura da folha é 595.28. A conta feita foi: 595.28 - Y do PDF.co
+      // COORDENADAS EXATAS PARA A FOLHA DEITADA (ALTURA 595.28)
       // =========================================================================
       
       desenhar(dados['RENAVAM'], 144, 529.28); 
@@ -303,7 +311,7 @@
       desenhar(dados['CPF/CNPJ'], 144, 467.28); 
       desenhar(dados['PLACA'], 243, 467.28);   
       
-      desenhar('**********', 129, 448.28); // PLACA ANT / UF
+      desenhar('**********', 129, 448.28); 
       
       desenhar(dados['CHASSI'], 197, 448.28);  
       
@@ -318,7 +326,7 @@
       desenhar('PARTICULAR', 190, 395.28); 
       desenhar(dados['COR'], 238, 421.28); 
       
-      // LOCAL E DATA
+      // LOCAL E DATA (Perto da assinatura)
       const textoLocal = `${dados['MUNICIPIO'] || ''} / ${dados['ESTADO'] || ''}`;
       desenhar(textoLocal, 111, 286.28); 
       desenhar(dataEmissao, 250, 285.28); 
