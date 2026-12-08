@@ -92,6 +92,38 @@
       });
     }
 
+  } else if (currentModule === 'dut') {
+    // --- TELA DO DUT (ADICIONADA AQUI) ---
+    document.querySelector('#main-content').innerHTML = `
+      <section class="intro"><h1>Emitir Recibo (DUT)</h1></section>
+      <form id="dut-form" autocomplete="off">
+        <section class="card atpve-card">
+          <div class="card-heading"><div><h2>Consulta do vendedor</h2></div></div>
+          <label for="seller-consultation-dut">Consulta completa do vendedor</label>
+          <textarea id="seller-consultation-dut" rows="7" required></textarea>
+        </section>
+        <section class="card atpve-card">
+          <div class="card-heading"><div><h2>Dados do comprador e da Venda</h2></div></div>
+          <div class="atpve-fields">
+            <div class="field"><label for="dut-buyer-name">Nome do Comprador</label><input id="dut-buyer-name" autocomplete="off" required></div>
+            <div class="field"><label for="dut-buyer-cpf">CPF do Comprador</label><input id="dut-buyer-cpf" autocomplete="off" inputmode="numeric" required></div>
+            <div class="field" style="grid-column: span 2;"><label for="dut-buyer-address">Endereço Completo (Rua, Nº, Bairro)</label><input id="dut-buyer-address" autocomplete="off" required></div>
+            <div class="field"><label for="dut-value">Valor da Venda (R$)</label><input id="dut-value" autocomplete="off" inputmode="decimal" required></div>
+            <div class="field"><label for="dut-date">Data da Venda</label><input id="dut-date" type="date" required></div>
+            <div class="field" style="grid-column: span 2;"><label for="dut-local">Local (Cidade/UF)</label><input id="dut-local" autocomplete="off" required></div>
+          </div>
+        </section>
+        <div class="form-actions"><span id="dut-message" role="status"></span><button class="primary-button" type="submit">Gerar Documento DUT</button></div>
+      </form>`;
+      
+      const inputsDut = ['dut-buyer-name', 'dut-buyer-address', 'dut-local'];
+      inputsDut.forEach(id => {
+        const input = document.getElementById(id);
+        if (input) input.addEventListener('input', () => { input.value = input.value.toUpperCase(); });
+      });
+      const cpfDutInput = document.getElementById('dut-buyer-cpf');
+      if (cpfDutInput) cpfDutInput.addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11); });
+
   } else if (currentModule !== 'crlv') {
     document.querySelector('#main-content').innerHTML = `<section class="intro"><h1>${escapeHtml(modules[currentModule])}</h1></section><section class="card module-placeholder"><h2>Módulo em preparação</h2><p>Este módulo será configurado em uma etapa própria. O gerador de demonstração CRLV já está disponível.</p><a href="?mod=crlv">← Voltar ao módulo CRLV</a></section>`;
   }
@@ -187,7 +219,6 @@
       desenhar('.', 520, 747); 
       desenhar(`${dados['POTENCIA'] || ''} / ${dados['CILINDRADAS'] || ''}`, 318, 720);
       
-      // MOTOR e CARROCERIA agora usam a lógica de fallback
       desenhar(dados['MOTOR'], 316, 695);  
       desenhar(lotacao, 540, 697); 
       desenhar(dados['CARROCERIA'] || 'NÃO APLICAVEL', 315, 670);  
@@ -305,6 +336,84 @@
     }
   }
 
+  // --- PARTE 5.1: GERADOR DO PDF DO DUT (FRENTE E VERSO) ---
+  async function gerarPdfDut(dadosVendedor, dadosComprador) {
+    try {
+      const { PDFDocument, StandardFonts, rgb } = PDFLib;
+      
+      // Baixa a imagem da frente e do verso que estão na pasta public
+      const [frenteResponse, versoResponse] = await Promise.all([
+        fetch('/dut-frente.png'), 
+        fetch('/dut-verso.png')
+      ]);
+      
+      if (!frenteResponse.ok || !versoResponse.ok) throw new Error('Imagens do DUT (frente/verso) não encontradas na pasta public.');
+
+      const frenteBytes = await frenteResponse.arrayBuffer();
+      const versoBytes = await versoResponse.arrayBuffer();
+
+      // Cria um novo documento PDF
+      const pdfFinal = await PDFDocument.create();
+      
+      // Define o tamanho A4 (padrão de um documento)
+      const pageFrente = pdfFinal.addPage([595.28, 841.89]); 
+      const pageVerso = pdfFinal.addPage([595.28, 841.89]); 
+
+      // Coloca as imagens no fundo do PDF cobrindo a folha inteira
+      const imgFrente = await pdfFinal.embedPng(frenteBytes);
+      const imgVerso = await pdfFinal.embedPng(versoBytes);
+
+      pageFrente.drawImage(imgFrente, { x: 0, y: 0, width: 595.28, height: 841.89 });
+      pageVerso.drawImage(imgVerso, { x: 0, y: 0, width: 595.28, height: 841.89 });
+
+      // Prepara a fonte
+      const font = await pdfFinal.embedFont(StandardFonts.CourierBold);
+
+      const desenhar = (texto, x, y, size = 9) => {
+        if(!texto || texto === 'SEM INFORMAÇÃO') return; 
+        pageFrente.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
+      };
+
+      // =========================================================================
+      // ATENÇÃO: ESTAS SÃO AS COORDENADAS X e Y DA FRENTE DO DUT
+      // Você PRECISA ajustar esses números abrindo o seu PDF/Imagem no PDF.co
+      // =========================================================================
+
+      // --- DADOS DO VEÍCULO ---
+      desenhar(dadosVendedor['RENAVAM'], 120, 680); // Exemplo, mude os números
+      desenhar(dadosVendedor['PLACA'], 120, 630);   
+      desenhar(dadosVendedor['ANO - FABRICAÇÃO'], 200, 450); 
+      desenhar(dadosVendedor['ANO - MODELO'], 300, 450);    
+      desenhar(dadosVendedor['CHASSI'], 350, 600); 
+      desenhar(dadosVendedor['MARCA/MODELO'], 120, 470); 
+      desenhar(dadosVendedor['COR'], 350, 420); 
+      desenhar(dadosVendedor['COMBUSTIVEL'], 350, 500); 
+      desenhar(dadosVendedor['ESPECIE'] + ' ' + (dadosVendedor['TIPO DE VEICULO'] || ''), 120, 500);
+      desenhar(dadosVendedor['CATEGORIA'] || 'PARTICULAR', 200, 470); // Categoria
+
+      // --- DADOS DO VENDEDOR ---
+      desenhar(dadosVendedor['NOME'], 120, 580);
+      desenhar(dadosVendedor['CPF/CNPJ'], 120, 530);
+
+      // --- DADOS DO COMPRADOR E DA VENDA ---
+      // (Se o DUT tiver campos para o comprador na parte de baixo)
+      desenhar(dadosComprador.nome, 120, 200);
+      desenhar(dadosComprador.cpf, 120, 150);
+      desenhar(dadosComprador.endereco, 120, 100);
+      desenhar(dadosComprador.valor, 350, 200);
+      desenhar(dadosComprador.data, 350, 150);
+      desenhar(dadosComprador.local, 120, 50);
+
+      const pdfBytesFinal = await pdfFinal.save();
+      return new Blob([pdfBytesFinal], { type: 'application/pdf' });
+
+    } catch (error) {
+      console.error(error);
+      alert("Erro ao gerar PDF do DUT: " + error.message);
+      return null;
+    }
+  }
+
   // --- HISTÓRICO E EVENTOS ---
   const HISTORY_KEY = 'b3ll4s_history';
   function getHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { return []; } }
@@ -380,7 +489,6 @@
       
       const dados = extrairDadosConsulta(consultaTexto);
       
-      // SOBRESCREVE OS DADOS SE OS CAMPOS MANUAIS ESTIVEREM PREENCHIDOS
       if (lotacaoManual) dados['LOTAÇÃO'] = lotacaoManual;
       if (crvManual) dados['NUMERO_CRV_MANUAL'] = crvManual;
       if (motorManual) dados['MOTOR'] = motorManual.toUpperCase();
@@ -424,6 +532,40 @@
       messageEl.textContent = 'ATPV-e gerado!';
       setTimeout(() => URL.revokeObjectURL(url), 120000);
       saveToHistory({ nome: dadosComprador.nome || dadosVendedor['NOME'], placa: dadosVendedor['PLACA'] }, 'atpve');
+    }
+  });
+
+  const dutForm = document.querySelector('#dut-form');
+  if (dutForm) dutForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const messageEl = document.querySelector('#dut-message');
+    messageEl.textContent = 'Gerando DUT...';
+
+    const sellerConsultation = document.querySelector('#seller-consultation-dut').value.trim();
+    const dadosVendedor = extrairDadosConsulta(sellerConsultation);
+
+    const dadosComprador = {
+      nome: document.querySelector('#dut-buyer-name').value,
+      cpf: document.querySelector('#dut-buyer-cpf').value,
+      endereco: document.querySelector('#dut-buyer-address').value,
+      valor: document.querySelector('#dut-value').value,
+      data: document.querySelector('#dut-date').value,
+      local: document.querySelector('#dut-local').value
+    };
+
+    if (!sellerConsultation || !dadosComprador.nome || !dadosComprador.cpf) {
+      messageEl.textContent = 'Preencha a consulta e os dados do comprador.';
+      return;
+    }
+
+    const pdfBlob = await gerarPdfDut(dadosVendedor, dadosComprador);
+    
+    if (pdfBlob) {
+      const url = URL.createObjectURL(pdfBlob);
+      window.open(url, '_blank');
+      messageEl.textContent = 'DUT gerado!';
+      setTimeout(() => URL.revokeObjectURL(url), 120000);
+      saveToHistory({ nome: dadosComprador.nome, placa: dadosVendedor['PLACA'] }, 'dut');
     }
   });
 })();
