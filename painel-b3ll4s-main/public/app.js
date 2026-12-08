@@ -249,39 +249,39 @@
     }
   }
 
-  // --- GERADOR DO PDF DO CRLV VERDE (JUNTANDO AS DUAS IMAGENS NA FOLHA DEITADA) ---
+  // --- GERADOR DO PDF DO CRLV VERDE (UMA ÚNICA PÁGINA DEITADA) ---
   async function gerarPdfCrlvVerde(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
       
-      // Puxa as duas imagens que já estão no seu GitHub
+      // Puxa as duas imagens separadas
       const [frenteResponse, versoResponse] = await Promise.all([
         fetch('/crlv-verde-frente.png'),
         fetch('/crlv-verde-verso.png')
       ]);
       
-      if (!frenteResponse.ok || !versoResponse.ok) throw new Error('Imagens do CRLV Verde não encontradas (frente/verso).');
+      if (!frenteResponse.ok || !versoResponse.ok) throw new Error('Imagens crlv-verde-frente e crlv-verde-verso não encontradas no GitHub.');
 
       const frenteBytes = await frenteResponse.arrayBuffer();
       const versoBytes = await versoResponse.arrayBuffer();
 
       const pdfFinal = await PDFDocument.create();
       
-      // TRAVADO EM MODO PAISAGEM (DEITADO) - Folha inteira A4 deitada
+      // CRIA UMA ÚNICA PÁGINA EM MODO DEITADO (PAISAGEM)
       const page = pdfFinal.addPage([841.89, 595.28]); 
 
       const imgFrente = await pdfFinal.embedPng(frenteBytes);
       const imgVerso = await pdfFinal.embedPng(versoBytes);
 
-      // Coloca a FRENTE na metade esquerda da folha
+      // Desenha a frente na metade esquerda da folha
       page.drawImage(imgFrente, { x: 0, y: 0, width: 420.94, height: 595.28 });
       
-      // Coloca o VERSO na metade direita da folha
+      // Desenha o verso na metade direita da folha
       page.drawImage(imgVerso, { x: 420.94, y: 0, width: 420.94, height: 595.28 });
 
       const font = await pdfFinal.embedFont(StandardFonts.CourierBold);
 
-      const desenhar = (texto, x, y, size = 9) => {
+      const desenhar = (texto, x, y, size = 7.5) => { // Reduzi a fonte para 7.5 para caber certinho
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
         page.drawText(String(texto).toUpperCase(), { x, y, size, font, color: rgb(0, 0, 0) });
       };
@@ -300,36 +300,37 @@
       }
 
       // =========================================================================
-      // COORDENADAS EXATAS PARA A FOLHA DEITADA (ALTURA 595.28)
+      // COORDENADAS MATEMATICAMENTE AJUSTADAS PARA A FOLHA DEITADA
+      // (Peguei os seus X e Y do PDF.co e converti para caber na metade esquerda)
       // =========================================================================
       
-      desenhar(dados['RENAVAM'], 144, 529.28); 
-      desenhar(exercicio, 271, 528.28);       
+      desenhar(dados['RENAVAM'], 101.8, 548.6); 
+      desenhar(exercicio, 191.6, 547.9);       
       
-      desenhar(dados['NOME'], 127, 468.28);
+      desenhar(dados['NOME'], 89.7, 505.5);
       
-      desenhar(dados['CPF/CNPJ'], 144, 467.28); 
-      desenhar(dados['PLACA'], 243, 467.28);   
+      desenhar(dados['CPF/CNPJ'], 101.8, 504.7); 
+      desenhar(dados['PLACA'], 171.8, 504.7);   
       
-      desenhar('**********', 129, 448.28); 
+      desenhar('**********', 91.2, 491.3); 
       
-      desenhar(dados['CHASSI'], 197, 448.28);  
+      desenhar(dados['CHASSI'], 139.2, 491.3);  
       
-      desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 148, 430.28);
-      desenhar(dados['COMBUSTIVEL'], 240, 430.28); 
+      desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 104.6, 478.6);
+      desenhar(dados['COMBUSTIVEL'], 169.6, 478.6); 
       
-      desenhar(`${marca} ${modelo}`, 110, 412.28); 
-      desenhar(dados['ANO - FABRICAÇÃO'], 239, 411.28); 
-      desenhar(dados['ANO - MODELO'], 269, 412.28);    
+      desenhar(`${marca} ${modelo}`, 77.7, 465.9); 
+      desenhar(dados['ANO - FABRICAÇÃO'], 168.9, 465.2); 
+      desenhar(dados['ANO - MODELO'], 190.1, 465.9);    
       
-      desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 115, 395.28);
-      desenhar('PARTICULAR', 190, 395.28); 
-      desenhar(dados['COR'], 238, 421.28); 
+      desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 81.3, 453.8);
+      desenhar('PARTICULAR', 134.3, 453.8); 
+      desenhar(dados['COR'], 168.2, 472.2); 
       
-      // LOCAL E DATA (Perto da assinatura)
+      // LOCAL E DATA
       const textoLocal = `${dados['MUNICIPIO'] || ''} / ${dados['ESTADO'] || ''}`;
-      desenhar(textoLocal, 111, 286.28); 
-      desenhar(dataEmissao, 250, 285.28); 
+      desenhar(textoLocal, 78.4, 376.8); 
+      desenhar(dataEmissao, 176.7, 376.1); 
 
       const pdfBytesFinal = await pdfFinal.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
