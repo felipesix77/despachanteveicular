@@ -335,9 +335,9 @@
       desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 138, 500);
       
       // AQUI ESTÁ A ÚNICA ALTERAÇÃO: SIZE 12 APENAS AQUI
-      desenhar('PARTICULAR', 301, 500, 12); 
+      desenhar('PARTICULAR', 303, 500, 12); 
       
-      desenhar(dados['COR'], 222, 251); 
+      desenhar(dados['COR'], 303, 500); 
       
       const textoLocal = `${dados['MUNICIPIO'] || ''} / ${dados['ESTADO'] || ''}`;
       desenhar(textoLocal, 95, 780); 
