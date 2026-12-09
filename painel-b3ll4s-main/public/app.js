@@ -330,7 +330,7 @@
       desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 132, 407);
       desenhar(dados['COMBUSTIVEL'], 442, 407); 
       desenhar(`${marca} ${modelo}`, 132, 458); 
-      desenhar(dados['ANO - FABRICAÇÃO'], 222, 227); 
+      desenhar(dados['ANO - FABRICAÇÃO'], 475, 458); 
       desenhar(dados['ANO - MODELO'], 475, 458);    
       desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 138, 500);
       
