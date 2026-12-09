@@ -335,7 +335,7 @@
       desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 138, 500);
       
       // AQUI ESTÁ A ÚNICA ALTERAÇÃO: SIZE 12 APENAS AQUI
-      desenhar('PARTICULAR', 290, 500, 12); 
+      desenhar('PARTICULAR', 298, 500, 12); 
       
       desenhar(dados['COR'], 222, 251); 
       
