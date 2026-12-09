@@ -377,6 +377,62 @@
     }
   }
 
+  async function gerarPdfDpvat(dados, exercicio, dataEmissao, catTarif) {
+    try {
+      const { PDFDocument, StandardFonts, rgb } = PDFLib;
+      
+      const response = await fetch('/dpvat.png');
+      if (!response.ok) throw new Error('Imagem do DPVAT não encontrada. Verifique se o nome está correto na pasta public.');
+
+      const imgBytes = await response.arrayBuffer();
+      const pdfFinal = await PDFDocument.create();
+      const img = await pdfFinal.embedPng(imgBytes);
+
+      // Página A4 Paisagem (Deitada)
+      const A4_WIDTH = 841.89;
+      const A4_HEIGHT = 595.28;
+
+      const page = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
+      const scale = Math.min(A4_WIDTH / img.width, A4_HEIGHT / img.height);
+      const width = img.width * scale;
+      const height = img.height * scale;
+      const xOffset = (A4_WIDTH - width) / 2;
+      const yOffset = (A4_HEIGHT - height) / 2;
+
+      page.drawImage(img, { x: xOffset, y: yOffset, width: width, height: height });
+
+      const font = await pdfFinal.embedFont(StandardFonts.HelveticaBold);
+
+      const desenhar = (texto, baseX, baseY, size = 12) => { 
+        if(!texto || texto === 'SEM INFORMAÇÃO') return; 
+        const pdfLibY = img.height - baseY;
+        const finalX = xOffset + (baseX * scale);
+        const finalY = yOffset + (pdfLibY * scale);
+        page.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) });
+      };
+
+      // --- PREENCHIMENTO NO QUADRADO VERMELHO (LADO DIREITO) ---
+      // X maiores empurram para a direita, Y menores empurram para cima
+      desenhar(exercicio, 1380, 520);       
+      desenhar(dataEmissao, 1580, 520);     
+      desenhar(dados['CPF/CNPJ'], 1200, 560); 
+      desenhar(dados['PLACA'], 1580, 560);    
+      desenhar(dados['RENAVAM'], 1180, 620);  
+      desenhar(dados['MARCA/MODELO'], 1400, 620); 
+      desenhar(dados['ANO - FABRICAÇÃO'], 1120, 680); 
+      desenhar(catTarif || '01', 1250, 680);         
+      desenhar(dados['CHASSI'], 1420, 680);          
+
+      const pdfBytesFinal = await pdfFinal.save();
+      return new Blob([pdfBytesFinal], { type: 'application/pdf' });
+
+    } catch (error) {
+      console.error(error);
+      alert("Erro ao gerar PDF DPVAT: " + error.message);
+      return null;
+    }
+  }
+
   async function gerarPdfAtpve(dadosVendedor, dadosComprador) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
