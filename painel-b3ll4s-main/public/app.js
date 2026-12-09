@@ -412,16 +412,16 @@
       };
 
       // --- PREENCHIMENTO NO QUADRADO VERMELHO (LADO DIREITO) ---
-      // X maiores empurram para a direita, Y menores empurram para cima
-      desenhar(exercicio, 1380, 520);       
-      desenhar(dataEmissao, 1580, 520);     
-      desenhar(dados['CPF/CNPJ'], 1200, 560); 
-      desenhar(dados['PLACA'], 1580, 560);    
-      desenhar(dados['RENAVAM'], 1180, 620);  
-      desenhar(dados['MARCA/MODELO'], 1400, 620); 
-      desenhar(dados['ANO - FABRICAÇÃO'], 1120, 680); 
-      desenhar(catTarif || '01', 1250, 680);         
-      desenhar(dados['CHASSI'], 1420, 680);          
+      // Aumentei muito o X para pular a parte do IPVA e ir para o DPVAT
+      desenhar(exercicio, 2200, 520);       
+      desenhar(dataEmissao, 2500, 520);     
+      desenhar(dados['CPF/CNPJ'], 2000, 560); 
+      desenhar(dados['PLACA'], 2500, 560);    
+      desenhar(dados['RENAVAM'], 2000, 620);  
+      desenhar(dados['MARCA/MODELO'], 2300, 620); 
+      desenhar(dados['ANO - FABRICAÇÃO'], 1950, 680); 
+      desenhar(catTarif || '01', 2100, 680);         
+      desenhar(dados['CHASSI'], 2300, 680);          
 
       const pdfBytesFinal = await pdfFinal.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
