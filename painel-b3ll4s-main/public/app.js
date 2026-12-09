@@ -363,7 +363,6 @@
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
       
-      // Carrega a imagem única. Certifique-se de que o nome do arquivo seja este.
       const response = await fetch('/dpvat.png');
       if (!response.ok) throw new Error('Imagem do DPVAT não encontrada. Verifique se o nome está correto na pasta public.');
 
@@ -371,7 +370,7 @@
       const pdfFinal = await PDFDocument.create();
       const img = await pdfFinal.embedPng(imgBytes);
 
-      // Como a imagem tem a frente e o verso lado a lado, a página será A4 Paisagem (Deitada)
+      // Página A4 Paisagem (Deitada)
       const A4_WIDTH = 841.89;
       const A4_HEIGHT = 595.28;
 
@@ -394,28 +393,17 @@
         page.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) });
       };
 
-      // --- PREENCHIMENTO FRENTE (Lado Esquerdo) ---
-      // (Ajuste os X e Y se necessário, estes são estimados para a metade esquerda)
-      desenhar(exercicio, 220, 140);       
-      desenhar(dataEmissao, 340, 140);     
-      desenhar(dados['CPF/CNPJ'], 150, 210); 
-      desenhar(dados['PLACA'], 350, 210);    
-      desenhar(dados['RENAVAM'], 120, 240);  
-      desenhar(dados['MARCA/MODELO'], 300, 240); 
-      desenhar(dados['ANO - FABRICAÇÃO'], 80, 280); 
-      desenhar(catTarif || '01', 180, 280);         
-      desenhar(dados['CHASSI'], 350, 280);          
-
-      // --- PREENCHIMENTO VERSO (Lado Direito) ---
-      // Coordenadas exatas que você me passou
-      desenhar(exercicio, 463, 177);       
-      desenhar(dataEmissao, 512, 182);     
-      desenhar(dados['CPF/CNPJ'], 375, 204); 
-      desenhar(dados['PLACA'], 506, 205);    
-      desenhar(dados['RENAVAM'], 327, 228);  
-      desenhar(dados['MARCA/MODELO'], 420, 228); 
-      desenhar(dados['ANO - FABRICAÇÃO'], 321, 251); 
-      desenhar(dados['CHASSI'], 415, 252);          
+      // --- PREENCHIMENTO LADO DIREITO (DPVAT) ---
+      // Coordenadas ajustadas para o quadrado vermelho
+      desenhar(exercicio, 1000, 410);       
+      desenhar(dataEmissao, 1100, 410);     
+      desenhar(dados['CPF/CNPJ'], 800, 455); 
+      desenhar(dados['PLACA'], 1100, 455);    
+      desenhar(dados['RENAVAM'], 800, 495);  
+      desenhar(dados['MARCA/MODELO'], 1000, 495); 
+      desenhar(dados['ANO - FABRICAÇÃO'], 750, 540); 
+      desenhar(catTarif || '01', 850, 540);         
+      desenhar(dados['CHASSI'], 1000, 540);          
 
       const pdfBytesFinal = await pdfFinal.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
