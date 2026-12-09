@@ -331,7 +331,7 @@
       desenhar(dados['COMBUSTIVEL'], 442, 407); 
       desenhar(`${marca} ${modelo}`, 132, 458); 
       desenhar(dados['ANO - FABRICAÇÃO'], 222, 227); 
-      desenhar(dados['ANO - MODELO'], 475, 450);    
+      desenhar(dados['ANO - MODELO'], 475, 458);    
       desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 138, 500);
       
       // AQUI ESTÁ A ÚNICA ALTERAÇÃO: SIZE 12 APENAS AQUI
