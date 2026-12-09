@@ -335,7 +335,7 @@
       desenhar(`${marca} ${modelo}`, 132, 458); 
       desenhar(dados['ANO - FABRICAÇÃO'], 222, 227); 
       desenhar(dados['ANO - MODELO'], 263, 228);    
-      desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 144, 500);
+      desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 138, 500);
       desenhar('PARTICULAR', 158, 251); 
       desenhar(dados['COR'], 222, 251); 
       
