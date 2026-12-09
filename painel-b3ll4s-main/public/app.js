@@ -322,7 +322,7 @@
       // COORDENADAS AJUSTADAS MANUALMENTE
       desenhar(dados['RENAVAM'], 185, 155); 
       desenhar(exercicio, 528, 152);       
-      desenhar(dados['NOME'], 120, 204);
+      desenhar(dados['NOME'], 127, 204);
       desenhar(dados['CPF/CNPJ'], 210, 314); 
       desenhar(dados['PLACA'], 458, 314);   
       desenhar(dados['PLACA'], 155, 363); // PLACA ANT / UF
