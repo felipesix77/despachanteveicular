@@ -330,7 +330,7 @@
 
       desenhar(dados['RENAVAM'], 185, 155); 
       desenhar(exercicio, 528, 152);       
-      desenhar(dados['NOME'], 70, 340);
+      desenhar(dados['NOME'], 130, 204);
       desenhar(dados['CPF/CNPJ'], 210, 314); 
       desenhar(dados['PLACA'], 458, 314);   
       desenhar(dados['PLACA'], 155, 363); 
