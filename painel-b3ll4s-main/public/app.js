@@ -316,6 +316,14 @@
         pageFrente.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) });
       };
 
+      const desenharVerso = (texto, baseX, baseY, size = 14) => { 
+        if(!texto || texto === 'SEM INFORMAÇÃO') return; 
+        const pdfLibY = imgVerso.height - baseY;
+        const finalX = xVersoOffset + (baseX * scaleVerso);
+        const finalY = yVersoOffset + (pdfLibY * scaleVerso);
+        pageVerso.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) });
+      };
+
       const numeroCrv = (dados['NUMERO_CRV_MANUAL'] && dados['NUMERO_CRV_MANUAL'].trim()) 
         ? dados['NUMERO_CRV_MANUAL'].trim() 
         : gerarNumeroCrv();
@@ -328,6 +336,7 @@
         modelo = partes[1] ? partes[1].trim() : '';
       }
 
+      // --- PREENCHIMENTO FRENTE ---
       desenhar(dados['RENAVAM'], 185, 155); 
       desenhar(exercicio, 528, 152);       
       desenhar(dados['NOME'], 130, 204);
@@ -348,69 +357,22 @@
       desenhar(textoLocal, 95, 780); 
       desenhar(dataEmissao, 470, 780); 
 
+      // --- PREENCHIMENTO VERSO (O QUADRADO VERMELHO) ---
+      desenharVerso(exercicio, 463, 177);
+      desenharVerso(dataEmissao, 512, 182);
+      desenharVerso(dados['CPF/CNPJ'], 375, 204);
+      desenharVerso(dados['PLACA'], 506, 205);
+      desenharVerso(dados['RENAVAM'], 327, 228);
+      desenharVerso(dados['MARCA/MODELO'], 420, 228);
+      desenharVerso(dados['ANO - FABRICAÇÃO'], 321, 251);
+      desenharVerso(dados['CHASSI'], 415, 252);
+
       const pdfBytesFinal = await pdfFinal.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
 
     } catch (error) {
       console.error(error);
       alert("Erro ao gerar PDF CRLV Verde: " + error.message);
-      return null;
-    }
-  }
-
-  // --- GERADOR DO PDF DO DPVAT (IMAGEM ÚNICA FRENTE/VERSO) ---
-  async function gerarPdfDpvat(dados, exercicio, dataEmissao, catTarif) {
-    try {
-      const { PDFDocument, StandardFonts, rgb } = PDFLib;
-      
-      const response = await fetch('/dpvat.png');
-      if (!response.ok) throw new Error('Imagem do DPVAT não encontrada. Verifique se o nome está correto na pasta public.');
-
-      const imgBytes = await response.arrayBuffer();
-      const pdfFinal = await PDFDocument.create();
-      const img = await pdfFinal.embedPng(imgBytes);
-
-      // Página A4 Paisagem (Deitada)
-      const A4_WIDTH = 841.89;
-      const A4_HEIGHT = 595.28;
-
-      const page = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
-      const scale = Math.min(A4_WIDTH / img.width, A4_HEIGHT / img.height);
-      const width = img.width * scale;
-      const height = img.height * scale;
-      const xOffset = (A4_WIDTH - width) / 2;
-      const yOffset = (A4_HEIGHT - height) / 2;
-
-      page.drawImage(img, { x: xOffset, y: yOffset, width: width, height: height });
-
-      const font = await pdfFinal.embedFont(StandardFonts.HelveticaBold);
-
-      const desenhar = (texto, baseX, baseY, size = 12) => { 
-        if(!texto || texto === 'SEM INFORMAÇÃO') return; 
-        const pdfLibY = img.height - baseY;
-        const finalX = xOffset + (baseX * scale);
-        const finalY = yOffset + (pdfLibY * scale);
-        page.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) });
-      };
-
-      // --- PREENCHIMENTO LADO DIREITO (DPVAT) ---
-      // Coordenadas ajustadas para o quadrado vermelho
-      desenhar(exercicio, 1000, 410);       
-      desenhar(dataEmissao, 1100, 410);     
-      desenhar(dados['CPF/CNPJ'], 800, 455); 
-      desenhar(dados['PLACA'], 1100, 455);    
-      desenhar(dados['RENAVAM'], 800, 495);  
-      desenhar(dados['MARCA/MODELO'], 1000, 495); 
-      desenhar(dados['ANO - FABRICAÇÃO'], 750, 540); 
-      desenhar(catTarif || '01', 850, 540);         
-      desenhar(dados['CHASSI'], 1000, 540);          
-
-      const pdfBytesFinal = await pdfFinal.save();
-      return new Blob([pdfBytesFinal], { type: 'application/pdf' });
-
-    } catch (error) {
-      console.error(error);
-      alert("Erro ao gerar PDF DPVAT: " + error.message);
       return null;
     }
   }
