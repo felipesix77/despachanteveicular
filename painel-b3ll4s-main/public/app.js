@@ -358,88 +358,64 @@
     }
   }
 
-  // --- GERADOR DO PDF DO DPVAT (FRENTE E VERSO) ---
+  // --- GERADOR DO PDF DO DPVAT (IMAGEM ÚNICA FRENTE/VERSO) ---
   async function gerarPdfDpvat(dados, exercicio, dataEmissao, catTarif) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
       
-      const [frenteResponse, versoResponse] = await Promise.all([
-        fetch('/dpvat-frente.png'),
-        fetch('/dpvat-verso.png')
-      ]);
-      
-      if (!frenteResponse.ok || !versoResponse.ok) throw new Error('Imagens do DPVAT não encontradas. Verifique se os nomes estão corretos.');
+      // Carrega a imagem única. Certifique-se de que o nome do arquivo seja este.
+      const response = await fetch('/dpvat.png');
+      if (!response.ok) throw new Error('Imagem do DPVAT não encontrada. Verifique se o nome está correto na pasta public.');
 
-      const frenteBytes = await frenteResponse.arrayBuffer();
-      const versoBytes = await versoResponse.arrayBuffer();
-
+      const imgBytes = await response.arrayBuffer();
       const pdfFinal = await PDFDocument.create();
-      const imgFrente = await pdfFinal.embedPng(frenteBytes);
-      const imgVerso = await pdfFinal.embedPng(versoBytes);
+      const img = await pdfFinal.embedPng(imgBytes);
 
-      // Tamanho A4 Retrato
-      const A4_WIDTH = 595.28;
-      const A4_HEIGHT = 841.89;
+      // Como a imagem tem a frente e o verso lado a lado, a página será A4 Paisagem (Deitada)
+      const A4_WIDTH = 841.89;
+      const A4_HEIGHT = 595.28;
+
+      const page = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
+      const scale = Math.min(A4_WIDTH / img.width, A4_HEIGHT / img.height);
+      const width = img.width * scale;
+      const height = img.height * scale;
+      const xOffset = (A4_WIDTH - width) / 2;
+      const yOffset = (A4_HEIGHT - height) / 2;
+
+      page.drawImage(img, { x: xOffset, y: yOffset, width: width, height: height });
 
       const font = await pdfFinal.embedFont(StandardFonts.HelveticaBold);
 
-      // --- PÁGINA 1 (FRENTE) ---
-      const pageFrente = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
-      const scaleFrente = Math.min(A4_WIDTH / imgFrente.width, A4_HEIGHT / imgFrente.height);
-      const widthFrente = imgFrente.width * scaleFrente;
-      const heightFrente = imgFrente.height * scaleFrente;
-      const xFrenteOffset = (A4_WIDTH - widthFrente) / 2;
-      const yFrenteOffset = (A4_HEIGHT - heightFrente) / 2;
-
-      pageFrente.drawImage(imgFrente, { x: xFrenteOffset, y: yFrenteOffset, width: widthFrente, height: heightFrente });
-
-      const desenharFrente = (texto, baseX, baseY, size = 12) => { 
+      const desenhar = (texto, baseX, baseY, size = 12) => { 
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
-        const pdfLibY = imgFrente.height - baseY;
-        const finalX = xFrenteOffset + (baseX * scaleFrente);
-        const finalY = yFrenteOffset + (pdfLibY * scaleFrente);
-        pageFrente.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) });
+        const pdfLibY = img.height - baseY;
+        const finalX = xOffset + (baseX * scale);
+        const finalY = yOffset + (pdfLibY * scale);
+        page.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) });
       };
 
-      // Coordenadas da FRENTE (Mantenha os ajustes que você fez aqui)
-      desenharFrente(exercicio, 350, 380);       
-      desenharFrente(dataEmissao, 470, 380);     
-      desenharFrente(dados['CPF/CNPJ'], 150, 440); 
-      desenharFrente(dados['PLACA'], 450, 440);    
-      desenharFrente(dados['RENAVAM'], 120, 490);  
-      desenharFrente(dados['MARCA/MODELO'], 300, 490); 
-      desenharFrente(dados['ANO - FABRICAÇÃO'], 80, 540); 
-      desenharFrente(catTarif || '01', 180, 540);         
-      desenharFrente(dados['CHASSI'], 350, 540);          
+      // --- PREENCHIMENTO FRENTE (Lado Esquerdo) ---
+      // (Ajuste os X e Y se necessário, estes são estimados para a metade esquerda)
+      desenhar(exercicio, 220, 140);       
+      desenhar(dataEmissao, 340, 140);     
+      desenhar(dados['CPF/CNPJ'], 150, 210); 
+      desenhar(dados['PLACA'], 350, 210);    
+      desenhar(dados['RENAVAM'], 120, 240);  
+      desenhar(dados['MARCA/MODELO'], 300, 240); 
+      desenhar(dados['ANO - FABRICAÇÃO'], 80, 280); 
+      desenhar(catTarif || '01', 180, 280);         
+      desenhar(dados['CHASSI'], 350, 280);          
 
-
-      // --- PÁGINA 2 (VERSO) ---
-      const pageVerso = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
-      const scaleVerso = Math.min(A4_WIDTH / imgVerso.width, A4_HEIGHT / imgVerso.height);
-      const widthVerso = imgVerso.width * scaleVerso;
-      const heightVerso = imgVerso.height * scaleVerso;
-      const xVersoOffset = (A4_WIDTH - widthVerso) / 2;
-      const yVersoOffset = (A4_HEIGHT - heightVerso) / 2;
-
-      pageVerso.drawImage(imgVerso, { x: xVersoOffset, y: yVersoOffset, width: widthVerso, height: heightVerso });
-
-      const desenharVerso = (texto, baseX, baseY, size = 12) => { 
-        if(!texto || texto === 'SEM INFORMAÇÃO') return; 
-        const pdfLibY = imgVerso.height - baseY;
-        const finalX = xVersoOffset + (baseX * scaleVerso);
-        const finalY = yVersoOffset + (pdfLibY * scaleVerso);
-        pageVerso.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) });
-      };
-
-      // Coordenadas do VERSO (Exatamente como você me passou)
-      desenharVerso(exercicio, 463, 177);
-      desenharVerso(dataEmissao, 512, 182);
-      desenharVerso(dados['CPF/CNPJ'], 375, 204);
-      desenharVerso(dados['PLACA'], 506, 205);
-      desenharVerso(dados['RENAVAM'], 327, 228);
-      desenharVerso(dados['MARCA/MODELO'], 420, 228);
-      desenharVerso(dados['ANO - FABRICAÇÃO'], 321, 251);
-      desenharVerso(dados['CHASSI'], 415, 252);
+      // --- PREENCHIMENTO VERSO (Lado Direito) ---
+      // Coordenadas exatas que você me passou
+      desenhar(exercicio, 463, 177);       
+      desenhar(dataEmissao, 512, 182);     
+      desenhar(dados['CPF/CNPJ'], 375, 204); 
+      desenhar(dados['PLACA'], 506, 205);    
+      desenhar(dados['RENAVAM'], 327, 228);  
+      desenhar(dados['MARCA/MODELO'], 420, 228); 
+      desenhar(dados['ANO - FABRICAÇÃO'], 321, 251); 
+      desenhar(dados['CHASSI'], 415, 252);          
 
       const pdfBytesFinal = await pdfFinal.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
