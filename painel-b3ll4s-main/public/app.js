@@ -337,7 +337,7 @@
       // AQUI ESTÁ A ÚNICA ALTERAÇÃO: SIZE 12 APENAS AQUI
       desenhar('PARTICULAR', 303, 500, 12); 
       
-      desenhar(dados['COR'], 380, 500); 
+      desenhar(dados['COR'], 430, 500); 
       
       const textoLocal = `${dados['MUNICIPIO'] || ''} / ${dados['ESTADO'] || ''}`;
       desenhar(textoLocal, 95, 780); 
