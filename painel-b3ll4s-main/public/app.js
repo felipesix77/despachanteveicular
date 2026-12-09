@@ -336,7 +336,7 @@
       desenhar(dados['ANO - FABRICAÇÃO'], 222, 227); 
       desenhar(dados['ANO - MODELO'], 263, 228);    
       desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 138, 500);
-      desenhar('PARTICULAR', 170, 500); 
+      desenhar('PARTICULAR', 230, 500); 
       desenhar(dados['COR'], 222, 251); 
       
       const textoLocal = `${dados['MUNICIPIO'] || ''} / ${dados['ESTADO'] || ''}`;
