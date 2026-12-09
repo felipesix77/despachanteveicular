@@ -331,11 +331,11 @@
       desenhar(dados['COMBUSTIVEL'], 442, 407); 
       desenhar(`${marca} ${modelo}`, 132, 458); 
       desenhar(dados['ANO - FABRICAÇÃO'], 222, 227); 
-      desenhar(dados['ANO - MODELO'], 263, 228);    
+      desenhar(dados['ANO - MODELO'], 475, 500);    
       desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 138, 500);
       
       // AQUI ESTÁ A ÚNICA ALTERAÇÃO: SIZE 12 APENAS AQUI
-      desenhar('PARTICULAR', 303, 500, 12); 
+      desenhar('PARTICULAR', 305, 500, 12); 
       
       desenhar(dados['COR'], 475, 500); 
       
