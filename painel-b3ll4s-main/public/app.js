@@ -18,6 +18,7 @@
   const modules = {
     crlv: 'Emitir CRLV',
     'crlv-verde': 'Emitir CRLV (VERDE)',
+    dpvat: 'Emitir DPVAT', 
     dut: 'Emitir Recibo (DUT)',
     atpve: 'Emitir ATPV-e',
     'cnh-nova': 'Emitir CNH (NOVA)',
@@ -120,6 +121,27 @@
         e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11);
       });
     }
+  } else if (currentModule === 'dpvat') {
+    document.querySelector('#main-content').innerHTML = `
+      <section class="intro"><h1>Emitir DPVAT</h1></section>
+      <form id="dpvat-form" autocomplete="off">
+        <section class="card">
+          <div class="card-heading"><div><h2>Dados da consulta</h2><p>Cole os dados da consulta.</p></div></div>
+          <label for="consultation-dpvat">Consulta completa</label>
+          <textarea id="consultation-dpvat" rows="7" style="resize:none !important"></textarea>
+          
+          <div class="fields-grid dates-grid">
+            <div class="field"><label for="exercise-dpvat">Exercício</label><input id="exercise-dpvat" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></div>
+            <div class="field"><label for="issue-date-dpvat">Data de emissão</label><input id="issue-date-dpvat" type="date" min="1900-01-01" required></div>
+            <div class="field"><label for="cat-tarif-dpvat">Cat. Tarifária (Opcional)</label><input id="cat-tarif-dpvat" type="text" placeholder="Ex: 01" maxlength="2"></div>
+          </div>
+        </section>
+        <div class="form-actions"><span id="dpvat-message" role="status"></span><button class="primary-button" type="submit"><span aria-hidden="true">↗</span> Gerar DPVAT</button></div>
+      </form>`;
+
+    const now = new Date();
+    document.querySelector('#exercise-dpvat').value = now.getFullYear().toString();
+    document.querySelector('#issue-date-dpvat').value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); 
   } else if (currentModule === 'dut') {
     document.querySelector('#main-content').innerHTML = `<section class="intro"><h1>Emitir Recibo (DUT)</h1></section><section class="card module-placeholder"><h2>Módulo em preparação</h2><p>Este módulo será configurado em uma etapa própria. O gerador CRLV e CRLV Verde já estão disponíveis.</p><a href="?mod=crlv">← Voltar ao módulo CRLV</a></section>`;
   } else if (currentModule !== 'crlv') {
@@ -245,7 +267,6 @@
     }
   }
 
-  // --- GERADOR DO PDF DO CRLV VERDE ---
   async function gerarPdfCrlvVerde(dados, exercicio, dataEmissao) {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -267,7 +288,6 @@
       const A4_WIDTH = 841.89;
       const A4_HEIGHT = 595.28;
 
-      // PÁGINA 1 (FRENTE)
       const pageFrente = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
       const scaleFrente = Math.min(A4_WIDTH / imgFrente.width, A4_HEIGHT / imgFrente.height);
       const widthFrente = imgFrente.width * scaleFrente;
@@ -277,7 +297,6 @@
 
       pageFrente.drawImage(imgFrente, { x: xFrenteOffset, y: yFrenteOffset, width: widthFrente, height: heightFrente });
 
-      // PÁGINA 2 (VERSO)
       const pageVerso = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
       const scaleVerso = Math.min(A4_WIDTH / imgVerso.width, A4_HEIGHT / imgVerso.height);
       const widthVerso = imgVerso.width * scaleVerso;
@@ -287,24 +306,14 @@
 
       pageVerso.drawImage(imgVerso, { x: xVersoOffset, y: yVersoOffset, width: widthVerso, height: heightVerso });
 
-      // PREENCHIMENTO DOS DADOS
       const font = await pdfFinal.embedFont(StandardFonts.Helvetica);
 
       const desenhar = (texto, baseX, baseY, size = 14) => { 
         if(!texto || texto === 'SEM INFORMAÇÃO') return; 
-        
         const pdfLibY = imgFrente.height - baseY;
-        
         const finalX = xFrenteOffset + (baseX * scaleFrente);
         const finalY = yFrenteOffset + (pdfLibY * scaleFrente);
-        
-        pageFrente.drawText(String(texto).toUpperCase(), { 
-          x: finalX, 
-          y: finalY, 
-          size: size, 
-          font, 
-          color: rgb(0, 0, 0) 
-        });
+        pageFrente.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) });
       };
 
       const numeroCrv = (dados['NUMERO_CRV_MANUAL'] && dados['NUMERO_CRV_MANUAL'].trim()) 
@@ -319,24 +328,20 @@
         modelo = partes[1] ? partes[1].trim() : '';
       }
 
-      // COORDENADAS AJUSTADAS MANUALMENTE
       desenhar(dados['RENAVAM'], 185, 155); 
       desenhar(exercicio, 528, 152);       
-      desenhar(dados['NOME'], 130, 204);
+      desenhar(dados['NOME'], 70, 340);
       desenhar(dados['CPF/CNPJ'], 210, 314); 
       desenhar(dados['PLACA'], 458, 314);   
-      desenhar(dados['PLACA'], 155, 363); // PLACA ANT / UF
+      desenhar(dados['PLACA'], 155, 363); 
       desenhar(dados['CHASSI'], 330, 363);  
       desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 132, 407);
       desenhar(dados['COMBUSTIVEL'], 442, 407); 
       desenhar(`${marca} ${modelo}`, 132, 458); 
       desenhar(dados['ANO - FABRICAÇÃO'], 445, 458); 
-      desenhar(dados['ANO - MODELO'], 527, 458); // <-- VÍRGULA ADICIONADA AQUI
+      desenhar(dados['ANO - MODELO'], 527, 458);    
       desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 138, 500);
-      
-      // AQUI ESTÁ A ÚNICA ALTERAÇÃO: SIZE 12 APENAS AQUI
       desenhar('PARTICULAR', 305, 500, 12); 
-      
       desenhar(dados['COR'], 475, 500); 
       
       const textoLocal = `${dados['MUNICIPIO'] || ''} / ${dados['ESTADO'] || ''}`;
@@ -349,6 +354,99 @@
     } catch (error) {
       console.error(error);
       alert("Erro ao gerar PDF CRLV Verde: " + error.message);
+      return null;
+    }
+  }
+
+  // --- GERADOR DO PDF DO DPVAT (FRENTE E VERSO) ---
+  async function gerarPdfDpvat(dados, exercicio, dataEmissao, catTarif) {
+    try {
+      const { PDFDocument, StandardFonts, rgb } = PDFLib;
+      
+      const [frenteResponse, versoResponse] = await Promise.all([
+        fetch('/dpvat-frente.png'),
+        fetch('/dpvat-verso.png')
+      ]);
+      
+      if (!frenteResponse.ok || !versoResponse.ok) throw new Error('Imagens do DPVAT não encontradas. Verifique se os nomes estão corretos.');
+
+      const frenteBytes = await frenteResponse.arrayBuffer();
+      const versoBytes = await versoResponse.arrayBuffer();
+
+      const pdfFinal = await PDFDocument.create();
+      const imgFrente = await pdfFinal.embedPng(frenteBytes);
+      const imgVerso = await pdfFinal.embedPng(versoBytes);
+
+      // Tamanho A4 Retrato
+      const A4_WIDTH = 595.28;
+      const A4_HEIGHT = 841.89;
+
+      const font = await pdfFinal.embedFont(StandardFonts.HelveticaBold);
+
+      // --- PÁGINA 1 (FRENTE) ---
+      const pageFrente = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
+      const scaleFrente = Math.min(A4_WIDTH / imgFrente.width, A4_HEIGHT / imgFrente.height);
+      const widthFrente = imgFrente.width * scaleFrente;
+      const heightFrente = imgFrente.height * scaleFrente;
+      const xFrenteOffset = (A4_WIDTH - widthFrente) / 2;
+      const yFrenteOffset = (A4_HEIGHT - heightFrente) / 2;
+
+      pageFrente.drawImage(imgFrente, { x: xFrenteOffset, y: yFrenteOffset, width: widthFrente, height: heightFrente });
+
+      const desenharFrente = (texto, baseX, baseY, size = 12) => { 
+        if(!texto || texto === 'SEM INFORMAÇÃO') return; 
+        const pdfLibY = imgFrente.height - baseY;
+        const finalX = xFrenteOffset + (baseX * scaleFrente);
+        const finalY = yFrenteOffset + (pdfLibY * scaleFrente);
+        pageFrente.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) });
+      };
+
+      // Coordenadas da FRENTE (Mantenha os ajustes que você fez aqui)
+      desenharFrente(exercicio, 350, 380);       
+      desenharFrente(dataEmissao, 470, 380);     
+      desenharFrente(dados['CPF/CNPJ'], 150, 440); 
+      desenharFrente(dados['PLACA'], 450, 440);    
+      desenharFrente(dados['RENAVAM'], 120, 490);  
+      desenharFrente(dados['MARCA/MODELO'], 300, 490); 
+      desenharFrente(dados['ANO - FABRICAÇÃO'], 80, 540); 
+      desenharFrente(catTarif || '01', 180, 540);         
+      desenharFrente(dados['CHASSI'], 350, 540);          
+
+
+      // --- PÁGINA 2 (VERSO) ---
+      const pageVerso = pdfFinal.addPage([A4_WIDTH, A4_HEIGHT]);
+      const scaleVerso = Math.min(A4_WIDTH / imgVerso.width, A4_HEIGHT / imgVerso.height);
+      const widthVerso = imgVerso.width * scaleVerso;
+      const heightVerso = imgVerso.height * scaleVerso;
+      const xVersoOffset = (A4_WIDTH - widthVerso) / 2;
+      const yVersoOffset = (A4_HEIGHT - heightVerso) / 2;
+
+      pageVerso.drawImage(imgVerso, { x: xVersoOffset, y: yVersoOffset, width: widthVerso, height: heightVerso });
+
+      const desenharVerso = (texto, baseX, baseY, size = 12) => { 
+        if(!texto || texto === 'SEM INFORMAÇÃO') return; 
+        const pdfLibY = imgVerso.height - baseY;
+        const finalX = xVersoOffset + (baseX * scaleVerso);
+        const finalY = yVersoOffset + (pdfLibY * scaleVerso);
+        pageVerso.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) });
+      };
+
+      // Coordenadas do VERSO (Exatamente como você me passou)
+      desenharVerso(exercicio, 463, 177);
+      desenharVerso(dataEmissao, 512, 182);
+      desenharVerso(dados['CPF/CNPJ'], 375, 204);
+      desenharVerso(dados['PLACA'], 506, 205);
+      desenharVerso(dados['RENAVAM'], 327, 228);
+      desenharVerso(dados['MARCA/MODELO'], 420, 228);
+      desenharVerso(dados['ANO - FABRICAÇÃO'], 321, 251);
+      desenharVerso(dados['CHASSI'], 415, 252);
+
+      const pdfBytesFinal = await pdfFinal.save();
+      return new Blob([pdfBytesFinal], { type: 'application/pdf' });
+
+    } catch (error) {
+      console.error(error);
+      alert("Erro ao gerar PDF DPVAT: " + error.message);
       return null;
     }
   }
@@ -562,6 +660,33 @@
         messageEl.textContent = 'CRLV Verde gerado!';
         setTimeout(() => URL.revokeObjectURL(url), 120000);
         saveToHistory(dados, 'crlv-verde');
+      }
+    });
+  }
+
+  const dpvatForm = document.querySelector('#dpvat-form');
+  if (dpvatForm) {
+    dpvatForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const messageEl = document.querySelector('#dpvat-message');
+      messageEl.textContent = 'Gerando DPVAT...';
+      
+      const consultaTexto = document.querySelector('#consultation-dpvat').value;
+      const exercicio = document.querySelector('#exercise-dpvat').value.trim();
+      const dataEmissao = new Date(`${document.querySelector('#issue-date-dpvat').value}T12:00:00`).toLocaleDateString('pt-BR');
+      const catTarif = document.querySelector('#cat-tarif-dpvat').value.trim();
+
+      if (!consultaTexto.trim()) { messageEl.textContent = 'Cole a consulta.'; return; }
+
+      const dados = extrairDadosConsulta(consultaTexto);
+      const pdfBlob = await gerarPdfDpvat(dados, exercicio, dataEmissao, catTarif);
+      
+      if (pdfBlob) {
+        const url = URL.createObjectURL(pdfBlob);
+        window.open(url, '_blank');
+        messageEl.textContent = 'DPVAT gerado!';
+        setTimeout(() => URL.revokeObjectURL(url), 120000);
+        saveToHistory(dados, 'dpvat');
       }
     });
   }
