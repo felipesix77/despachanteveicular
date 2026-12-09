@@ -332,7 +332,7 @@
       desenhar(dados['CHASSI'], 330, 363);  
       desenhar(dados['ESPECIE'] + ' ' + (dados['TIPO DE VEICULO'] || ''), 132, 407);
       desenhar(dados['COMBUSTIVEL'], 442, 407); 
-      desenhar(`${marca} ${modelo}`, 53, 228); 
+      desenhar(`${marca} ${modelo}`, 132, 425); 
       desenhar(dados['ANO - FABRICAÇÃO'], 222, 227); 
       desenhar(dados['ANO - MODELO'], 263, 228);    
       desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 48, 251);
