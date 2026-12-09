@@ -354,7 +354,7 @@
       desenhar(exercicio, 935, 361);
       desenhar(dataEmissao, 1008, 361);
       desenhar(dados['CPF/CNPJ'], 875, 204);
-      desenhar(dados['PLACA'], 1006, 205);
+      desenhar(dados['PLACA'], 1004, 361);
       desenhar(dados['RENAVAM'], 827, 228);
       desenhar(dados['MARCA/MODELO'], 920, 228);
       desenhar(dados['ANO - FABRICAÇÃO'], 821, 251);
