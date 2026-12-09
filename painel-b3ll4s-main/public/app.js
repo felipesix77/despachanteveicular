@@ -321,10 +321,7 @@
 
       // COORDENADAS AJUSTADAS MANUALMENTE
       desenhar(dados['RENAVAM'], 185, 155); 
-      
-      // AQUI ESTÁ A ALTERAÇÃO DO EXERCÍCIO: X: 535, Y: 145
       desenhar(exercicio, 528, 152);       
-      
       desenhar(dados['NOME'], 70, 155);
       desenhar(dados['CPF/CNPJ'], 210, 314); 
       desenhar(dados['PLACA'], 458, 314);   
@@ -336,7 +333,10 @@
       desenhar(dados['ANO - FABRICAÇÃO'], 222, 227); 
       desenhar(dados['ANO - MODELO'], 263, 228);    
       desenhar(`${dados['POTENCIA'] || ''} cv/${dados['CILINDRADAS'] || ''}`, 138, 500);
-      desenhar('PARTICULAR', 290, 500); 
+      
+      // AQUI ESTÁ A ÚNICA ALTERAÇÃO: SIZE 12 APENAS AQUI
+      desenhar('PARTICULAR', 290, 500, 12); 
+      
       desenhar(dados['COR'], 222, 251); 
       
       const textoLocal = `${dados['MUNICIPIO'] || ''} / ${dados['ESTADO'] || ''}`;
