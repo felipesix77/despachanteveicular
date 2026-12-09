@@ -352,7 +352,7 @@
       // --- PREENCHIMENTO FRENTE (LADO DIREITO - DPVAT) ---
       // Adicionamos +500 nos X para pular para o lado direito da imagem
       desenhar(exercicio, 935, 361);
-      desenhar(dataEmissao, 1012, 182);
+      desenhar(dataEmissao, 970, 361);
       desenhar(dados['CPF/CNPJ'], 875, 204);
       desenhar(dados['PLACA'], 1006, 205);
       desenhar(dados['RENAVAM'], 827, 228);
