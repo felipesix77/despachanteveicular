@@ -316,14 +316,6 @@
         pageFrente.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) });
       };
 
-      const desenharVerso = (texto, baseX, baseY, size = 14) => { 
-        if(!texto || texto === 'SEM INFORMAÇÃO') return; 
-        const pdfLibY = imgVerso.height - baseY;
-        const finalX = xVersoOffset + (baseX * scaleVerso);
-        const finalY = yVersoOffset + (pdfLibY * scaleVerso);
-        pageVerso.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) });
-      };
-
       const numeroCrv = (dados['NUMERO_CRV_MANUAL'] && dados['NUMERO_CRV_MANUAL'].trim()) 
         ? dados['NUMERO_CRV_MANUAL'].trim() 
         : gerarNumeroCrv();
@@ -336,7 +328,7 @@
         modelo = partes[1] ? partes[1].trim() : '';
       }
 
-      // --- PREENCHIMENTO FRENTE ---
+      // --- PREENCHIMENTO FRENTE (LADO ESQUERDO - CRLV) ---
       desenhar(dados['RENAVAM'], 185, 155); 
       desenhar(exercicio, 528, 152);       
       desenhar(dados['NOME'], 130, 204);
@@ -357,15 +349,16 @@
       desenhar(textoLocal, 95, 780); 
       desenhar(dataEmissao, 470, 780); 
 
-      // --- PREENCHIMENTO VERSO (O QUADRADO VERMELHO) ---
-      desenharVerso(exercicio, 463, 177);
-      desenharVerso(dataEmissao, 512, 182);
-      desenharVerso(dados['CPF/CNPJ'], 375, 204);
-      desenharVerso(dados['PLACA'], 506, 205);
-      desenharVerso(dados['RENAVAM'], 327, 228);
-      desenharVerso(dados['MARCA/MODELO'], 420, 228);
-      desenharVerso(dados['ANO - FABRICAÇÃO'], 321, 251);
-      desenharVerso(dados['CHASSI'], 415, 252);
+      // --- PREENCHIMENTO FRENTE (LADO DIREITO - DPVAT) ---
+      // Adicionamos +500 nos X para pular para o lado direito da imagem
+      desenhar(exercicio, 963, 177);
+      desenhar(dataEmissao, 1012, 182);
+      desenhar(dados['CPF/CNPJ'], 875, 204);
+      desenhar(dados['PLACA'], 1006, 205);
+      desenhar(dados['RENAVAM'], 827, 228);
+      desenhar(dados['MARCA/MODELO'], 920, 228);
+      desenhar(dados['ANO - FABRICAÇÃO'], 821, 251);
+      desenhar(dados['CHASSI'], 915, 252);
 
       const pdfBytesFinal = await pdfFinal.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
@@ -388,7 +381,6 @@
       const pdfFinal = await PDFDocument.create();
       const img = await pdfFinal.embedPng(imgBytes);
 
-      // Página A4 Paisagem (Deitada)
       const A4_WIDTH = 841.89;
       const A4_HEIGHT = 595.28;
 
@@ -411,8 +403,6 @@
         page.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) });
       };
 
-      // --- PREENCHIMENTO NO QUADRADO VERMELHO (LADO DIREITO) ---
-      // Aumentei muito o X para pular a parte do IPVA e ir para o DPVAT
       desenhar(exercicio, 2200, 520);       
       desenhar(dataEmissao, 2500, 520);     
       desenhar(dados['CPF/CNPJ'], 2000, 560); 
