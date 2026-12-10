@@ -247,6 +247,9 @@
       const font = await pdfFinal.embedFont(StandardFonts.Helvetica);
       const desenhar = (texto, baseX, baseY, size = 14) => { if(!texto || texto === 'SEM INFORMAÇÃO') return; const pdfLibY = img.height - baseY; const finalX = xOffset + (baseX * scale); const finalY = yOffset + (pdfLibY * scale); page.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) }); };
       
+      // --- HELPER DO CPF/CNPJ (igual ao CRLV Verde) ---
+      const desenharCpfCnpj = (texto, baseX, baseY, size = 14) => { if (!texto) return; desenhar(texto, baseX, baseY, size); };
+      
       const nomeCompleto = dados['NOME'] || '';
       const localEmplacamento = dados['MUNICIPIO'] ? `${dados['MUNICIPIO']} / ${dados['ESTADO'] || ''}` : '';
       let marca = dados['MARCA'] || ''; let modelo = dados['MODELO'] || '';
@@ -256,7 +259,7 @@
       desenhar(dados['NUMERO_CRV_MANUAL'] || gerarNumeroCrv(), 400, 102); 
       desenhar(dados['RENAVAM'], 290, 205); 
       desenhar(nomeCompleto, 290, 235); 
-      desenhar(dados['CPF/CNPJ'], 290, 342); 
+      desenharCpfCnpj(dados['CPF/CNPJ'], 290, 342); // Usa o helper com size 14
       desenhar(dados['PLACA'], 500, 342); 
       desenhar(dados['CHASSI'], 380, 438); 
       desenhar(`${dados['ESPECIE'] || ''} ${dados['TIPO DE VEICULO'] || ''}`, 260, 488); 
@@ -268,7 +271,6 @@
       desenhar(dados['COR'], 490, 580); 
       
       // --- LOCAL E DATA SEPARADOS ---
-      // Ajuste o X (primeiro número) e Y (segundo número) se necessário
       desenhar(localEmplacamento, 350, 700); // LOCAL 
       desenhar(dataEmissao, 650, 700);       // DATA
 
