@@ -357,7 +357,7 @@
       desenhar(dados['PLACA'], 1004, 409);
       desenhar(dados['RENAVAM'], 647, 455);
       desenhar(dados['MARCA/MODELO'], 825, 455);
-      desenhar(dados['ANO - FABRICAÇÃO'], 821, 251);
+      desenhar(dados['ANO - FABRICAÇÃO'], 647, 480);
       desenhar(dados['CHASSI'], 855, 502);
 
       const pdfBytesFinal = await pdfFinal.save();
