@@ -243,8 +243,9 @@
       const scale = Math.min(A4_WIDTH / img.width, A4_HEIGHT / img.height); const width = img.width * scale; const height = img.height * scale;
       const xOffset = (A4_WIDTH - width) / 2; const yOffset = (A4_HEIGHT - height) / 2;
       page.drawImage(img, { x: xOffset, y: yOffset, width: width, height: height });
-      const font = await pdfFinal.embedFont(StandardFonts.HelveticaBold);
-      const desenhar = (texto, baseX, baseY, size = 10) => { if(!texto || texto === 'SEM INFORMAÇÃO') return; const pdfLibY = img.height - baseY; const finalX = xOffset + (baseX * scale); const finalY = yOffset + (pdfLibY * scale); page.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) }); };
+      
+      const font = await pdfFinal.embedFont(StandardFonts.Helvetica);
+      const desenhar = (texto, baseX, baseY, size = 14) => { if(!texto || texto === 'SEM INFORMAÇÃO') return; const pdfLibY = img.height - baseY; const finalX = xOffset + (baseX * scale); const finalY = yOffset + (pdfLibY * scale); page.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) }); };
       
       const nomeCompleto = dados['NOME'] || '';
       const localEmplacamento = dados['MUNICIPIO'] ? `${dados['MUNICIPIO']} / ${dados['ESTADO'] || ''}` : '';
