@@ -353,7 +353,7 @@
       // Adicionamos +500 nos X para pular para o lado direito da imagem
       desenhar(exercicio, 935, 361);
       desenhar(dataEmissao, 1008, 361);
-      desenhar(dados['CPF/CNPJ'], 1004, 409);
+      desenhar(dados['CPF/CNPJ'], 700, 409);
       desenhar(dados['PLACA'], 1004, 409);
       desenhar(dados['RENAVAM'], 647, 455);
       desenhar(dados['MARCA/MODELO'], 825, 455);
