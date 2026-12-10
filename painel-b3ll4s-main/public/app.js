@@ -268,12 +268,6 @@
       desenhar(dados['COR'], 490, 580); 
       desenhar(`${localEmplacamento} - ${dataEmissao}`, 400, 700); 
 
-      const params = new URLSearchParams({ tipo: 'dut', nome: dados['NOME'] || '', cpf: dados['CPF/CNPJ'] || '', placa: dados['PLACA'] || '', renavam: dados['RENAVAM'] || '', marcaModelo: `${marca} ${modelo}`.trim() || dados['MARCA/MODELO'] || '', chassi: dados['CHASSI'] || '', ano: dados['ANO - FABRICAÇÃO'] || '', dataEmissao: dataEmissao });
-      const urlDetalhes = `${window.location.origin}/detalhes.html?${params.toString()}`;
-      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(urlDetalhes)}`;
-      const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer()); const qrImage = await pdfFinal.embedPng(qrImageBytes);
-      page.drawImage(qrImage, { x: xOffset + (50 * scale), y: yOffset + (50 * scale), width: 60, height: 60 });
-      
       const pdfBytesFinal = await pdfFinal.save(); return new Blob([pdfBytesFinal], { type: 'application/pdf' });
     } catch (error) { console.error(error); alert("Erro ao gerar PDF DUT: " + error.message); return null; }
   }
