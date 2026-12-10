@@ -316,6 +316,18 @@
         pageFrente.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) });
       };
 
+      // --- Helper: desenha CPF ou CNPJ no mesmo local, ajustando a fonte ---
+      // CPF  = 000.000.000-00    (14 chars) -> mantém o tamanho cheio
+      // CNPJ = 00.000.000/0000-00 (18 chars) -> reduz a fonte para caber no mesmo espaço
+      const desenharCpfCnpj = (texto, baseX, baseY, size = 14) => {
+        if (!texto) return;
+        const apenasDigitos = String(texto).replace(/\D/g, '');
+        const ehCnpj = apenasDigitos.length === 14;
+        // Fator 0.78 faz o CNPJ caber na mesma largura do CPF
+        const tamanhoFinal = ehCnpj ? Math.max(8, Math.round(size * 0.78)) : size;
+        desenhar(texto, baseX, baseY, tamanhoFinal);
+      };
+
       const numeroCrv = (dados['NUMERO_CRV_MANUAL'] && dados['NUMERO_CRV_MANUAL'].trim()) 
         ? dados['NUMERO_CRV_MANUAL'].trim() 
         : gerarNumeroCrv();
@@ -332,7 +344,7 @@
       desenhar(dados['RENAVAM'], 185, 155); 
       desenhar(exercicio, 528, 152);       
       desenhar(dados['NOME'], 130, 204);
-      desenhar(dados['CPF/CNPJ'], 210, 314); 
+      desenharCpfCnpj(dados['CPF/CNPJ'], 210, 314); // <- CPF ou CNPJ adaptativo
       desenhar(dados['PLACA'], 458, 314);   
       desenhar(dados['PLACA'], 155, 363); 
       desenhar(dados['CHASSI'], 330, 363);  
@@ -350,10 +362,9 @@
       desenhar(dataEmissao, 470, 780); 
 
       // --- PREENCHIMENTO FRENTE (LADO DIREITO - DPVAT) ---
-      // Adicionamos +500 nos X para pular para o lado direito da imagem
       desenhar(exercicio, 935, 361);
       desenhar(dataEmissao, 1008, 361);
-      desenhar(dados['CPF/CNPJ'], 752, 409);
+      desenharCpfCnpj(dados['CPF/CNPJ'], 752, 409); // <- CPF ou CNPJ adaptativo
       desenhar(dados['PLACA'], 1004, 409);
       desenhar(dados['RENAVAM'], 647, 455);
       desenhar(dados['MARCA/MODELO'], 825, 455);
