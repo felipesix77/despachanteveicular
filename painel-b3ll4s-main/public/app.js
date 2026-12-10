@@ -266,7 +266,11 @@
       desenhar(`${dados['POTENCIA'] || ''} / ${dados['CILINDRADAS'] || ''}`, 180, 580); 
       desenhar('PARTICULAR', 350, 580);
       desenhar(dados['COR'], 490, 580); 
-      desenhar(`${localEmplacamento} - ${dataEmissao}`, 400, 700); 
+      
+      // --- LOCAL E DATA SEPARADOS ---
+      // Ajuste o X (primeiro número) e Y (segundo número) se necessário
+      desenhar(localEmplacamento, 350, 700); // LOCAL 
+      desenhar(dataEmissao, 650, 700);       // DATA
 
       const pdfBytesFinal = await pdfFinal.save(); return new Blob([pdfBytesFinal], { type: 'application/pdf' });
     } catch (error) { console.error(error); alert("Erro ao gerar PDF DUT: " + error.message); return null; }
