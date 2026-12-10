@@ -356,7 +356,7 @@
       desenhar(dados['CPF/CNPJ'], 875, 204);
       desenhar(dados['PLACA'], 1004, 409);
       desenhar(dados['RENAVAM'], 827, 228);
-      desenhar(dados['MARCA/MODELO'], 935, 361);
+      desenhar(dados['MARCA/MODELO'], 935, 410);
       desenhar(dados['ANO - FABRICAÇÃO'], 821, 251);
       desenhar(dados['CHASSI'], 915, 252);
 
