@@ -103,68 +103,19 @@
       <section class="intro"><h1>Emitir Recibo (DUT)</h1></section>
       <form id="dut-form" autocomplete="off">
         <section class="card">
-          <div class="card-heading"><div><h2>Consulta completa</h2><p>Cole a consulta e clique em preencher.</p></div></div>
-          <textarea id="consultation-dut" rows="3" style="resize:none !important"></textarea>
-          <button type="button" id="autofill-dut" style="margin-top: 10px; padding: 10px; background: #1351b4; color: white; border: none; border-radius: 4px; cursor: pointer; width: 100%;">Preencher Campos</button>
-        </section>
-        <section class="card">
-          <div class="card-heading"><div><h2>Dados e Coordenadas</h2><p>Ajuste os valores e as posições X, Y para alinhar com a imagem.</p></div></div>
+          <div class="card-heading"><div><h2>Dados da consulta</h2><p>Cole os dados da consulta.</p></div></div>
+          <label for="consultation-dut">Consulta completa</label>
+          <textarea id="consultation-dut" rows="7" style="resize:none !important"></textarea>
           <div class="fields-grid dates-grid">
-            <div class="field"><label>Número do CRV</label><input id="dut-numero"></div>
-            <div class="field" style="display:flex; gap:5px; align-items:center;"><input id="dut-numero-x" placeholder="X" type="number" value="450" style="width:50%;"><input id="dut-numero-y" placeholder="Y" type="number" value="100" style="width:50%;"></div>
-            <div class="field"><label>RENAVAM</label><input id="dut-renavam"></div>
-            <div class="field" style="display:flex; gap:5px; align-items:center;"><input id="dut-renavam-x" placeholder="X" type="number" value="300" style="width:50%;"><input id="dut-renavam-y" placeholder="Y" type="number" value="200" style="width:50%;"></div>
-            <div class="field"><label>Nome/Endereço</label><input id="dut-nome"></div>
-            <div class="field" style="display:flex; gap:5px; align-items:center;"><input id="dut-nome-x" placeholder="X" type="number" value="300" style="width:50%;"><input id="dut-nome-y" placeholder="Y" type="number" value="240" style="width:50%;"></div>
-            <div class="field"><label>CPF/CNPJ</label><input id="dut-cpf"></div>
-            <div class="field" style="display:flex; gap:5px; align-items:center;"><input id="dut-cpf-x" placeholder="X" type="number" value="300" style="width:50%;"><input id="dut-cpf-y" placeholder="Y" type="number" value="340" style="width:50%;"></div>
-            <div class="field"><label>Placa</label><input id="dut-placa"></div>
-            <div class="field" style="display:flex; gap:5px; align-items:center;"><input id="dut-placa-x" placeholder="X" type="number" value="500" style="width:50%;"><input id="dut-placa-y" placeholder="Y" type="number" value="340" style="width:50%;"></div>
-            <div class="field"><label>Chassi</label><input id="dut-chassi"></div>
-            <div class="field" style="display:flex; gap:5px; align-items:center;"><input id="dut-chassi-x" placeholder="X" type="number" value="400" style="width:50%;"><input id="dut-chassi-y" placeholder="Y" type="number" value="440" style="width:50%;"></div>
-            <div class="field"><label>Espécie/Tipo</label><input id="dut-especie"></div>
-            <div class="field" style="display:flex; gap:5px; align-items:center;"><input id="dut-especie-x" placeholder="X" type="number" value="260" style="width:50%;"><input id="dut-especie-y" placeholder="Y" type="number" value="490" style="width:50%;"></div>
-            <div class="field"><label>Combustível</label><input id="dut-combustivel"></div>
-            <div class="field" style="display:flex; gap:5px; align-items:center;"><input id="dut-combustivel-x" placeholder="X" type="number" value="500" style="width:50%;"><input id="dut-combustivel-y" placeholder="Y" type="number" value="490" style="width:50%;"></div>
-            <div class="field"><label>Marca/Modelo</label><input id="dut-marca-modelo"></div>
-            <div class="field" style="display:flex; gap:5px; align-items:center;"><input id="dut-marca-modelo-x" placeholder="X" type="number" value="250" style="width:50%;"><input id="dut-marca-modelo-y" placeholder="Y" type="number" value="540" style="width:50%;"></div>
-            <div class="field"><label>Ano Fab/Mod</label><input id="dut-ano"></div>
-            <div class="field" style="display:flex; gap:5px; align-items:center;"><input id="dut-ano-x" placeholder="X" type="number" value="450" style="width:50%;"><input id="dut-ano-y" placeholder="Y" type="number" value="540" style="width:50%;"></div>
-            <div class="field"><label>Cap/Pot/Cil</label><input id="dut-pot-cil"></div>
-            <div class="field" style="display:flex; gap:5px; align-items:center;"><input id="dut-pot-cil-x" placeholder="X" type="number" value="180" style="width:50%;"><input id="dut-pot-cil-y" placeholder="Y" type="number" value="580" style="width:50%;"></div>
-            <div class="field"><label>Categoria</label><input id="dut-categoria"></div>
-            <div class="field" style="display:flex; gap:5px; align-items:center;"><input id="dut-categoria-x" placeholder="X" type="number" value="350" style="width:50%;"><input id="dut-categoria-y" placeholder="Y" type="number" value="580" style="width:50%;"></div>
-            <div class="field"><label>Cor Predominante</label><input id="dut-cor"></div>
-            <div class="field" style="display:flex; gap:5px; align-items:center;"><input id="dut-cor-x" placeholder="X" type="number" value="490" style="width:50%;"><input id="dut-cor-y" placeholder="Y" type="number" value="580" style="width:50%;"></div>
-            <div class="field"><label>Local e Data</label><input id="dut-local-data"></div>
-            <div class="field" style="display:flex; gap:5px; align-items:center;"><input id="dut-local-data-x" placeholder="X" type="number" value="400" style="width:50%;"><input id="dut-local-data-y" placeholder="Y" type="number" value="700" style="width:50%;"></div>
+            <div class="field"><label for="exercise-dut">Exercício</label><input id="exercise-dut" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></div>
+            <div class="field"><label for="issue-date-dut">Data de emissão</label><input id="issue-date-dut" type="date" min="1900-01-01" required></div>
           </div>
         </section>
         <div class="form-actions"><span id="dut-message" role="status"></span><button class="primary-button" type="submit"><span aria-hidden="true">↗</span> Gerar DUT</button></div>
       </form>`;
-    document.getElementById('autofill-dut').addEventListener('click', () => {
-      const texto = document.getElementById('consultation-dut').value;
-      const dados = extrairDadosConsulta(texto);
-      let marca = dados['MARCA'] || ''; let modelo = dados['MODELO'] || '';
-      if (!marca && !modelo && dados['MARCA/MODELO']) {
-        const partes = dados['MARCA/MODELO'].split('/'); marca = partes[0].trim(); modelo = partes[1] ? partes[1].trim() : '';
-      }
-      document.getElementById('dut-numero').value = dados['NUMERO_CRV_MANUAL'] || '';
-      document.getElementById('dut-renavam').value = dados['RENAVAM'] || '';
-      document.getElementById('dut-nome').value = dados['NOME'] || '';
-      document.getElementById('dut-cpf').value = dados['CPF/CNPJ'] || '';
-      document.getElementById('dut-placa').value = dados['PLACA'] || '';
-      document.getElementById('dut-chassi').value = dados['CHASSI'] || '';
-      document.getElementById('dut-especie').value = `${dados['ESPECIE'] || ''} ${dados['TIPO DE VEICULO'] || ''}`.trim();
-      document.getElementById('dut-combustivel').value = dados['COMBUSTIVEL'] || '';
-      document.getElementById('dut-marca-modelo').value = `${marca} ${modelo}`.trim() || dados['MARCA/MODELO'] || '';
-      document.getElementById('dut-ano').value = `${dados['ANO - FABRICAÇÃO'] || ''} / ${dados['ANO - MODELO'] || ''}`;
-      document.getElementById('dut-pot-cil').value = `${dados['POTENCIA'] || ''} / ${dados['CILINDRADAS'] || ''}`;
-      document.getElementById('dut-categoria').value = 'PARTICULAR';
-      document.getElementById('dut-cor').value = dados['COR'] || '';
-      document.getElementById('dut-local-data').value = `${dados['MUNICIPIO'] || ''} / ${dados['ESTADO'] || ''}`;
-      document.getElementById('dut-message').textContent = 'Campos preenchidos!';
-    });
+    const now = new Date();
+    document.querySelector('#exercise-dut').value = now.getFullYear().toString();
+    document.querySelector('#issue-date-dut').value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); 
   } else if (currentModule !== 'crlv') {
     document.querySelector('#main-content').innerHTML = `<section class="intro"><h1>${escapeHtml(modules[currentModule])}</h1></section><section class="card module-placeholder"><h2>Módulo em preparação</h2><p>Este módulo será configurado em uma etapa própria. O gerador de demonstração CRLV já está disponível.</p><a href="?mod=crlv">← Voltar ao módulo CRLV</a></section>`;
   }
@@ -295,33 +246,33 @@
       const font = await pdfFinal.embedFont(StandardFonts.HelveticaBold);
       const desenhar = (texto, baseX, baseY, size = 10) => { if(!texto || texto === 'SEM INFORMAÇÃO') return; const pdfLibY = img.height - baseY; const finalX = xOffset + (baseX * scale); const finalY = yOffset + (pdfLibY * scale); page.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) }); };
       
-      const getPos = (id) => {
-        const elX = document.getElementById(`dut-${id}-x`); const elY = document.getElementById(`dut-${id}-y`);
-        return { x: elX && elX.value ? parseInt(elX.value) : 0, y: elY && elY.value ? parseInt(elY.value) : 0 };
-      };
-      
-      const dataHora = `${document.querySelector('#dut-local-data').value.split('/')[0].trim()} - ${dataEmissao}`;
-      
-      let pos = getPos('numero'); desenhar(document.getElementById('dut-numero').value || gerarNumeroCrv(), pos.x, pos.y);
-      pos = getPos('renavam'); desenhar(document.getElementById('dut-renavam').value, pos.x, pos.y);
-      pos = getPos('nome'); desenhar(document.getElementById('dut-nome').value, pos.x, pos.y);
-      pos = getPos('cpf'); desenhar(document.getElementById('dut-cpf').value, pos.x, pos.y);
-      pos = getPos('placa'); desenhar(document.getElementById('dut-placa').value, pos.x, pos.y);
-      pos = getPos('chassi'); desenhar(document.getElementById('dut-chassi').value, pos.x, pos.y);
-      pos = getPos('especie'); desenhar(document.getElementById('dut-especie').value, pos.x, pos.y);
-      pos = getPos('combustivel'); desenhar(document.getElementById('dut-combustivel').value, pos.x, pos.y);
-      pos = getPos('marca-modelo'); desenhar(document.getElementById('dut-marca-modelo').value, pos.x, pos.y);
-      pos = getPos('ano'); desenhar(document.getElementById('dut-ano').value, pos.x, pos.y);
-      pos = getPos('pot-cil'); desenhar(document.getElementById('dut-pot-cil').value, pos.x, pos.y);
-      pos = getPos('categoria'); desenhar(document.getElementById('dut-categoria').value, pos.x, pos.y);
-      pos = getPos('cor'); desenhar(document.getElementById('dut-cor').value, pos.x, pos.y);
-      pos = getPos('local-data'); desenhar(dataHora, pos.x, pos.y);
-      
-      const params = new URLSearchParams({ tipo: 'dut', nome: document.getElementById('dut-nome').value, cpf: document.getElementById('dut-cpf').value, placa: document.getElementById('dut-placa').value, renavam: document.getElementById('dut-renavam').value, marcaModelo: document.getElementById('dut-marca-modelo').value, chassi: document.getElementById('dut-chassi').value, ano: document.getElementById('dut-ano').value, dataEmissao: dataEmissao });
+      const nomeCompleto = dados['NOME'] || '';
+      const localEmplacamento = dados['MUNICIPIO'] ? `${dados['MUNICIPIO']} / ${dados['ESTADO'] || ''}` : '';
+      let marca = dados['MARCA'] || ''; let modelo = dados['MODELO'] || '';
+      if (!marca && !modelo && dados['MARCA/MODELO']) { const partes = dados['MARCA/MODELO'].split('/'); marca = partes[0].trim(); modelo = partes[1] ? partes[1].trim() : ''; }
+
+      // --- COORDENADAS DO DUT ---
+      desenhar(dados['NUMERO_CRV_MANUAL'] || gerarNumeroCrv(), 400, 102); 
+      desenhar(dados['RENAVAM'], 290, 205); 
+      desenhar(nomeCompleto, 290, 235); 
+      desenhar(dados['CPF/CNPJ'], 290, 342); 
+      desenhar(dados['PLACA'], 500, 342); 
+      desenhar(dados['CHASSI'], 380, 438); 
+      desenhar(`${dados['ESPECIE'] || ''} ${dados['TIPO DE VEICULO'] || ''}`, 260, 488); 
+      desenhar(dados['COMBUSTIVEL'], 500, 488); 
+      desenhar(`${marca} ${modelo}`.trim() || dados['MARCA/MODELO'], 250, 538); 
+      desenhar(`${dados['ANO - FABRICAÇÃO'] || ''} / ${dados['ANO - MODELO'] || ''}`, 430, 538); 
+      desenhar(`${dados['POTENCIA'] || ''} / ${dados['CILINDRADAS'] || ''}`, 180, 580); 
+      desenhar('PARTICULAR', 350, 580);
+      desenhar(dados['COR'], 490, 580); 
+      desenhar(`${localEmplacamento} - ${dataEmissao}`, 400, 700); 
+
+      const params = new URLSearchParams({ tipo: 'dut', nome: dados['NOME'] || '', cpf: dados['CPF/CNPJ'] || '', placa: dados['PLACA'] || '', renavam: dados['RENAVAM'] || '', marcaModelo: `${marca} ${modelo}`.trim() || dados['MARCA/MODELO'] || '', chassi: dados['CHASSI'] || '', ano: dados['ANO - FABRICAÇÃO'] || '', dataEmissao: dataEmissao });
       const urlDetalhes = `${window.location.origin}/detalhes.html?${params.toString()}`;
       const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(urlDetalhes)}`;
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer()); const qrImage = await pdfFinal.embedPng(qrImageBytes);
       page.drawImage(qrImage, { x: xOffset + (50 * scale), y: yOffset + (50 * scale), width: 60, height: 60 });
+      
       const pdfBytesFinal = await pdfFinal.save(); return new Blob([pdfBytesFinal], { type: 'application/pdf' });
     } catch (error) { console.error(error); alert("Erro ao gerar PDF DUT: " + error.message); return null; }
   }
@@ -439,10 +390,12 @@
   if (dutForm) {
     dutForm.addEventListener('submit', async (event) => {
       event.preventDefault(); const messageEl = document.querySelector('#dut-message'); messageEl.textContent = 'Gerando DUT...';
-      const exercicio = new Date().getFullYear().toString(); const dataEmissao = new Date().toLocaleDateString('pt-BR');
-      const dadosHistorico = { NOME: document.getElementById('dut-nome').value, PLACA: document.getElementById('dut-placa').value };
-      const pdfBlob = await gerarPdfDut({}, exercicio, dataEmissao);
-      if (pdfBlob) { const url = URL.createObjectURL(pdfBlob); window.open(url, '_blank'); messageEl.textContent = 'DUT gerado!'; setTimeout(() => URL.revokeObjectURL(url), 120000); saveToHistory(dadosHistorico, 'dut'); }
+      const consultaTexto = document.querySelector('#consultation-dut').value; const exercicio = document.querySelector('#exercise-dut').value.trim();
+      const dataEmissao = new Date(`${document.querySelector('#issue-date-dut').value}T12:00:00`).toLocaleDateString('pt-BR');
+      if (!consultaTexto.trim()) { messageEl.textContent = 'Cole a consulta.'; return; }
+      const dados = extrairDadosConsulta(consultaTexto);
+      const pdfBlob = await gerarPdfDut(dados, exercicio, dataEmissao);
+      if (pdfBlob) { const url = URL.createObjectURL(pdfBlob); window.open(url, '_blank'); messageEl.textContent = 'DUT gerado!'; setTimeout(() => URL.revokeObjectURL(url), 120000); saveToHistory(dados, 'dut'); }
     });
   }
 
