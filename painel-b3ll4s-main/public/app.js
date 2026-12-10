@@ -256,8 +256,7 @@
       if (!marca && !modelo && dados['MARCA/MODELO']) { const partes = dados['MARCA/MODELO'].split('/'); marca = partes[0].trim(); modelo = partes[1] ? partes[1].trim() : ''; }
 
       // --- COORDENADAS DO DUT ---
-      desenhar(dados['NUMERO_CRV_MANUAL'] || gerarNumeroCrv(), 400, 102); 
-      desenhar(dados['RENAVAM'], 290, 205); 
+      desenhar(dados['RENAVAM'], 240, 207); 
       desenhar(nomeCompleto, 290, 235); 
       desenharCpfCnpj(dados['CPF/CNPJ'], 290, 342); // Usa o helper com size 14
       desenhar(dados['PLACA'], 500, 342); 
