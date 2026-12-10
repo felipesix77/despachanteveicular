@@ -358,7 +358,7 @@
       desenhar(dados['RENAVAM'], 825, 455);
       desenhar(dados['MARCA/MODELO'], 825, 455);
       desenhar(dados['ANO - FABRICAÇÃO'], 821, 251);
-      desenhar(dados['CHASSI'], 865, 540);
+      desenhar(dados['CHASSI'], 855, 515);
 
       const pdfBytesFinal = await pdfFinal.save();
       return new Blob([pdfBytesFinal], { type: 'application/pdf' });
