@@ -221,7 +221,7 @@
       desenhar(exercicio, 104, 706);       
       desenhar(dados['ANO - FABRICAÇÃO'], 33, 681); 
       desenhar(dados['ANO - MODELO'], 103, 681);    
-      
+    
       page.drawRectangle({ x: 31, y: 638, width: 120, height: 18, color: rgb(1, 1, 1) });
       desenhar(numeroCrvGerado, 31, 657); 
       desenhar(gerarNumeroAleatorio(), 30, 578); 
@@ -316,16 +316,10 @@
         pageFrente.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) });
       };
 
-      // --- Helper: desenha CPF ou CNPJ no mesmo local, ajustando a fonte ---
-      // CPF  = 000.000.000-00    (14 chars) -> mantém o tamanho cheio
-      // CNPJ = 00.000.000/0000-00 (18 chars) -> reduz a fonte para caber no mesmo espaço
+      // --- Helper: desenha CPF ou CNPJ no mesmo local com o tamanho de fonte normal ---
       const desenharCpfCnpj = (texto, baseX, baseY, size = 14) => {
         if (!texto) return;
-        const apenasDigitos = String(texto).replace(/\D/g, '');
-        const ehCnpj = apenasDigitos.length === 14;
-        // Fator 0.78 faz o CNPJ caber na mesma largura do CPF
-        const tamanhoFinal = ehCnpj ? Math.max(8, Math.round(size * 0.78)) : size;
-        desenhar(texto, baseX, baseY, tamanhoFinal);
+        desenhar(texto, baseX, baseY, size);
       };
 
       const numeroCrv = (dados['NUMERO_CRV_MANUAL'] && dados['NUMERO_CRV_MANUAL'].trim()) 
@@ -344,7 +338,7 @@
       desenhar(dados['RENAVAM'], 185, 155); 
       desenhar(exercicio, 528, 152);       
       desenhar(dados['NOME'], 130, 204);
-      desenharCpfCnpj(dados['CPF/CNPJ'], 210, 314); // <- CPF ou CNPJ adaptativo
+      desenharCpfCnpj(dados['CPF/CNPJ'], 210, 314); // <- CPF ou CNPJ com tamanho normal
       desenhar(dados['PLACA'], 458, 314);   
       desenhar(dados['PLACA'], 155, 363); 
       desenhar(dados['CHASSI'], 330, 363);  
@@ -364,7 +358,7 @@
       // --- PREENCHIMENTO FRENTE (LADO DIREITO - DPVAT) ---
       desenhar(exercicio, 935, 361);
       desenhar(dataEmissao, 1008, 361);
-      desenharCpfCnpj(dados['CPF/CNPJ'], 752, 409); // <- CPF ou CNPJ adaptativo
+      desenharCpfCnpj(dados['CPF/CNPJ'], 752, 409); // <- CPF ou CNPJ com tamanho normal
       desenhar(dados['PLACA'], 1004, 409);
       desenhar(dados['RENAVAM'], 647, 455);
       desenhar(dados['MARCA/MODELO'], 825, 455);
@@ -496,211 +490,4 @@
       page.drawRectangle({ x: 168, y: 650, width: 100, height: 100, color: rgb(1, 1, 1) });
       page.drawImage(qrImage, { x: 168, y: 650, width: 100, height: 100 });
 
-      if (dadosComprador.assinaturaGov) {
-        try {
-          const govLogoUrl = '/gov-logo.png';
-          const govLogoBytes = await fetch(govLogoUrl).then(res => res.arrayBuffer());
-          const govLogoImage = await pdfDoc.embedPng(govLogoBytes);
-          page.drawImage(govLogoImage, { x: 330, y: 110, width: 45, height: 18 });
-        } catch (e) { console.log("Logo gov não encontrada."); }
-
-        const textX = 385; 
-        desenhar("Documento assinado digitalmente", textX, 125, 8, sigFont);
-        desenhar(dadosComprador.nome, textX, 115, 8, sigFont);
-        desenhar(`Data: ${new Date().toLocaleString('pt-BR')}`, textX, 105, 8, sigFont);
-        desenhar("Verifique em https://validar.iti.gov.br", textX, 95, 8, sigFont);
-      }
-
-      const pdfBytesFinal = await pdfDoc.save();
-      return new Blob([pdfBytesFinal], { type: 'application/pdf' });
-    } catch (error) {
-      console.error(error);
-      alert("Erro ao gerar PDF do ATPV-e: " + error.message);
-      return null;
-    }
-  }
-
-  const HISTORY_KEY = 'b3ll4s_history';
-  function getHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { return []; } }
-  function saveToHistory(dados, moduleType) {
-    const history = getHistory();
-    history.unshift({ id: Date.now(), tipo: moduleType, nome: dados.nome || dados['NOME'] || 'Sem nome', placa: dados.placa || dados['PLACA'] || 'Sem placa', dataHora: new Date().toISOString() });
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
-    renderHistoryUI();
-  }
-  function renderHistoryUI() {
-    const history = getHistory(); const now = new Date().getTime(); const ms24h = 24 * 60 * 60 * 1000;
-    const total = history.length;
-    const crlvs = history.filter(h => h.tipo === 'crlv' || h.tipo === 'crlv-verde').length;
-    const cnhs = history.filter(h => h.tipo === 'cnh-nova' || h.tipo === 'cnh-antiga').length;
-    const last24h = history.filter(h => now - new Date(h.dataHora).getTime() <= ms24h).length;
-    if(document.getElementById('stat-crlvs')) document.getElementById('stat-crlvs').innerText = crlvs;
-    if(document.getElementById('stat-cnh')) document.getElementById('stat-cnh').innerText = cnhs;
-    if(document.getElementById('stat-24h')) document.getElementById('stat-24h').innerText = last24h;
-    if(document.getElementById('stat-total')) document.getElementById('stat-total').innerText = total;
-    
-    const listEl = document.getElementById('history-list');
-    if (listEl) {
-      if (history.length === 0) listEl.innerHTML = '<p class="history-empty">As fichas geradas aparecerão aqui.</p>';
-      else listEl.innerHTML = history.slice(0, 3).map(item => `<div style="border-bottom: 1px solid rgba(255,255,255,0.1); padding: 8px 0; font-size: 12px;"><div style="color: #fff; font-weight: bold;">${escapeHtml(item.nome)}</div><div style="color: #aaa; display: flex; justify-content: space-between;"><span>${escapeHtml(item.placa)}</span><span>${new Date(item.dataHora).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span></div></div>`).join('');
-    }
-    const fullListEl = document.getElementById('full-history-list');
-    if (fullListEl) {
-      if (history.length === 0) fullListEl.innerHTML = '<p style="padding: 20px; text-align: center; color: #aaa;">Nenhum histórico encontrado.</p>';
-      else fullListEl.innerHTML = history.map(item => `<div style="border-bottom: 1px solid #333; padding: 12px 0; display: flex; justify-content: space-between; align-items: center;"><div><strong style="display:block; color:#fff; font-size: 14px;">${escapeHtml(item.nome)}</strong><span style="color: #aaa; font-size: 12px;">${escapeHtml(item.placa)} • ${item.tipo.toUpperCase()}</span></div><span style="color: #666; font-size: 11px;">${new Date(item.dataHora).toLocaleString('pt-BR')}</span></div>`).join('');
-    }
-  }
-
-  const btnHistoryOpen = document.getElementById('history-open');
-  const btnHistoryClose = document.getElementById('history-close');
-  const dialogHistory = document.getElementById('history-dialog');
-  if (btnHistoryOpen && dialogHistory) btnHistoryOpen.addEventListener('click', () => dialogHistory.showModal());
-  if (btnHistoryClose && dialogHistory) btnHistoryClose.addEventListener('click', () => dialogHistory.close());
-
-  const btnDeleteOpen = document.getElementById('history-delete-open');
-  const btnDeletePanel = document.getElementById('history-delete-panel');
-  const btnDeleteCancel = document.getElementById('history-delete-cancel');
-  const btnDeleteConfirm = document.getElementById('history-delete-confirm');
-  if (btnDeleteOpen && btnDeletePanel) {
-    if (getHistory().length > 0) btnDeleteOpen.hidden = false;
-    btnDeleteOpen.addEventListener('click', () => { btnDeletePanel.hidden = false; btnDeleteOpen.hidden = true; });
-    btnDeleteCancel.addEventListener('click', () => { btnDeletePanel.hidden = true; btnDeleteOpen.hidden = false; });
-    btnDeleteConfirm.addEventListener('click', () => { localStorage.removeItem(HISTORY_KEY); renderHistoryUI(); btnDeletePanel.hidden = true; btnDeleteOpen.hidden = true; dialogHistory.close(); });
-  }
-  renderHistoryUI();
-
-  const form = document.querySelector('#generator-form');
-  const message = document.querySelector('#form-message');
-  const dateInput = document.querySelector('#issue-date');
-  const exerciseInput = document.querySelector('#exercise');
-  if (form) {
-    const now = new Date();
-    exerciseInput.value = now.getFullYear().toString();
-    dateInput.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); 
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      message.textContent = 'Gerando PDF...';
-      const consultaTexto = document.querySelector('#consultation').value;
-      const exercicio = exerciseInput.value.trim();
-      const dataEmissao = new Date(`${dateInput.value}T12:00:00`).toLocaleDateString('pt-BR');
-      
-      const lotacaoManual = document.querySelector('#lotacao') ? document.querySelector('#lotacao').value.trim() : '';
-      const crvManual = document.querySelector('#numero-crv-manual') ? document.querySelector('#numero-crv-manual').value.trim() : '';
-      const motorManual = document.querySelector('#motor-manual') ? document.querySelector('#motor-manual').value.trim() : '';
-      const carroceriaManual = document.querySelector('#carroceria-manual') ? document.querySelector('#carroceria-manual').value.trim() : '';
-
-      if (!consultaTexto.trim()) { message.textContent = 'Cole a consulta.'; return; }
-      
-      const dados = extrairDadosConsulta(consultaTexto);
-      
-      if (lotacaoManual) dados['LOTAÇÃO'] = lotacaoManual;
-      if (crvManual) dados['NUMERO_CRV_MANUAL'] = crvManual;
-      if (motorManual) dados['MOTOR'] = motorManual.toUpperCase();
-      if (carroceriaManual) dados['CARROCERIA'] = carroceriaManual.toUpperCase();
-
-      const pdfBlob = await gerarPdfCrlv(dados, exercicio, dataEmissao);
-      if (pdfBlob) {
-        const url = URL.createObjectURL(pdfBlob);
-        window.open(url, '_blank');
-        message.textContent = 'Documento gerado!';
-        setTimeout(() => URL.revokeObjectURL(url), 120000);
-        saveToHistory(dados, currentModule);
-      }
-    });
-  }
-
-  const crlvVerdeForm = document.querySelector('#crlv-verde-form');
-  if (crlvVerdeForm) {
-    crlvVerdeForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const messageEl = document.querySelector('#crlv-verde-message');
-      messageEl.textContent = 'Gerando CRLV Verde...';
-      
-      const consultaTexto = document.querySelector('#consultation-verde').value;
-      const exercicio = document.querySelector('#exercise-verde').value.trim();
-      const dataEmissao = new Date(`${document.querySelector('#issue-date-verde').value}T12:00:00`).toLocaleDateString('pt-BR');
-      
-      const lotacaoManual = document.querySelector('#lotacao-verde').value.trim();
-      const crvManual = document.querySelector('#numero-crv-verde').value.trim();
-      const motorManual = document.querySelector('#motor-verde').value.trim();
-      const carroceriaManual = document.querySelector('#carroceria-verde').value.trim();
-
-      if (!consultaTexto.trim()) { messageEl.textContent = 'Cole a consulta.'; return; }
-
-      const dados = extrairDadosConsulta(consultaTexto);
-      
-      if (lotacaoManual) dados['LOTAÇÃO'] = lotacaoManual;
-      if (crvManual) dados['NUMERO_CRV_MANUAL'] = crvManual;
-      if (motorManual) dados['MOTOR'] = motorManual.toUpperCase();
-      if (carroceriaManual) dados['CARROCERIA'] = carroceriaManual.toUpperCase();
-
-      const pdfBlob = await gerarPdfCrlvVerde(dados, exercicio, dataEmissao);
-      
-      if (pdfBlob) {
-        const url = URL.createObjectURL(pdfBlob);
-        window.open(url, '_blank');
-        messageEl.textContent = 'CRLV Verde gerado!';
-        setTimeout(() => URL.revokeObjectURL(url), 120000);
-        saveToHistory(dados, 'crlv-verde');
-      }
-    });
-  }
-
-  const dpvatForm = document.querySelector('#dpvat-form');
-  if (dpvatForm) {
-    dpvatForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const messageEl = document.querySelector('#dpvat-message');
-      messageEl.textContent = 'Gerando DPVAT...';
-      
-      const consultaTexto = document.querySelector('#consultation-dpvat').value;
-      const exercicio = document.querySelector('#exercise-dpvat').value.trim();
-      const dataEmissao = new Date(`${document.querySelector('#issue-date-dpvat').value}T12:00:00`).toLocaleDateString('pt-BR');
-      const catTarif = document.querySelector('#cat-tarif-dpvat').value.trim();
-
-      if (!consultaTexto.trim()) { messageEl.textContent = 'Cole a consulta.'; return; }
-
-      const dados = extrairDadosConsulta(consultaTexto);
-      const pdfBlob = await gerarPdfDpvat(dados, exercicio, dataEmissao, catTarif);
-      
-      if (pdfBlob) {
-        const url = URL.createObjectURL(pdfBlob);
-        window.open(url, '_blank');
-        messageEl.textContent = 'DPVAT gerado!';
-        setTimeout(() => URL.revokeObjectURL(url), 120000);
-        saveToHistory(dados, 'dpvat');
-      }
-    });
-  }
-
-  const atpveForm = document.querySelector('#atpve-form');
-  if (atpveForm) atpveForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const messageEl = document.querySelector('#atpve-message');
-    messageEl.textContent = 'Gerando ATPV-e...';
-    const sellerConsultation = document.querySelector('#seller-consultation').value.trim();
-    const dadosVendedor = extrairDadosConsulta(sellerConsultation);
-    const emailVendedorForm = document.querySelector('#seller-email-form').value.trim();
-    if (!dadosVendedor['E-MAIL'] && !dadosVendedor['EMAIL'] && emailVendedorForm) dadosVendedor['E-MAIL'] = emailVendedorForm;
-    
-    const isBlank = document.querySelector('#gerar-atpve-branco').checked;
-    let dadosComprador = {
-      nome: document.querySelector('#buyer-name').value, cpf: document.querySelector('#buyer-cpf').value, email: document.querySelector('#buyer-email').value, cidade: document.querySelector('#buyer-city-state').value, uf: document.querySelector('#buyer-state').value, endereco: document.querySelector('#buyer-street-number').value, bairro: document.querySelector('#buyer-district').value, quilometragem: document.querySelector('#vehicle-mileage').value, valor: document.querySelector('#vehicle-value').value, assinaturaGov: document.querySelector('#seller-gov-signature').checked
-    };
-
-    if (!isBlank) {
-      if (!sellerConsultation || !dadosComprador.nome) { messageEl.textContent = 'Preencha a consulta e os dados do comprador.'; return; }
-      if (dadosComprador.cpf.length !== 11) { alert("Atenção: O CPF do comprador deve ter exatamente 11 dígitos."); messageEl.textContent = 'CPF inválido. Digite os 11 números.'; return; }
-    }
-
-    const pdfBlob = await gerarPdfAtpve(dadosVendedor, dadosComprador);
-    if (pdfBlob) {
-      const url = URL.createObjectURL(pdfBlob);
-      window.open(url, '_blank');
-      messageEl.textContent = 'ATPV-e gerado!';
-      setTimeout(() => URL.revokeObjectURL(url), 120000);
-      saveToHistory({ nome: dadosComprador.nome || dadosVendedor['NOME'], placa: dadosVendedor['PLACA'] }, 'atpve');
-    }
-  });
-})();
+      if (dadosComprador.assinatura
