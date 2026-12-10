@@ -257,7 +257,7 @@
 
       // --- COORDENADAS DO DUT ---
       desenhar(dados['RENAVAM'], 240, 207); 
-      desenhar(nomeCompleto, 290, 250); 
+      desenhar(nomeCompleto, 100, 252); 
       desenharCpfCnpj(dados['CPF/CNPJ'], 290, 342); // Usa o helper com size 14
       desenhar(dados['PLACA'], 500, 342); 
       desenhar(dados['CHASSI'], 380, 438); 
