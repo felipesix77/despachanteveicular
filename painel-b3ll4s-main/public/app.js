@@ -480,14 +480,4 @@
       desenhar(dataEmissao, 135, 469);
 
       const params = new URLSearchParams({
-        tipo: 'atpve', placa: dadosVendedor['PLACA'] || '', renavam: dadosVendedor['RENAVAM'] || '', marcaModelo: dadosVendedor['MARCA/MODELO'] || '', chassi: dadosVendedor['CHASSI'] || '', vendedorNome: dadosVendedor['NOME'] || '', vendedorCpf: dadosVendedor['CPF/CNPJ'] || '', vendedorEmail: dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '', compradorNome: dadosComprador.nome || '', compradorCpf: dadosComprador.cpf || '', compradorEmail: dadosComprador.email || '', compradorEndereco: `${dadosComprador.endereco}, ${dadosComprador.bairro}`.trim(), valor: dadosComprador.valor || '', dataEmissao: dataEmissao, numeroAtpve: numeroAtpve, hodometro: dadosComprador.quilometragem || ''
-      });
-      const urlDetalhes = `${window.location.origin}/detalhes.html?${params.toString()}`;
-      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(urlDetalhes)}`;
-      const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer());
-      const qrImage = await pdfDoc.embedPng(qrImageBytes);
-
-      page.drawRectangle({ x: 168, y: 650, width: 100, height: 100, color: rgb(1, 1, 1) });
-      page.drawImage(qrImage, { x: 168, y: 650, width: 100, height: 100 });
-
-      if (dadosComprador.assinatura
+        tipo: 'atpve', placa: dadosVendedor['PLACA'] || '', renavam: dadosVendedor['RENAVAM'] || '', marcaModelo: dadosVendedor['MARCA/MODELO'] || '', chassi: dadosVendedor['CHASSI'] || '', vendedorNome: dadosVendedor['NOME']
