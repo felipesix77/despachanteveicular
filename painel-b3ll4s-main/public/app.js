@@ -361,8 +361,8 @@
       
       desenhar(dados['COR'], 483, 603); 
       
-      desenhar(`${localEmplacamento}`, 110, 785); 
-      desenhar(`${dataEmissao}`, 490, 785);       
+      desenhar(`${localEmplacamento}`, 100, 785); 
+      desenhar(`${dataEmissao}`, 480, 785);       
 
       const pdfBytesFinal = await pdfFinal.save(); return new Blob([pdfBytesFinal], { type: 'application/pdf' });
     } catch (error) { console.error(error); alert("Erro ao gerar PDF DUT: " + error.message); return null; }
