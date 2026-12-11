@@ -288,16 +288,48 @@
       page.drawImage(img, { x: xOffset, y: yOffset, width: width, height: height });
       
       const font = await pdfFinal.embedFont(StandardFonts.Helvetica);
-      // ALTERADO PARA size 14 para ficar bem visível
-      const desenhar = (texto, baseX, baseY, size = 14) => { if(!texto || texto === 'SEM INFORMAÇÃO') return; const pdfLibY = img.height - baseY; const finalX = xOffset + (baseX * scale); const finalY = yOffset + (pdfLibY * scale); page.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) }); };
       
-      const desenharCpfCnpj = (texto, baseX, baseY, size = 14) => { if (!texto) return; desenhar(texto, baseX, baseY, size); };
+      const desenhar = (texto, baseX, baseY, size = 14) => { 
+        if(!texto || texto === 'SEM INFORMAÇÃO') return; 
+        const pdfLibY = img.height - baseY; 
+        const finalX = xOffset + (baseX * scale); 
+        const finalY = yOffset + (pdfLibY * scale); 
+        page.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) }); 
+      };
+
+      const desenharCpfCnpj = (texto, baseX, baseY, size = 14) => { 
+        if (!texto) return; 
+        desenhar(texto, baseX, baseY, size); 
+      };
+
+      // Função para quebrar linha no texto longo (Endereço)
+      const desenharQuebrado = (texto, baseX, baseY, maxWidth, size = 14) => {
+        if (!texto) return baseY;
+        const palavras = String(texto).toUpperCase().split(' ');
+        let linha = '';
+        let yAtual = baseY;
+
+        palavras.forEach((palavra, index) => {
+          const teste = linha ? `${linha} ${palavra}` : palavra;
+          const larguraTeste = font.widthOfTextAtSize(teste, size) / scale;
+
+          if (larguraTeste > maxWidth && index > 0) {
+            desenhar(linha, baseX, yAtual, size);
+            linha = palavra;
+            yAtual += 15; // Desce 15 pontos na imagem para a próxima linha
+          } else {
+            linha = teste;
+          }
+        });
+        if (linha) desenhar(linha, baseX, yAtual, size);
+        return yAtual;
+      };
       
       const localEmplacamento = dados['MUNICIPIO'] || '';
 
       desenhar(dados['RENAVAM'], 280, 207); 
-      desenhar(dados['NOME'], 130, 235); 
-      desenhar(dados['ENDERECO'], 130, 260);
+      desenharQuebrado(dados['NOME'], 130, 235, 350); 
+      desenharQuebrado(dados['ENDERECO'], 130, 260, 350); // <-- AQUI QUEBRA A LINHA SE O ENDEREÇO FOR LONGO
       desenharCpfCnpj(dados['CPF/CNPJ'], 260, 342); 
       desenhar(dados['PLACA'], 510, 342); 
       desenhar(dados['CHASSI'], 400, 438); 
