@@ -351,8 +351,8 @@
       desenhar(dados['MARCA/MODELO'], 110, 555); 
       
       // ALTERAÇÃO: Anos separados
-      desenhar(dados['ANO - FABRICAÇÃO'], 470, 555); 
-      desenhar(dados['ANO - MODELO'], 530, 555); 
+      desenhar(dados['ANO - FABRICAÇÃO'], 488, 555); 
+      desenhar(dados['ANO - MODELO'], 533, 555); 
       
       desenhar(dados['CAP/POT/CIL'], 115, 603); 
       
