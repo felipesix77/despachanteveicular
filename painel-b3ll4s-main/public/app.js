@@ -316,7 +316,7 @@
           if (larguraTeste > maxWidth && index > 0) {
             desenhar(linha, baseX, yAtual, size);
             linha = palavra;
-            yAtual += 15; // Desce 15 pontos na imagem para a próxima linha
+            yAtual += 25; // <-- ÚNICA ALTERAÇÃO FEITA AQUI: de 15 para 25 para dar mais espaço entre as linhas
           } else {
             linha = teste;
           }
