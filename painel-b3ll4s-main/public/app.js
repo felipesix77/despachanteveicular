@@ -141,6 +141,18 @@
       const texto = document.getElementById('consultation-dut').value;
       const dados = extrairDadosConsulta(texto);
       
+      // Tratamento especial para o LOCAL sem dois pontos
+      if (!dados['LOCAL'] && !dados['LOCAL DE EMPLACAMENTO']) {
+        const linhas = texto.split(/\r?\n/);
+        for (const linha of linhas) {
+          const limpa = linha.replace(/[•*]/g, '').trim();
+          if (limpa.toUpperCase().startsWith('LOCAL ')) {
+            dados['LOCAL'] = limpa.substring(6).trim(); // Remove a palavra "LOCAL " e pega o resto
+            break;
+          }
+        }
+      }
+      
       document.getElementById('dut-renavam').value = dados['RENAVAM'] || '';
       document.getElementById('dut-nome').value = dados['NOME'] || '';
       document.getElementById('dut-endereco').value = dados['ENDERECO'] || dados['ENDEREÇO'] || '';
@@ -156,7 +168,6 @@
       document.getElementById('dut-categoria').value = dados['CATEGORIA'] || 'PARTICULAR';
       document.getElementById('dut-cor').value = dados['COR'] || dados['COR PREDOMINANTE'] || '';
       
-      // CORRIGIDO: Puxa a chave LOCAL primeiro
       document.getElementById('dut-local').value = dados['LOCAL'] || dados['LOCAL DE EMPLACAMENTO'] || dados['MUNICIPIO'] || '';
       
       document.getElementById('dut-message').textContent = 'Campos preenchidos!';
@@ -318,7 +329,7 @@
           if (larguraTeste > maxWidth && index > 0) {
             desenhar(linha, baseX, yAtual, size);
             linha = palavra;
-            yAtual += 18; 
+            yAtual += 18; // <-- ALTERAÇÃO: de 25 para 18
           } else {
             linha = teste;
           }
@@ -327,7 +338,6 @@
         return yAtual;
       };
       
-      // CORRIGIDO: Puxa a chave LOCAL primeiro
       const localEmplacamento = dados['LOCAL'] || dados['LOCAL DE EMPLACAMENTO'] || dados['MUNICIPIO'] || '';
 
       desenhar(dados['RENAVAM'], 250, 207); 
@@ -340,11 +350,13 @@
       desenhar(dados['COMBUSTIVEL'], 485, 510); 
       desenhar(dados['MARCA/MODELO'], 110, 555); 
       
+      // ALTERAÇÃO: Anos separados
       desenhar(dados['ANO - FABRICAÇÃO'], 450, 538); 
       desenhar(dados['ANO - MODELO'], 510, 538); 
       
       desenhar(dados['CAP/POT/CIL'], 115, 603); 
       
+      // ALTERAÇÃO: Categoria no tamanho 12
       desenhar(dados['CATEGORIA'], 310, 603, 12); 
       
       desenhar(dados['COR'], 483, 603); 
@@ -487,9 +499,7 @@
         'CAP/POT/CIL': document.querySelector('#dut-cap-pot-cil').value,
         CATEGORIA: document.querySelector('#dut-categoria').value,
         COR: document.querySelector('#dut-cor').value,
-        
-        // CORRIGIDO: Envia o valor do LOCAL para a função gerar
-        LOCAL: document.querySelector('#dut-local').value
+        LOCAL: document.querySelector('#dut-local').value // <-- Envia o valor do LOCAL
       };
 
       const pdfBlob = await gerarPdfDut(dados, exercicio, dataEmissao);
