@@ -329,7 +329,7 @@
 
       desenhar(dados['RENAVAM'], 250, 207); 
       desenharQuebrado(dados['NOME'], 130, 255, 350); 
-      desenharQuebrado(dados['ENDERECO'], 130, 280, 350); // <-- AQUI QUEBRA A LINHA SE O ENDEREÇO FOR LONGO
+      desenharQuebrado(dados['ENDERECO'], 130, 285, 350); // <-- AQUI QUEBRA A LINHA SE O ENDEREÇO FOR LONGO
       desenharCpfCnpj(dados['CPF/CNPJ'], 260, 342); 
       desenhar(dados['PLACA'], 510, 342); 
       desenhar(dados['CHASSI'], 400, 438); 
