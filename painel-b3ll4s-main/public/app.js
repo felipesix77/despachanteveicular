@@ -288,13 +288,13 @@
       page.drawImage(img, { x: xOffset, y: yOffset, width: width, height: height });
       
       const font = await pdfFinal.embedFont(StandardFonts.Helvetica);
-      const desenhar = (texto, baseX, baseY, size = 10) => { if(!texto || texto === 'SEM INFORMAÇÃO') return; const pdfLibY = img.height - baseY; const finalX = xOffset + (baseX * scale); const finalY = yOffset + (pdfLibY * scale); page.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) }); };
+      // ALTERADO PARA size 14 para ficar bem visível
+      const desenhar = (texto, baseX, baseY, size = 14) => { if(!texto || texto === 'SEM INFORMAÇÃO') return; const pdfLibY = img.height - baseY; const finalX = xOffset + (baseX * scale); const finalY = yOffset + (pdfLibY * scale); page.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) }); };
       
-      const desenharCpfCnpj = (texto, baseX, baseY, size = 10) => { if (!texto) return; desenhar(texto, baseX, baseY, size); };
+      const desenharCpfCnpj = (texto, baseX, baseY, size = 14) => { if (!texto) return; desenhar(texto, baseX, baseY, size); };
       
       const localEmplacamento = dados['MUNICIPIO'] || '';
 
-      // COORDENADAS AJUSTADAS PARA NÃO VAZAR
       desenhar(dados['RENAVAM'], 280, 207); 
       desenhar(dados['NOME'], 130, 235); 
       desenhar(dados['ENDERECO'], 130, 260);
