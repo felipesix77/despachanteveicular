@@ -103,12 +103,32 @@
       <section class="intro"><h1>Emitir Recibo (DUT)</h1></section>
       <form id="dut-form" autocomplete="off">
         <section class="card">
-          <div class="card-heading"><div><h2>Dados da consulta</h2><p>Cole os dados da consulta.</p></div></div>
-          <label for="consultation-dut">Consulta completa</label>
-          <textarea id="consultation-dut" rows="7" style="resize:none !important"></textarea>
+          <div class="card-heading"><div><h2>Dados da consulta (Opcional)</h2><p>Cole a consulta e clique no botão abaixo.</p></div></div>
+          <textarea id="consultation-dut" rows="3" style="resize:none !important"></textarea>
+          <button type="button" id="autofill-dut" style="margin-top: 10px; padding: 10px; background: #1351b4; color: white; border: none; border-radius: 4px; cursor: pointer; width: 100%;">Preencher Campos Abaixo</button>
+        </section>
+
+        <section class="card">
+          <div class="card-heading"><div><h2>Dados Manuais</h2><p>Preencha os campos ou use o botão acima.</p></div></div>
           <div class="fields-grid dates-grid">
             <div class="field"><label for="exercise-dut">Exercício</label><input id="exercise-dut" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></div>
             <div class="field"><label for="issue-date-dut">Data de emissão</label><input id="issue-date-dut" type="date" min="1900-01-01" required></div>
+            
+            <div class="field"><label>RENAVAM</label><input id="dut-renavam"></div>
+            <div class="field"><label>NOME</label><input id="dut-nome"></div>
+            <div class="field" style="grid-column: span 2;"><label>ENDEREÇO</label><input id="dut-endereco"></div>
+            <div class="field"><label>CPF/CNPJ</label><input id="dut-cpf"></div>
+            <div class="field"><label>PLACA</label><input id="dut-placa"></div>
+            <div class="field"><label>CHASSI</label><input id="dut-chassi"></div>
+            <div class="field"><label>ESPÉCIE</label><input id="dut-especie"></div>
+            <div class="field"><label>COMBUSTÍVEL</label><input id="dut-combustivel"></div>
+            <div class="field"><label>MARCA/MODELO</label><input id="dut-marca-modelo"></div>
+            <div class="field"><label>ANO FAB</label><input id="dut-ano-fab"></div>
+            <div class="field"><label>ANO MOD</label><input id="dut-ano-mod"></div>
+            <div class="field"><label>CAP/POT/CIL</label><input id="dut-cap-pot-cil"></div>
+            <div class="field"><label>CATEGORIA</label><input id="dut-categoria" value="PARTICULAR"></div>
+            <div class="field"><label>COR PREDOMINANTE</label><input id="dut-cor"></div>
+            <div class="field"><label>LOCAL DE EMPLACAMENTO</label><input id="dut-local"></div>
           </div>
         </section>
         <div class="form-actions"><span id="dut-message" role="status"></span><button class="primary-button" type="submit"><span aria-hidden="true">↗</span> Gerar DUT</button></div>
@@ -116,6 +136,29 @@
     const now = new Date();
     document.querySelector('#exercise-dut').value = now.getFullYear().toString();
     document.querySelector('#issue-date-dut').value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); 
+
+    document.getElementById('autofill-dut').addEventListener('click', () => {
+      const texto = document.getElementById('consultation-dut').value;
+      const dados = extrairDadosConsulta(texto);
+      
+      document.getElementById('dut-renavam').value = dados['RENAVAM'] || '';
+      document.getElementById('dut-nome').value = dados['NOME'] || '';
+      document.getElementById('dut-endereco').value = dados['ENDERECO'] || dados['ENDEREÇO'] || '';
+      document.getElementById('dut-cpf').value = dados['CPF/CNPJ'] || dados['CPF'] || '';
+      document.getElementById('dut-placa').value = dados['PLACA'] || '';
+      document.getElementById('dut-chassi').value = dados['CHASSI'] || '';
+      document.getElementById('dut-especie').value = dados['ESPECIE'] || '';
+      document.getElementById('dut-combustivel').value = dados['COMBUSTIVEL'] || '';
+      document.getElementById('dut-marca-modelo').value = dados['MARCA/MODELO'] || '';
+      document.getElementById('dut-ano-fab').value = dados['ANO - FABRICAÇÃO'] || dados['ANO FAB'] || '';
+      document.getElementById('dut-ano-mod').value = dados['ANO - MODELO'] || dados['ANO MOD'] || '';
+      document.getElementById('dut-cap-pot-cil').value = dados['CAP/POT/CIL'] || '';
+      document.getElementById('dut-categoria').value = dados['CATEGORIA'] || 'PARTICULAR';
+      document.getElementById('dut-cor').value = dados['COR'] || dados['COR PREDOMINANTE'] || '';
+      document.getElementById('dut-local').value = dados['MUNICIPIO'] ? `${dados['MUNICIPIO']} / ${dados['ESTADO'] || ''}` : '';
+      
+      document.getElementById('dut-message').textContent = 'Campos preenchidos!';
+    });
   } else if (currentModule !== 'crlv') {
     document.querySelector('#main-content').innerHTML = `<section class="intro"><h1>${escapeHtml(modules[currentModule])}</h1></section><section class="card module-placeholder"><h2>Módulo em preparação</h2><p>Este módulo será configurado em uma etapa própria. O gerador de demonstração CRLV já está disponível.</p><a href="?mod=crlv">← Voltar ao módulo CRLV</a></section>`;
   }
@@ -245,36 +288,29 @@
       page.drawImage(img, { x: xOffset, y: yOffset, width: width, height: height });
       
       const font = await pdfFinal.embedFont(StandardFonts.Helvetica);
-      const desenhar = (texto, baseX, baseY, size = 14) => { if(!texto || texto === 'SEM INFORMAÇÃO') return; const pdfLibY = img.height - baseY; const finalX = xOffset + (baseX * scale); const finalY = yOffset + (pdfLibY * scale); page.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) }); };
+      const desenhar = (texto, baseX, baseY, size = 10) => { if(!texto || texto === 'SEM INFORMAÇÃO') return; const pdfLibY = img.height - baseY; const finalX = xOffset + (baseX * scale); const finalY = yOffset + (pdfLibY * scale); page.drawText(String(texto).toUpperCase(), { x: finalX, y: finalY, size: size, font, color: rgb(0, 0, 0) }); };
       
-      // --- HELPER DO CPF/CNPJ (igual ao CRLV Verde) ---
-      const desenharCpfCnpj = (texto, baseX, baseY, size = 14) => { if (!texto) return; desenhar(texto, baseX, baseY, size); };
+      const desenharCpfCnpj = (texto, baseX, baseY, size = 10) => { if (!texto) return; desenhar(texto, baseX, baseY, size); };
       
-      let marca = dados['MARCA'] || ''; let modelo = dados['MODELO'] || '';
-      if (!marca && !modelo && dados['MARCA/MODELO']) { const partes = dados['MARCA/MODELO'].split('/'); marca = partes[0].trim(); modelo = partes[1] ? partes[1].trim() : ''; }
-      
-      const localEmplacamento = dados['MUNICIPIO'] ? `${dados['MUNICIPIO']} / ${dados['ESTADO'] || ''}` : '';
-      const categoria = dados['CATEGORIA'] || 'PARTICULAR';
+      const localEmplacamento = dados['MUNICIPIO'] || '';
 
-      // --- DADOS DO DUT (COORDENADAS AJUSTADAS) ---
-      desenhar(dados['RENAVAM'], 240, 207); 
-      desenhar(dados['NOME'], 95, 252); 
-      desenhar(dados['ENDERECO'], 95, 280); // NOVO CAMPO: Endereço
-      desenharCpfCnpj(dados['CPF/CNPJ'], 290, 342); 
-      desenhar(dados['PLACA'], 500, 342); 
-      desenhar(dados['CHASSI'], 380, 438); 
-      desenhar(dados['ESPECIE'], 260, 488); 
-      desenhar(dados['COMBUSTIVEL'], 500, 488); 
-      desenhar(`${marca} ${modelo}`.trim() || dados['MARCA/MODELO'], 250, 538); 
-      desenhar(dados['ANO - FABRICAÇÃO'], 430, 538); // Separado
-      desenhar(dados['ANO - MODELO'], 520, 538);    // Separado
-      desenhar(`${dados['POTENCIA'] || ''} / ${dados['CILINDRADAS'] || ''}`, 180, 580); 
-      desenhar(categoria, 350, 580); // Categoria dinâmica
-      desenhar(dados['COR'], 490, 580); 
+      // COORDENADAS AJUSTADAS PARA NÃO VAZAR
+      desenhar(dados['RENAVAM'], 280, 207); 
+      desenhar(dados['NOME'], 130, 235); 
+      desenhar(dados['ENDERECO'], 130, 260);
+      desenharCpfCnpj(dados['CPF/CNPJ'], 260, 342); 
+      desenhar(dados['PLACA'], 510, 342); 
+      desenhar(dados['CHASSI'], 400, 438); 
+      desenhar(dados['ESPECIE'], 240, 488); 
+      desenhar(dados['COMBUSTIVEL'], 510, 488); 
+      desenhar(dados['MARCA/MODELO'], 250, 538); 
+      desenhar(`${dados['ANO - FABRICAÇÃO']} / ${dados['ANO - MODELO']}`, 450, 538); 
+      desenhar(dados['CAP/POT/CIL'], 170, 580); 
+      desenhar(dados['CATEGORIA'], 350, 580);
+      desenhar(dados['COR'], 500, 580); 
       
-      // --- LOCAL E DATA SEPARADOS ---
-      desenhar(localEmplacamento, 350, 700); // LOCAL 
-      desenhar(dataEmissao, 650, 700);       // DATA
+      desenhar(`${localEmplacamento}`, 350, 765); 
+      desenhar(`${dataEmissao}`, 500, 765);       
 
       const pdfBytesFinal = await pdfFinal.save(); return new Blob([pdfBytesFinal], { type: 'application/pdf' });
     } catch (error) { console.error(error); alert("Erro ao gerar PDF DUT: " + error.message); return null; }
@@ -288,9 +324,9 @@
       const font = await pdfDoc.embedFont(StandardFonts.CourierBold); const sigFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
       const desenhar = (texto, x, y, size = 10, customFont = font) => { if(!texto || texto === 'SEM INFORMAÇÃO') return; page.drawText(String(texto), { x, y, size, font: customFont, color: rgb(0, 0, 0) }); };
       const numeroCrv = gerarNumeroCrv(); const numeroAtpve = gerarNumeroAleatorio(); const codigoSegurancaCrv = gerarNumeroAleatorio(); const dataEmissao = new Date().toLocaleDateString('pt-BR');
-      desenhar(dadosVendedor['RENAVAM'], 8, 731); desenhar(dadosVendedor['PLACA'], 8, 692); desenhar(dadosVendedor['ANO - FABRICAÇÃO'], 8, 654); desenhar(dadosVendedor['ANO - MODELO'], 80, 655); desenhar(dadosVendedor['MARCA/MODELO'], 8, 615); desenhar(dadosVendedor['COR'], 8, 542); desenhar(dadosVendedor['CHASSI'], 135, 542); desenhar(dadosVendedor['NOME'], 317, 751); desenhar(dadosVendedor['CPF/CNPJ'], 317, 710); desenhar(dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '', 442, 710); desenhar(dadosVendedor['MUNICIPIO'], 317, 674); desenhar(dadosVendedor['ESTADO'], 549, 675);
+      desenhar(dadosVendedor['RENAVAM'], 8, 731); desenhar(dadosVendedor['PLACA'], 8, 692); desenhar(dadosVendedor['ANO - FABRICAÇÃO'] || dadosVendedor['ANO FAB'], 8, 654); desenhar(dadosVendedor['ANO - MODELO'] || dadosVendedor['ANO MOD'], 80, 655); desenhar(dadosVendedor['MARCA/MODELO'], 8, 615); desenhar(dadosVendedor['COR'] || dadosVendedor['COR PREDOMINANTE'], 8, 542); desenhar(dadosVendedor['CHASSI'], 135, 542); desenhar(dadosVendedor['NOME'], 317, 751); desenhar(dadosVendedor['CPF/CNPJ'] || dadosVendedor['CPF'], 317, 710); desenhar(dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '', 442, 710); desenhar(dadosVendedor['MUNICIPIO'], 317, 674); desenhar(dadosVendedor['ESTADO'], 549, 675);
       desenhar(dadosComprador.nome, 8, 369); desenhar(dadosComprador.cpf, 7, 338); desenhar(dadosComprador.email, 128, 338); desenhar(dadosComprador.cidade, 8, 299); desenhar(dadosComprador.uf, 234, 299); const enderecoCompleto = `${dadosComprador.endereco}, ${dadosComprador.bairro}`.trim(); desenhar(enderecoCompleto, 8, 264); desenhar(dadosComprador.quilometragem, 8, 433); desenhar(dadosComprador.valor, 406, 630); desenhar(numeroCrv, 8, 506); desenhar(codigoSegurancaCrv, 135, 506); desenhar(numeroAtpve, 8, 469); desenhar(dataEmissao, 135, 469);
-      const params = new URLSearchParams({ tipo: 'atpve', placa: dadosVendedor['PLACA'] || '', renavam: dadosVendedor['RENAVAM'] || '', marcaModelo: dadosVendedor['MARCA/MODELO'] || '', chassi: dadosVendedor['CHASSI'] || '', vendedorNome: dadosVendedor['NOME'] || '', vendedorCpf: dadosVendedor['CPF/CNPJ'] || '', vendedorEmail: dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '', compradorNome: dadosComprador.nome || '', compradorCpf: dadosComprador.cpf || '', compradorEmail: dadosComprador.email || '', compradorEndereco: `${dadosComprador.endereco}, ${dadosComprador.bairro}`.trim(), valor: dadosComprador.valor || '', dataEmissao: dataEmissao, numeroAtpve: numeroAtpve, hodometro: dadosComprador.quilometragem || '' });
+      const params = new URLSearchParams({ tipo: 'atpve', placa: dadosVendedor['PLACA'] || '', renavam: dadosVendedor['RENAVAM'] || '', marcaModelo: dadosVendedor['MARCA/MODELO'] || '', chassi: dadosVendedor['CHASSI'] || '', vendedorNome: dadosVendedor['NOME'] || '', vendedorCpf: dadosVendedor['CPF/CNPJ'] || dadosVendedor['CPF'] || '', vendedorEmail: dadosVendedor['E-MAIL'] || dadosVendedor['EMAIL'] || '', compradorNome: dadosComprador.nome || '', compradorCpf: dadosComprador.cpf || '', compradorEmail: dadosComprador.email || '', compradorEndereco: `${dadosComprador.endereco}, ${dadosComprador.bairro}`.trim(), valor: dadosComprador.valor || '', dataEmissao: dataEmissao, numeroAtpve: numeroAtpve, hodometro: dadosComprador.quilometragem || '' });
       const urlDetalhes = `${window.location.origin}/detalhes.html?${params.toString()}`;
       const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(urlDetalhes)}`;
       const qrImageBytes = await fetch(qrApiUrl).then(res => res.arrayBuffer()); const qrImage = await pdfDoc.embedPng(qrImageBytes);
@@ -393,10 +429,27 @@
   if (dutForm) {
     dutForm.addEventListener('submit', async (event) => {
       event.preventDefault(); const messageEl = document.querySelector('#dut-message'); messageEl.textContent = 'Gerando DUT...';
-      const consultaTexto = document.querySelector('#consultation-dut').value; const exercicio = document.querySelector('#exercise-dut').value.trim();
+      const exercicio = document.querySelector('#exercise-dut').value.trim();
       const dataEmissao = new Date(`${document.querySelector('#issue-date-dut').value}T12:00:00`).toLocaleDateString('pt-BR');
-      if (!consultaTexto.trim()) { messageEl.textContent = 'Cole a consulta.'; return; }
-      const dados = extrairDadosConsulta(consultaTexto);
+      
+      const dados = {
+        RENAVAM: document.querySelector('#dut-renavam').value,
+        NOME: document.querySelector('#dut-nome').value,
+        ENDERECO: document.querySelector('#dut-endereco').value,
+        'CPF/CNPJ': document.querySelector('#dut-cpf').value,
+        PLACA: document.querySelector('#dut-placa').value,
+        CHASSI: document.querySelector('#dut-chassi').value,
+        ESPECIE: document.querySelector('#dut-especie').value,
+        COMBUSTIVEL: document.querySelector('#dut-combustivel').value,
+        'MARCA/MODELO': document.querySelector('#dut-marca-modelo').value,
+        'ANO - FABRICAÇÃO': document.querySelector('#dut-ano-fab').value,
+        'ANO - MODELO': document.querySelector('#dut-ano-mod').value,
+        'CAP/POT/CIL': document.querySelector('#dut-cap-pot-cil').value,
+        CATEGORIA: document.querySelector('#dut-categoria').value,
+        COR: document.querySelector('#dut-cor').value,
+        MUNICIPIO: document.querySelector('#dut-local').value
+      };
+
       const pdfBlob = await gerarPdfDut(dados, exercicio, dataEmissao);
       if (pdfBlob) { const url = URL.createObjectURL(pdfBlob); window.open(url, '_blank'); messageEl.textContent = 'DUT gerado!'; setTimeout(() => URL.revokeObjectURL(url), 120000); saveToHistory(dados, 'dut'); }
     });
