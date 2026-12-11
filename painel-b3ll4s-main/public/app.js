@@ -327,7 +327,7 @@
       
       const localEmplacamento = dados['MUNICIPIO'] || '';
 
-      desenhar(dados['RENAVAM'], 280, 207); 
+      desenhar(dados['RENAVAM'], 250, 207); 
       desenharQuebrado(dados['NOME'], 130, 235, 350); 
       desenharQuebrado(dados['ENDERECO'], 130, 260, 350); // <-- AQUI QUEBRA A LINHA SE O ENDEREÇO FOR LONGO
       desenharCpfCnpj(dados['CPF/CNPJ'], 260, 342); 
