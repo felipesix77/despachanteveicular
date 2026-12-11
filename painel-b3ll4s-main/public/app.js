@@ -155,7 +155,9 @@
       document.getElementById('dut-cap-pot-cil').value = dados['CAP/POT/CIL'] || '';
       document.getElementById('dut-categoria').value = dados['CATEGORIA'] || 'PARTICULAR';
       document.getElementById('dut-cor').value = dados['COR'] || dados['COR PREDOMINANTE'] || '';
-      document.getElementById('dut-local').value = dados['MUNICIPIO'] ? `${dados['MUNICIPIO']} / ${dados['ESTADO'] || ''}` : '';
+      
+      // CORRIGIDO: Puxa a chave LOCAL primeiro
+      document.getElementById('dut-local').value = dados['LOCAL'] || dados['LOCAL DE EMPLACAMENTO'] || dados['MUNICIPIO'] || '';
       
       document.getElementById('dut-message').textContent = 'Campos preenchidos!';
     });
@@ -316,7 +318,7 @@
           if (larguraTeste > maxWidth && index > 0) {
             desenhar(linha, baseX, yAtual, size);
             linha = palavra;
-            yAtual += 18; // <-- ALTERAÇÃO ANTERIOR: de 25 para 18
+            yAtual += 18; 
           } else {
             linha = teste;
           }
@@ -325,7 +327,8 @@
         return yAtual;
       };
       
-      const localEmplacamento = dados['MUNICIPIO'] || '';
+      // CORRIGIDO: Puxa a chave LOCAL primeiro
+      const localEmplacamento = dados['LOCAL'] || dados['LOCAL DE EMPLACAMENTO'] || dados['MUNICIPIO'] || '';
 
       desenhar(dados['RENAVAM'], 250, 207); 
       desenharQuebrado(dados['NOME'], 130, 255, 350); 
@@ -337,13 +340,11 @@
       desenhar(dados['COMBUSTIVEL'], 485, 510); 
       desenhar(dados['MARCA/MODELO'], 110, 555); 
       
-      // ALTERAÇÃO AQUI: Separei os anos para não ficarem juntos com a barra "/"
       desenhar(dados['ANO - FABRICAÇÃO'], 450, 538); 
       desenhar(dados['ANO - MODELO'], 510, 538); 
       
       desenhar(dados['CAP/POT/CIL'], 115, 603); 
       
-      // ALTERAÇÃO AQUI: Aumentado para o tamanho 12 para ficar no tamanho ideal
       desenhar(dados['CATEGORIA'], 310, 603, 12); 
       
       desenhar(dados['COR'], 483, 603); 
@@ -486,7 +487,9 @@
         'CAP/POT/CIL': document.querySelector('#dut-cap-pot-cil').value,
         CATEGORIA: document.querySelector('#dut-categoria').value,
         COR: document.querySelector('#dut-cor').value,
-        MUNICIPIO: document.querySelector('#dut-local').value
+        
+        // CORRIGIDO: Envia o valor do LOCAL para a função gerar
+        LOCAL: document.querySelector('#dut-local').value
       };
 
       const pdfBlob = await gerarPdfDut(dados, exercicio, dataEmissao);
