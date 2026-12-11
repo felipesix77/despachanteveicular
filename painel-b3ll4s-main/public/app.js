@@ -361,7 +361,7 @@
       
       desenhar(dados['COR'], 483, 603); 
       
-      desenhar(`${localEmplacamento}`, 350, 765); 
+      desenhar(`${localEmplacamento}`, 115, 785); 
       desenhar(`${dataEmissao}`, 500, 765);       
 
       const pdfBytesFinal = await pdfFinal.save(); return new Blob([pdfBytesFinal], { type: 'application/pdf' });
