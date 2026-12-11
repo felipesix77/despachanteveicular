@@ -250,23 +250,26 @@
       // --- HELPER DO CPF/CNPJ (igual ao CRLV Verde) ---
       const desenharCpfCnpj = (texto, baseX, baseY, size = 14) => { if (!texto) return; desenhar(texto, baseX, baseY, size); };
       
-      const nomeCompleto = dados['NOME'] || '';
-      const localEmplacamento = dados['MUNICIPIO'] ? `${dados['MUNICIPIO']} / ${dados['ESTADO'] || ''}` : '';
       let marca = dados['MARCA'] || ''; let modelo = dados['MODELO'] || '';
       if (!marca && !modelo && dados['MARCA/MODELO']) { const partes = dados['MARCA/MODELO'].split('/'); marca = partes[0].trim(); modelo = partes[1] ? partes[1].trim() : ''; }
+      
+      const localEmplacamento = dados['MUNICIPIO'] ? `${dados['MUNICIPIO']} / ${dados['ESTADO'] || ''}` : '';
+      const categoria = dados['CATEGORIA'] || 'PARTICULAR';
 
-      // --- COORDENADAS DO DUT ---
+      // --- DADOS DO DUT (COORDENADAS AJUSTADAS) ---
       desenhar(dados['RENAVAM'], 240, 207); 
-      desenhar(nomeCompleto, 95, 252); 
-      desenharCpfCnpj(dados['CPF/CNPJ'], 290, 342); // Usa o helper com size 14
+      desenhar(dados['NOME'], 95, 252); 
+      desenhar(dados['ENDERECO'], 95, 280); // NOVO CAMPO: Endereço
+      desenharCpfCnpj(dados['CPF/CNPJ'], 290, 342); 
       desenhar(dados['PLACA'], 500, 342); 
       desenhar(dados['CHASSI'], 380, 438); 
-      desenhar(`${dados['ESPECIE'] || ''} ${dados['TIPO DE VEICULO'] || ''}`, 260, 488); 
+      desenhar(dados['ESPECIE'], 260, 488); 
       desenhar(dados['COMBUSTIVEL'], 500, 488); 
       desenhar(`${marca} ${modelo}`.trim() || dados['MARCA/MODELO'], 250, 538); 
-      desenhar(`${dados['ANO - FABRICAÇÃO'] || ''} / ${dados['ANO - MODELO'] || ''}`, 430, 538); 
+      desenhar(dados['ANO - FABRICAÇÃO'], 430, 538); // Separado
+      desenhar(dados['ANO - MODELO'], 520, 538);    // Separado
       desenhar(`${dados['POTENCIA'] || ''} / ${dados['CILINDRADAS'] || ''}`, 180, 580); 
-      desenhar('PARTICULAR', 350, 580);
+      desenhar(categoria, 350, 580); // Categoria dinâmica
       desenhar(dados['COR'], 490, 580); 
       
       // --- LOCAL E DATA SEPARADOS ---
