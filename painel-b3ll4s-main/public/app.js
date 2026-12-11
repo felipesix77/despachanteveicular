@@ -333,7 +333,7 @@
       desenharCpfCnpj(dados['CPF/CNPJ'], 215, 370); 
       desenhar(dados['PLACA'], 478, 370); 
       desenhar(dados['CHASSI'], 328, 462); 
-      desenhar(dados['ESPECIE'], 215, 505); 
+      desenhar(dados['ESPECIE'], 200, 510); 
       desenhar(dados['COMBUSTIVEL'], 510, 488); 
       desenhar(dados['MARCA/MODELO'], 250, 538); 
       desenhar(`${dados['ANO - FABRICAÇÃO']} / ${dados['ANO - MODELO']}`, 450, 538); 
