@@ -338,8 +338,8 @@
       desenhar(dados['MARCA/MODELO'], 110, 555); 
       
       // ALTERAÇÃO AQUI: Separei os anos para não ficarem juntos com a barra "/"
-      desenhar(dados['ANO - FABRICAÇÃO'], 450, 538); 
-      desenhar(dados['ANO - MODELO'], 510, 538); 
+      desenhar(dados['ANO - FABRICAÇÃO'], 450, 555); 
+      desenhar(dados['ANO - MODELO'], 510, 555); 
       
       desenhar(dados['CAP/POT/CIL'], 115, 603); 
       
