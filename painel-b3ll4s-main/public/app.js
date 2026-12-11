@@ -338,8 +338,8 @@
       desenhar(dados['MARCA/MODELO'], 110, 555); 
       desenhar(`${dados['ANO - FABRICAÇÃO']} / ${dados['ANO - MODELO']}`, 450, 538); 
       desenhar(dados['CAP/POT/CIL'], 115, 603); 
-      desenhar(dados['CATEGORIA'], 330, 603);
-      desenhar(dados['COR'], 495, 603); 
+      desenhar(dados['CATEGORIA'], 310, 603);
+      desenhar(dados['COR'], 480, 603); 
       
       desenhar(`${localEmplacamento}`, 350, 765); 
       desenhar(`${dataEmissao}`, 500, 765);       
