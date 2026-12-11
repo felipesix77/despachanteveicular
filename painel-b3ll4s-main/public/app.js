@@ -316,7 +316,7 @@
           if (larguraTeste > maxWidth && index > 0) {
             desenhar(linha, baseX, yAtual, size);
             linha = palavra;
-            yAtual += 18; // <-- ALTERAÇÃO AQUI: de 25 para 18 para diminuir o espaço
+            yAtual += 18; // <-- ALTERAÇÃO ANTERIOR: de 25 para 18
           } else {
             linha = teste;
           }
@@ -329,7 +329,7 @@
 
       desenhar(dados['RENAVAM'], 250, 207); 
       desenharQuebrado(dados['NOME'], 130, 255, 350); 
-      desenharQuebrado(dados['ENDERECO'], 130, 285, 350); // <-- AQUI QUEBRA A LINHA SE O ENDEREÇO FOR LONGO
+      desenharQuebrado(dados['ENDERECO'], 130, 285, 350); 
       desenharCpfCnpj(dados['CPF/CNPJ'], 215, 370); 
       desenhar(dados['PLACA'], 478, 370); 
       desenhar(dados['CHASSI'], 328, 462); 
@@ -338,7 +338,10 @@
       desenhar(dados['MARCA/MODELO'], 110, 555); 
       desenhar(`${dados['ANO - FABRICAÇÃO']} / ${dados['ANO - MODELO']}`, 450, 538); 
       desenhar(dados['CAP/POT/CIL'], 115, 603); 
-      desenhar(dados['CATEGORIA'], 310, 603);
+      
+      // ALTERAÇÃO AQUI: Adicionado o "10" no final para diminuir a fonte apenas da categoria e caber na caixa
+      desenhar(dados['CATEGORIA'], 310, 603, 10); 
+      
       desenhar(dados['COR'], 483, 603); 
       
       desenhar(`${localEmplacamento}`, 350, 765); 
