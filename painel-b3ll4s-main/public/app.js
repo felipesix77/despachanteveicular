@@ -335,7 +335,7 @@
       desenhar(dados['CHASSI'], 328, 462); 
       desenhar(dados['ESPECIE'], 198, 510); 
       desenhar(dados['COMBUSTIVEL'], 485, 510); 
-      desenhar(dados['MARCA/MODELO'], 165, 555); 
+      desenhar(dados['MARCA/MODELO'], 145, 555); 
       desenhar(`${dados['ANO - FABRICAÇÃO']} / ${dados['ANO - MODELO']}`, 450, 538); 
       desenhar(dados['CAP/POT/CIL'], 170, 580); 
       desenhar(dados['CATEGORIA'], 350, 580);
