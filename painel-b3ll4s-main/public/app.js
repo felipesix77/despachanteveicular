@@ -332,7 +332,7 @@
       desenharQuebrado(dados['ENDERECO'], 130, 285, 350); // <-- AQUI QUEBRA A LINHA SE O ENDEREÇO FOR LONGO
       desenharCpfCnpj(dados['CPF/CNPJ'], 215, 370); 
       desenhar(dados['PLACA'], 478, 370); 
-      desenhar(dados['CHASSI'], 400, 465); 
+      desenhar(dados['CHASSI'], 370, 465); 
       desenhar(dados['ESPECIE'], 240, 488); 
       desenhar(dados['COMBUSTIVEL'], 510, 488); 
       desenhar(dados['MARCA/MODELO'], 250, 538); 
