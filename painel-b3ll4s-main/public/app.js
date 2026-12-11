@@ -339,8 +339,8 @@
       desenhar(`${dados['ANO - FABRICAÇÃO']} / ${dados['ANO - MODELO']}`, 450, 538); 
       desenhar(dados['CAP/POT/CIL'], 115, 603); 
       
-      // ALTERAÇÃO AQUI: Adicionado o "10" no final para diminuir a fonte apenas da categoria e caber na caixa
-      desenhar(dados['CATEGORIA'], 310, 603, 10); 
+      // ALTERAÇÃO AQUI: Aumentado para o tamanho 12 para ficar no tamanho ideal
+      desenhar(dados['CATEGORIA'], 310, 603, 12); 
       
       desenhar(dados['COR'], 483, 603); 
       
