@@ -336,7 +336,11 @@
       desenhar(dados['ESPECIE'], 198, 510); 
       desenhar(dados['COMBUSTIVEL'], 485, 510); 
       desenhar(dados['MARCA/MODELO'], 110, 555); 
-      desenhar(`${dados['ANO - FABRICAÇÃO']} / ${dados['ANO - MODELO']}`, 450, 538); 
+      
+      // ALTERAÇÃO AQUI: Separei os anos para não ficarem juntos com a barra "/"
+      desenhar(dados['ANO - FABRICAÇÃO'], 450, 538); 
+      desenhar(dados['ANO - MODELO'], 510, 538); 
+      
       desenhar(dados['CAP/POT/CIL'], 115, 603); 
       
       // ALTERAÇÃO AQUI: Aumentado para o tamanho 12 para ficar no tamanho ideal
