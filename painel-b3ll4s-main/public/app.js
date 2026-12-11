@@ -334,7 +334,7 @@
       desenhar(dados['PLACA'], 478, 370); 
       desenhar(dados['CHASSI'], 328, 462); 
       desenhar(dados['ESPECIE'], 198, 510); 
-      desenhar(dados['COMBUSTIVEL'], 495, 510); 
+      desenhar(dados['COMBUSTIVEL'], 485, 510); 
       desenhar(dados['MARCA/MODELO'], 250, 538); 
       desenhar(`${dados['ANO - FABRICAÇÃO']} / ${dados['ANO - MODELO']}`, 450, 538); 
       desenhar(dados['CAP/POT/CIL'], 170, 580); 
