@@ -316,7 +316,7 @@
           if (larguraTeste > maxWidth && index > 0) {
             desenhar(linha, baseX, yAtual, size);
             linha = palavra;
-            yAtual += 25; // <-- ÚNICA ALTERAÇÃO FEITA AQUI: de 15 para 25 para dar mais espaço entre as linhas
+            yAtual += 18; // <-- ALTERAÇÃO AQUI: de 25 para 18 para diminuir o espaço
           } else {
             linha = teste;
           }
